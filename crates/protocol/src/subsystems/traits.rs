@@ -10,6 +10,8 @@ pub const SUBSYSTEM_CORE: &str = "core";
 pub const SUBSYSTEM_CHUNK: &str = "chunk";
 /// Persistent SQLite composition library subsystem namespace (`db.*`).
 pub const SUBSYSTEM_DB: &str = "db";
+/// Bidirectional SQF <-> Rust AI Bridge coordination subsystem namespace (`ai_bridge.*`).
+pub const SUBSYSTEM_AI_BRIDGE: &str = "ai_bridge";
 /// Live 3DEN entity/layer/attribute manipulation subsystem namespace (`editor.*`).
 pub const SUBSYSTEM_EDITOR: &str = "editor";
 /// Map-agnostic elevation, surface normal, road, and LOS query namespace (`terrain.*`).
@@ -20,15 +22,19 @@ pub const SUBSYSTEM_MOBILITY: &str = "mobility";
 pub const SUBSYSTEM_ASSETS: &str = "assets";
 /// Viewport and AI Focus Area visual capture namespace (`vision.*`).
 pub const SUBSYSTEM_VISION: &str = "vision";
+/// Scenario preview and multiplayer playtest controller namespace (`session.*`).
+pub const SUBSYSTEM_SESSION: &str = "session";
 
 /// Subsystem namespaces reserved for the AI Bridge so unregistered calls return
 /// [`ErrorCode::SubsystemUnavailable`] rather than [`ErrorCode::UnknownSubsystem`].
 pub const RESERVED_STEP2_SUBSYSTEMS: &[&str] = &[
+    SUBSYSTEM_AI_BRIDGE,
     SUBSYSTEM_EDITOR,
     SUBSYSTEM_TERRAIN,
     SUBSYSTEM_MOBILITY,
     SUBSYSTEM_ASSETS,
     SUBSYSTEM_VISION,
+    SUBSYSTEM_SESSION,
 ];
 
 /// Domain error returned by a [`SubsystemHandler`] implementation.
@@ -95,4 +101,10 @@ pub trait AssetsSubsystem: Send + Sync {
 pub trait VisionSubsystem: Send + Sync {
     /// Dispatches a `vision.<action>` command.
     fn handle_vision(&self, action: &str, params: Value) -> Result<Value, ProtocolError>;
+}
+
+/// Extension point for scenario preview and multiplayer playtest lifecycle control (`session.*`).
+pub trait SessionSubsystem: Send + Sync {
+    /// Dispatches a `session.<action>` command.
+    fn handle_session(&self, action: &str, params: Value) -> Result<Value, ProtocolError>;
 }

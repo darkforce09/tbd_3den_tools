@@ -9,5 +9,5 @@ minor = 1
 patch = 0
 
 [files]
-include = ["*.dll", "mod.cpp", "README.md", "LICENSE.md", "AUTHORS.txt"]
-exclude = ["*.dll"]
+include = ["*.dll", "*.exe", "mod.cpp", "README.md", "LICENSE.md", "AUTHORS.txt"]
+exclude = ["*.dll", "*.exe"]

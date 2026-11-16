@@ -1,0 +1,11 @@
+#ifndef TBD_3DEN_TOOLS_AI_BRIDGE_IDCS_HPP
+#define TBD_3DEN_TOOLS_AI_BRIDGE_IDCS_HPP
+
+#define IDD_TBD_AI_ASK              86100
+#define IDC_TBD_AI_ASK_CONTEXT      101
+#define IDC_TBD_AI_ASK_INPUT        102
+#define IDC_TBD_AI_ASK_BTN_SEND     201
+#define IDC_TBD_AI_ASK_BTN_NEW      202
+#define IDC_TBD_AI_ASK_BTN_CANCEL   203
+
+#endif

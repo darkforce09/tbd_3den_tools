@@ -40,8 +40,8 @@ impl EngineCallbackSink for CCallbackSink {
 }
 
 fn runtime() -> &'static Runtime {
-    static RUNTIME: OnceLock<Runtime> = OnceLock::new();
-    RUNTIME.get_or_init(Runtime::default)
+    static RUNTIME: OnceLock<Arc<Runtime>> = OnceLock::new();
+    RUNTIME.get_or_init(|| Runtime::new_arc(tbd_core::DbConfig::default()))
 }
 
 /// Writes `text` as a NUL-terminated UTF-8 string into `output` without overflowing

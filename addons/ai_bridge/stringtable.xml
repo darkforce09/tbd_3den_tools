@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="tbd_3den_tools">
+    <Package name="ai_bridge">
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Btn_Cancel">
+            <Original>CANCEL</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Btn_NewChat">
+            <Original>NEW SESSION</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Btn_Send">
+            <Original>SEND TO AI</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Context_Analyze">
+            <Original>Ask AI: Analyze Terrain, Cover &amp; Sightlines Here</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Context_AskPrompt">
+            <Original>Ask AI... (Ctrl+Shift+A)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Context_FocusAsk">
+            <Original>Ask AI: Set 400m Focus Zone Here &amp; Ask...</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Context_Overwatch">
+            <Original>Ask AI: Find Hull-Down Overwatch Positions Here</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Context_Root">
+            <Original>Ask AI</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Context_Route">
+            <Original>Ask AI: Fastest Physics Vehicle Route Here</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Dialog_ContextFmt">
+            <Original>Cursor: [%1, %2] (%3m ASL, %4 deg)  |  Target: %5  |  Selected: %6</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Dialog_Hint">
+            <Original>Enter tactical question or instruction (ENTER to send, Shift+ENTER for new session, ESC to cancel):</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Dialog_Title">
+            <Original>TBD AI BRIDGE — TACTICAL PLANNING PROMPT</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Menu_Ask">
+            <Original>Ask AI... (Ctrl+Shift+A)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Menu_Clear">
+            <Original>Clear AI Overlay, Focus Zone &amp; Sightline Probes</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Menu_Focus400">
+            <Original>Set AI Focus Zone at Cursor (400m x 400m)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Menu_Status">
+            <Original>AI Bridge Connection Status</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Menu_Submenu">
+            <Original>AI Bridge &amp; Tactical Planner</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Msg_Cleared">
+            <Original>AI Bridge: Cleared tactical overlay, focus zone, and sightline probes.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Msg_EmptyPrompt">
+            <Original>AI Bridge: Prompt was empty — cancelled.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Msg_FocusSet">
+            <Original>AI Focus Zone set at [%1, %2] (%3m x %4m)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Msg_OverlayStashed">
+            <Original>AI Bridge: Stashed temporary [TBD AI Overlay] before play/save.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Msg_Sent">
+            <Original>AI Bridge: Prompt queued (#%1 at [%2, %3]).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Msg_StatusFmt">
+            <Original>AI Bridge: 127.0.0.1:%1 (running=%2, map=%3, cached tiles=%4)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Preset_Analyze">
+            <Original>Analyze terrain elevation, slope, 3D cover, enterable buildings, and sightlines around this point.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Preset_Overwatch">
+            <Original>Find the best hull-down reverse-slope overwatch positions covering this point with verified 3D LOS and mark them in Eden.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Preset_Route">
+            <Original>Compute the fastest terrain-and-obstacle physics route (vs road baseline) to this point and draw it in Eden.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_AutoClean_Name">
+            <Original>Auto-Clean Temporary AI Overlay on Play/Save</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_AutoClean_Tip">
+            <Original>Automatically stashes and strips [TBD AI Overlay] before scenario preview or mission save so temporary planning markers never bake into exported missions, restoring them when returning to Eden.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_Category">
+            <Original>AI Bridge</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_Enabled_Name">
+            <Original>Enable Loopback AI Bridge Server</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_Enabled_Tip">
+            <Original>Hosts the local 127.0.0.1 MCP, OpenAPI, OpenAI tools, and JSON-RPC server inside tbd_3den_tools_x64.dll.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_Port_Name">
+            <Original>Loopback TCP Port (127.0.0.1)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_Port_Tip">
+            <Original>Local TCP port on 127.0.0.1 used by MCP clients and local LLMs (default 19833).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_Webhook_Name">
+            <Original>Optional Local Webhook URL</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_Webhook_Tip">
+            <Original>Optional http://127.0.0.1:&lt;port&gt;/path webhook notified whenever Ask AI is triggered.</Original>
+        </Key>
+    </Package>
+</Project>

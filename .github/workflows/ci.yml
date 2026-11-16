@@ -41,19 +41,20 @@ jobs:
       - name: Verify Linux cross-built mod package
         run: |
           build_dir="$GITHUB_WORKSPACE/.hemttout/build"
-          for file in tbd_3den_tools_x64.dll mod.cpp README.md LICENSE.md AUTHORS.txt; do
+          for file in tbd_3den_tools_x64.dll tbd_mcp.exe mod.cpp README.md LICENSE.md AUTHORS.txt; do
             test -f "$build_dir/$file"
           done
-          for pbo in tbd_3den_tools_main.pbo tbd_3den_tools_cso.pbo tbd_3den_tools_library.pbo; do
+          test -x "$GITHUB_WORKSPACE/tbd_mcp"
+          for pbo in tbd_3den_tools_main.pbo tbd_3den_tools_cso.pbo tbd_3den_tools_library.pbo tbd_3den_tools_ai_bridge.pbo; do
             test -f "$build_dir/addons/$pbo"
           done
           pbo_count="$(find "$build_dir/addons" -maxdepth 1 -name '*.pbo' | wc -l)"
-          if [[ "$pbo_count" -ne 3 ]]; then
-            echo "Expected 3 addon PBOs, found $pbo_count." >&2
+          if [[ "$pbo_count" -ne 4 ]]; then
+            echo "Expected 4 addon PBOs, found $pbo_count." >&2
             exit 1
           fi
-          if find "$build_dir/addons" -name '*.dll' | grep -q .; then
-            echo "The extension DLL must sit at the mod root, never inside addons/." >&2
+          if find "$build_dir/addons" \( -name '*.dll' -o -name '*.exe' \) | grep -q .; then
+            echo "Native binaries must sit at the mod root, never inside addons/." >&2
             exit 1
           fi
 
@@ -84,21 +85,21 @@ jobs:
         shell: pwsh
         run: |
           $buildDirectory = Join-Path $env:GITHUB_WORKSPACE ".hemttout/build"
-          foreach ($file in @("tbd_3den_tools_x64.dll", "mod.cpp", "README.md", "LICENSE.md", "AUTHORS.txt")) {
+          foreach ($file in @("tbd_3den_tools_x64.dll", "tbd_mcp.exe", "mod.cpp", "README.md", "LICENSE.md", "AUTHORS.txt")) {
             if (-not (Test-Path -LiteralPath (Join-Path $buildDirectory $file) -PathType Leaf)) {
               throw "The mod package is missing $file."
             }
           }
           $addonsDirectory = Join-Path $buildDirectory "addons"
-          foreach ($pbo in @("tbd_3den_tools_main.pbo", "tbd_3den_tools_cso.pbo", "tbd_3den_tools_library.pbo")) {
+          foreach ($pbo in @("tbd_3den_tools_main.pbo", "tbd_3den_tools_cso.pbo", "tbd_3den_tools_library.pbo", "tbd_3den_tools_ai_bridge.pbo")) {
             if (-not (Test-Path -LiteralPath (Join-Path $addonsDirectory $pbo) -PathType Leaf)) {
               throw "The mod package is missing addons/$pbo."
             }
           }
           $pbos = @(Get-ChildItem -Path $addonsDirectory -Filter *.pbo -File)
-          if ($pbos.Count -ne 3) { throw "Expected 3 addon PBOs, found $($pbos.Count)." }
-          $addonDlls = @(Get-ChildItem -Path $addonsDirectory -Filter *.dll -Recurse -File)
-          if ($addonDlls.Count -ne 0) { throw "The extension DLL must be at the mod root." }
+          if ($pbos.Count -ne 4) { throw "Expected 4 addon PBOs, found $($pbos.Count)." }
+          $addonBins = @(Get-ChildItem -Path $addonsDirectory -Include *.dll,*.exe -Recurse -File)
+          if ($addonBins.Count -ne 0) { throw "Native binaries must be at the mod root." }
           $packageDirectory = Join-Path $env:GITHUB_WORKSPACE "artifact-staging/@tbd_3den_tools"
           New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
           Copy-Item -Path (Join-Path $buildDirectory "*") -Destination $packageDirectory -Recurse -Force

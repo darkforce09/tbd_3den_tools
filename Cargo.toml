@@ -4,6 +4,7 @@ members = [
     "crates/protocol",
     "crates/core",
     "crates/extension",
+    "crates/mcp_bridge",
 ]
 
 [workspace.package]

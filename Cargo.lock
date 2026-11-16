@@ -320,6 +320,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "tbd_mcp_bridge"
+version = "3.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tbd_protocol",
+]
+
+[[package]]
 name = "tbd_protocol"
 version = "3.1.0"
 dependencies = [

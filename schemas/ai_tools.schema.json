@@ -1,0 +1,2350 @@
+[
+  {
+    "name": "ai_bridge_status",
+    "rpc_method": "ai_bridge.status",
+    "description": "Check Arma 3 Eden Editor live bridge connectivity, active map/mission name, loopback port, and cached terrain tile count.",
+    "input_schema": {
+      "description": "Empty JSON object parameter schema used by zero-argument status tools.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  {
+    "name": "ai_bridge_wait_events",
+    "rpc_method": "ai_bridge.wait_events",
+    "description": "Long-poll for interactive 'Ask AI' prompts and cursor/probe context submitted by the user inside 3DEN (Right-Click -> Ask AI or Ctrl+Shift+A).",
+    "input_schema": {
+      "description": "Long-poll query parameters for `GET /events/wait` and `ai_bridge.wait_events`.",
+      "properties": {
+        "after_seq": {
+          "default": 0,
+          "description": "Return events strictly newer than `after_seq` (`0` returns any buffered events immediately).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "default": 15000,
+          "description": "Maximum milliseconds to block waiting for a new event (`0..=30000`, default `15000`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "terrain_map_digest",
+    "rpc_method": "terrain.map_digest",
+    "description": "Return a compact whole-map topological summary of the loaded Arma 3 terrain: world size, elevation range, water coverage, towns/bases, airfields, prominent peaks, road corridors, and bridges.",
+    "input_schema": {
+      "description": "Request parameters for `terrain.map_digest`.",
+      "properties": {
+        "max_items_per_category": {
+          "default": 25,
+          "description": "Maximum settlements and peaks to include per category (default `25`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "terrain_check_los",
+    "rpc_method": "terrain.check_los",
+    "description": "Check 3D line-of-sight (single ray or batch) across split-quad terrain, foliage, buildings, and placed mission objects, fused with live Arma 3 lineIntersectsSurfaces/checkVisibility when 3DEN is open.",
+    "input_schema": {
+      "description": "Request parameters for `terrain.check_los` (supports single `from_xy`/`to_xy` or batch `rays`).",
+      "properties": {
+        "from_xy": {
+          "description": "Single-ray observer `[x, y]` in world meters (used when `rays` is empty).",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "include_trees": {
+          "default": true,
+          "description": "Treat tree canopies and bushes as sightline blockers (`true` by default).",
+          "type": "boolean"
+        },
+        "observer_h_agl": {
+          "default": 1.8,
+          "description": "Observer eye height above ground in meters (default `1.8`).",
+          "format": "double",
+          "type": "number"
+        },
+        "rays": {
+          "default": [],
+          "description": "Batch sightline queries (`>= 1` entries overrides single `from_xy`/`to_xy`).",
+          "items": {
+            "description": "Single sightline query endpoint pair for `terrain.check_los`.",
+            "properties": {
+              "from_xy": {
+                "description": "Observer `[x, y]` in world meters.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "observer_h_agl": {
+                "default": 1.8,
+                "description": "Observer height above ground in meters (default `1.8`).",
+                "format": "double",
+                "type": "number"
+              },
+              "target_h_agl": {
+                "default": 1.5,
+                "description": "Target height above ground in meters (default `1.5`).",
+                "format": "double",
+                "type": "number"
+              },
+              "to_xy": {
+                "description": "Target `[x, y]` in world meters.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "from_xy",
+              "to_xy"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "target_h_agl": {
+          "default": 1.5,
+          "description": "Target height above ground in meters (default `1.5`).",
+          "format": "double",
+          "type": "number"
+        },
+        "to_xy": {
+          "description": "Single-ray target `[x, y]` in world meters (used when `rays` is empty).",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "terrain_viewshed",
+    "rpc_method": "terrain.viewshed",
+    "description": "Compute a 360-degree 3D viewshed grid and 8-compass-sector visibility breakdown from an observer position and height AGL.",
+    "input_schema": {
+      "description": "Request parameters for `terrain.viewshed`.",
+      "properties": {
+        "include_trees": {
+          "default": true,
+          "description": "Include tree foliage occlusion (`true` by default).",
+          "type": "boolean"
+        },
+        "max_range_m": {
+          "default": 900.0,
+          "description": "Outer viewshed radius in meters (`50..3000`, default `900.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "observer_h_agl": {
+          "default": 1.8,
+          "description": "Observer eye height above ground in meters (default `1.8`).",
+          "format": "double",
+          "type": "number"
+        },
+        "observer_xy": {
+          "description": "Observer `[x, y]` world coordinates in meters.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "step_m": {
+          "default": 30.0,
+          "description": "Sample grid spacing in meters (default `30.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "target_h_agl": {
+          "default": 1.5,
+          "description": "Target height above ground in meters (default `1.5`).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "observer_xy"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terrain_find_overwatch",
+    "rpc_method": "terrain.find_overwatch",
+    "description": "Find and score the best hull-down reverse-slope and cover-concealed overwatch firing positions covering a target coordinate, optionally marking them in 3DEN.",
+    "input_schema": {
+      "description": "Request parameters for `terrain.find_overwatch`.",
+      "properties": {
+        "mark_in_eden": {
+          "default": false,
+          "description": "Project ranked overwatch markers directly onto `[TBD AI Overlay]` in 3DEN.",
+          "type": "boolean"
+        },
+        "max_range_m": {
+          "default": 1400.0,
+          "description": "Maximum standoff distance in meters (default `1400.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "min_range_m": {
+          "default": 250.0,
+          "description": "Minimum standoff distance in meters (default `250.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "observer_h_agl": {
+          "default": 2.0,
+          "description": "Observer weapon/optic height above ground in meters (default `2.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "target_h_agl": {
+          "default": 1.6,
+          "description": "Target aimpoint height above ground in meters (default `1.6`).",
+          "format": "double",
+          "type": "number"
+        },
+        "target_xy": {
+          "description": "Objective `[x, y]` world coordinates to cover with fire/observation.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "top_k": {
+          "default": 8,
+          "description": "Maximum top spatially deduplicated positions to return (default `8`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "target_xy"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terrain_import_wrp",
+    "rpc_method": "terrain.import_wrp",
+    "description": "Optionally bulk-import an unencrypted Arma 3 .wrp or .pbo terrain file (OPRW heightmap, static 3D objects, and roads.shp) into the spatial terrain cache.",
+    "input_schema": {
+      "description": "Optional fast `.wrp` / `.pbo` binary ingestion request (`terrain.import_wrp`).",
+      "properties": {
+        "path": {
+          "description": "Filesystem path to an unencrypted `.wrp` or `.pbo` containing an `OPRW` terrain stream.",
+          "type": "string"
+        },
+        "world_name": {
+          "description": "Target `worldName` identifier to bind the imported terrain to.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "world_name"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "mobility_solve_route",
+    "rpc_method": "mobility.solve_route",
+    "description": "Compute a physics-grounded vehicle, helicopter, or infantry route and minute-by-minute arrival profile using live CfgVehicles parameters, Meijster 2D EDT obstacle clearances, and Any-Angle Lazy Theta* ('terrain', 'offroad', 'tactical', or 'road' mode).",
+    "input_schema": {
+      "description": "Request parameters for `mobility.solve_route`.",
+      "properties": {
+        "cap_radius_m": {
+          "default": 15.0,
+          "description": "Objective capture radius in meters (default `15.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "class_name": {
+          "default": "",
+          "description": "`CfgVehicles` class name (for example `\"B_MRAP_01_F\"`, `\"B_Soldier_F\"`, `\"B_Heli_Transport_01_F\"`).",
+          "type": "string"
+        },
+        "cold_start_s": {
+          "description": "Engine cold-start delay at `T=00:00` in seconds (default `1.6` for ground vehicles, `18.0` for helicopters).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "compare_road_baseline": {
+          "default": false,
+          "description": "Also solve the `road` baseline and report `time_saved_vs_road_s`.",
+          "type": "boolean"
+        },
+        "draw_color": {
+          "default": "ColorWEST",
+          "description": "Marker/polyline color when `draw_in_eden == true` (default `\"ColorWEST\"`).",
+          "type": "string"
+        },
+        "draw_in_eden": {
+          "default": false,
+          "description": "Project the solved route onto `[TBD AI Overlay]` in 3DEN.",
+          "type": "boolean"
+        },
+        "entity_id": {
+          "description": "Optional placed 3DEN entity ID (automatically resolves `class_name` and `start_xy` when omitted).",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "goal_xy": {
+          "description": "Destination `[x, y]` world coordinates in meters.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "infantry_gear_kg": {
+          "default": 16.0,
+          "description": "Dismounted infantry load in kg (default `16.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "mode": {
+          "allOf": [
+            {
+              "description": "Tactical routing mode for `mobility.solve_route`.",
+              "oneOf": [
+                {
+                  "description": "Fastest physically passable hybrid route (uses paved roads, tracks, and cross-country shortcuts).",
+                  "enum": [
+                    "terrain"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Pure cross-country off-road route (discourages riding along roads except at bridges).",
+                  "enum": [
+                    "offroad"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Concealed tactical route avoiding `threat_origins` & exposed skylines, terminating at a defilade dismount RP + foot dash.",
+                  "enum": [
+                    "tactical"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Road-preferred baseline route.",
+                  "enum": [
+                    "road"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "default": "terrain",
+          "description": "Routing mode (`terrain`, `offroad`, `tactical`, `road`)."
+        },
+        "physics_override": {
+          "anyOf": [
+            {
+              "description": "Dynamic vehicle, aircraft, or infantry physics parameters derived from `CfgVehicles`.",
+              "properties": {
+                "amphibious": {
+                  "default": false,
+                  "description": "`true` if the vehicle is amphibious (`canFloat > 0`).",
+                  "type": "boolean"
+                },
+                "cargo_seats": {
+                  "default": 0,
+                  "description": "Passenger cargo seats (`transportSoldier` + FFV cargo turrets).",
+                  "format": "uint",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "class_name": {
+                  "description": "`CfgVehicles` class name (for example `\"B_MRAP_01_F\"`, `\"UK3CB_ARD_O_BTR80a\"`).",
+                  "type": "string"
+                },
+                "crew_seats": {
+                  "default": 0,
+                  "description": "Dedicated crew/turret seats.",
+                  "format": "uint",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "display_name": {
+                  "default": "",
+                  "description": "Localized display name from `CfgVehicles`.",
+                  "type": "string"
+                },
+                "engine_power_kw": {
+                  "description": "Engine power in kW (`enginePower`).",
+                  "format": "double",
+                  "type": "number"
+                },
+                "hull_height_m": {
+                  "default": 2.3,
+                  "description": "Hull height in meters from `boundingBoxReal`.",
+                  "format": "double",
+                  "type": "number"
+                },
+                "hull_length_m": {
+                  "default": 5.5,
+                  "description": "Hull length in meters from `boundingBoxReal`.",
+                  "format": "double",
+                  "type": "number"
+                },
+                "hull_width_m": {
+                  "default": 2.5,
+                  "description": "Hull width in meters from `boundingBoxReal`.",
+                  "format": "double",
+                  "type": "number"
+                },
+                "mass_kg": {
+                  "description": "Combat mass in kg (`getMass` or config-derived).",
+                  "format": "double",
+                  "type": "number"
+                },
+                "max_speed_kmh": {
+                  "description": "Maximum road/cruise speed in km/h (`maxSpeed`).",
+                  "format": "double",
+                  "type": "number"
+                },
+                "peak_torque_nm": {
+                  "default": 0.0,
+                  "description": "Peak engine torque in N*m (`peakTorque`).",
+                  "format": "double",
+                  "type": "number"
+                },
+                "rotor_radius_m": {
+                  "default": 0.0,
+                  "description": "Main rotor radius in meters for helicopters (`0.0` for ground vehicles).",
+                  "format": "double",
+                  "type": "number"
+                },
+                "simulation": {
+                  "description": "Engine simulation type (`\"carx\"`, `\"tankx\"`, `\"helicopterrtd\"`, `\"helicopterx\"`, `\"airplanex\"`, `\"soldier\"`, `\"shipx\"`).",
+                  "type": "string"
+                },
+                "terrain_coef": {
+                  "default": 1.5,
+                  "description": "Off-road terrain drag multiplier (`terrainCoef`; `0.0` for pure tracked `tankx`).",
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_name",
+                "engine_power_kw",
+                "mass_kg",
+                "max_speed_kmh",
+                "simulation"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional explicit physics override (used when offline or testing custom vehicle profiles)."
+        },
+        "start_xy": {
+          "description": "Start `[x, y]` world coordinates in meters (required unless `entity_id` is supplied).",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "threat_origins": {
+          "default": [],
+          "description": "Known enemy/AA/overwatch threat positions `[x, y]` to mask from in `tactical` and NOE modes.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "goal_xy"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "mobility_find_lzs",
+    "rpc_method": "mobility.find_lzs",
+    "description": "Locate the closest physically rotor-clear helicopter landing zone (fast_lz), 3D-LOS terrain-masked NOE landing zone (masked_lz), and concealed ground dismount rally point around an objective.",
+    "input_schema": {
+      "description": "Request parameters for `mobility.find_lzs`.",
+      "properties": {
+        "friendly_origin_xy": {
+          "description": "Friendly approach origin `[x, y]` (biases LZs/RPs toward the friendly approach side).",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "helicopter_class": {
+          "default": "",
+          "description": "Optional `CfgVehicles` helicopter class name to derive rotor diameter from.",
+          "type": "string"
+        },
+        "mark_in_eden": {
+          "default": false,
+          "description": "Project discovered LZs & RP onto `[TBD AI Overlay]` in 3DEN.",
+          "type": "boolean"
+        },
+        "required_clear_radius_m": {
+          "default": 22.0,
+          "description": "Required rotor-clear radius in meters (default `22.0` when `helicopter_class` is empty).",
+          "format": "double",
+          "type": "number"
+        },
+        "target_xy": {
+          "description": "Objective `[x, y]` world coordinates in meters.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "threat_origins": {
+          "default": [],
+          "description": "Enemy AA / overwatch threat `[x, y]` coordinates checked via 3D LOS at `8m` AGL flare height.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_xy"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "mobility_race_matrix",
+    "rpc_method": "mobility.race_matrix",
+    "description": "Compute an Objective Arrival Race Matrix comparing opposing force packets across multiple mission objectives, identifying first-to-arrive winners and time margins.",
+    "input_schema": {
+      "description": "Request parameters for `mobility.race_matrix`.",
+      "properties": {
+        "auto_from_3den": {
+          "default": false,
+          "description": "Automatically discover placed vehicles & infantry spawns from live 3DEN when force lists are empty.",
+          "type": "boolean"
+        },
+        "objectives": {
+          "description": "Objectives to evaluate arrival races against.",
+          "items": {
+            "description": "Objective specification supplied to `mobility.race_matrix`.",
+            "properties": {
+              "cap_radius_m": {
+                "default": 20.0,
+                "description": "Capture zone radius in meters (default `20.0`).",
+                "format": "double",
+                "type": "number"
+              },
+              "id": {
+                "description": "Short identifier (for example `\"obj_alpha\"`).",
+                "type": "string"
+              },
+              "name": {
+                "description": "Display name.",
+                "type": "string"
+              },
+              "xy": {
+                "description": "Center `[x, y]` coordinates in meters.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "xy"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "side_a_forces": {
+          "default": [],
+          "description": "Side A force elements (auto-discovered from placed `WEST` vehicles/groups in 3DEN when `auto_from_3den == true` and empty).",
+          "items": {
+            "description": "Force packet entry supplied to `mobility.race_matrix` or `mobility.clash_points`.",
+            "properties": {
+              "class_name": {
+                "description": "`CfgVehicles` class name.",
+                "type": "string"
+              },
+              "count": {
+                "default": 1,
+                "description": "Number of vehicles in this packet (`>= 1`).",
+                "format": "uint",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "label": {
+                "description": "Human-readable label (for example `\"BLUFOR SUV Recon\"`).",
+                "type": "string"
+              },
+              "physics_override": {
+                "anyOf": [
+                  {
+                    "description": "Dynamic vehicle, aircraft, or infantry physics parameters derived from `CfgVehicles`.",
+                    "properties": {
+                      "amphibious": {
+                        "default": false,
+                        "description": "`true` if the vehicle is amphibious (`canFloat > 0`).",
+                        "type": "boolean"
+                      },
+                      "cargo_seats": {
+                        "default": 0,
+                        "description": "Passenger cargo seats (`transportSoldier` + FFV cargo turrets).",
+                        "format": "uint",
+                        "minimum": 0.0,
+                        "type": "integer"
+                      },
+                      "class_name": {
+                        "description": "`CfgVehicles` class name (for example `\"B_MRAP_01_F\"`, `\"UK3CB_ARD_O_BTR80a\"`).",
+                        "type": "string"
+                      },
+                      "crew_seats": {
+                        "default": 0,
+                        "description": "Dedicated crew/turret seats.",
+                        "format": "uint",
+                        "minimum": 0.0,
+                        "type": "integer"
+                      },
+                      "display_name": {
+                        "default": "",
+                        "description": "Localized display name from `CfgVehicles`.",
+                        "type": "string"
+                      },
+                      "engine_power_kw": {
+                        "description": "Engine power in kW (`enginePower`).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "hull_height_m": {
+                        "default": 2.3,
+                        "description": "Hull height in meters from `boundingBoxReal`.",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "hull_length_m": {
+                        "default": 5.5,
+                        "description": "Hull length in meters from `boundingBoxReal`.",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "hull_width_m": {
+                        "default": 2.5,
+                        "description": "Hull width in meters from `boundingBoxReal`.",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "mass_kg": {
+                        "description": "Combat mass in kg (`getMass` or config-derived).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "max_speed_kmh": {
+                        "description": "Maximum road/cruise speed in km/h (`maxSpeed`).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "peak_torque_nm": {
+                        "default": 0.0,
+                        "description": "Peak engine torque in N*m (`peakTorque`).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "rotor_radius_m": {
+                        "default": 0.0,
+                        "description": "Main rotor radius in meters for helicopters (`0.0` for ground vehicles).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "simulation": {
+                        "description": "Engine simulation type (`\"carx\"`, `\"tankx\"`, `\"helicopterrtd\"`, `\"helicopterx\"`, `\"airplanex\"`, `\"soldier\"`, `\"shipx\"`).",
+                        "type": "string"
+                      },
+                      "terrain_coef": {
+                        "default": 1.5,
+                        "description": "Off-road terrain drag multiplier (`terrainCoef`; `0.0` for pure tracked `tankx`).",
+                        "format": "double",
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "class_name",
+                      "engine_power_kw",
+                      "mass_kg",
+                      "max_speed_kmh",
+                      "simulation"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Optional explicit physics override."
+              },
+              "side": {
+                "default": "WEST",
+                "description": "Side identifier (`\"WEST\"`, `\"EAST\"`, `\"GUER\"`).",
+                "type": "string"
+              },
+              "start_xy": {
+                "description": "Start `[x, y]` coordinates in meters.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "class_name",
+              "label",
+              "start_xy"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "side_b_forces": {
+          "default": [],
+          "description": "Side B force elements (auto-discovered from placed `EAST`/`GUER` vehicles/groups in 3DEN when `auto_from_3den == true` and empty).",
+          "items": {
+            "description": "Force packet entry supplied to `mobility.race_matrix` or `mobility.clash_points`.",
+            "properties": {
+              "class_name": {
+                "description": "`CfgVehicles` class name.",
+                "type": "string"
+              },
+              "count": {
+                "default": 1,
+                "description": "Number of vehicles in this packet (`>= 1`).",
+                "format": "uint",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "label": {
+                "description": "Human-readable label (for example `\"BLUFOR SUV Recon\"`).",
+                "type": "string"
+              },
+              "physics_override": {
+                "anyOf": [
+                  {
+                    "description": "Dynamic vehicle, aircraft, or infantry physics parameters derived from `CfgVehicles`.",
+                    "properties": {
+                      "amphibious": {
+                        "default": false,
+                        "description": "`true` if the vehicle is amphibious (`canFloat > 0`).",
+                        "type": "boolean"
+                      },
+                      "cargo_seats": {
+                        "default": 0,
+                        "description": "Passenger cargo seats (`transportSoldier` + FFV cargo turrets).",
+                        "format": "uint",
+                        "minimum": 0.0,
+                        "type": "integer"
+                      },
+                      "class_name": {
+                        "description": "`CfgVehicles` class name (for example `\"B_MRAP_01_F\"`, `\"UK3CB_ARD_O_BTR80a\"`).",
+                        "type": "string"
+                      },
+                      "crew_seats": {
+                        "default": 0,
+                        "description": "Dedicated crew/turret seats.",
+                        "format": "uint",
+                        "minimum": 0.0,
+                        "type": "integer"
+                      },
+                      "display_name": {
+                        "default": "",
+                        "description": "Localized display name from `CfgVehicles`.",
+                        "type": "string"
+                      },
+                      "engine_power_kw": {
+                        "description": "Engine power in kW (`enginePower`).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "hull_height_m": {
+                        "default": 2.3,
+                        "description": "Hull height in meters from `boundingBoxReal`.",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "hull_length_m": {
+                        "default": 5.5,
+                        "description": "Hull length in meters from `boundingBoxReal`.",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "hull_width_m": {
+                        "default": 2.5,
+                        "description": "Hull width in meters from `boundingBoxReal`.",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "mass_kg": {
+                        "description": "Combat mass in kg (`getMass` or config-derived).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "max_speed_kmh": {
+                        "description": "Maximum road/cruise speed in km/h (`maxSpeed`).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "peak_torque_nm": {
+                        "default": 0.0,
+                        "description": "Peak engine torque in N*m (`peakTorque`).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "rotor_radius_m": {
+                        "default": 0.0,
+                        "description": "Main rotor radius in meters for helicopters (`0.0` for ground vehicles).",
+                        "format": "double",
+                        "type": "number"
+                      },
+                      "simulation": {
+                        "description": "Engine simulation type (`\"carx\"`, `\"tankx\"`, `\"helicopterrtd\"`, `\"helicopterx\"`, `\"airplanex\"`, `\"soldier\"`, `\"shipx\"`).",
+                        "type": "string"
+                      },
+                      "terrain_coef": {
+                        "default": 1.5,
+                        "description": "Off-road terrain drag multiplier (`terrainCoef`; `0.0` for pure tracked `tankx`).",
+                        "format": "double",
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "class_name",
+                      "engine_power_kw",
+                      "mass_kg",
+                      "max_speed_kmh",
+                      "simulation"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Optional explicit physics override."
+              },
+              "side": {
+                "default": "WEST",
+                "description": "Side identifier (`\"WEST\"`, `\"EAST\"`, `\"GUER\"`).",
+                "type": "string"
+              },
+              "start_xy": {
+                "description": "Start `[x, y]` coordinates in meters.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "class_name",
+              "label",
+              "start_xy"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "objectives"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "mobility_clash_points",
+    "rpc_method": "mobility.clash_points",
+    "description": "Predict equal-time meeting-engagement clash points along corridors where two opposing maneuver forces arrive simultaneously.",
+    "input_schema": {
+      "description": "Request parameters for `mobility.clash_points` (equal-time meeting-engagement solver).",
+      "properties": {
+        "force_a": {
+          "allOf": [
+            {
+              "description": "Force packet entry supplied to `mobility.race_matrix` or `mobility.clash_points`.",
+              "properties": {
+                "class_name": {
+                  "description": "`CfgVehicles` class name.",
+                  "type": "string"
+                },
+                "count": {
+                  "default": 1,
+                  "description": "Number of vehicles in this packet (`>= 1`).",
+                  "format": "uint",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "label": {
+                  "description": "Human-readable label (for example `\"BLUFOR SUV Recon\"`).",
+                  "type": "string"
+                },
+                "physics_override": {
+                  "anyOf": [
+                    {
+                      "description": "Dynamic vehicle, aircraft, or infantry physics parameters derived from `CfgVehicles`.",
+                      "properties": {
+                        "amphibious": {
+                          "default": false,
+                          "description": "`true` if the vehicle is amphibious (`canFloat > 0`).",
+                          "type": "boolean"
+                        },
+                        "cargo_seats": {
+                          "default": 0,
+                          "description": "Passenger cargo seats (`transportSoldier` + FFV cargo turrets).",
+                          "format": "uint",
+                          "minimum": 0.0,
+                          "type": "integer"
+                        },
+                        "class_name": {
+                          "description": "`CfgVehicles` class name (for example `\"B_MRAP_01_F\"`, `\"UK3CB_ARD_O_BTR80a\"`).",
+                          "type": "string"
+                        },
+                        "crew_seats": {
+                          "default": 0,
+                          "description": "Dedicated crew/turret seats.",
+                          "format": "uint",
+                          "minimum": 0.0,
+                          "type": "integer"
+                        },
+                        "display_name": {
+                          "default": "",
+                          "description": "Localized display name from `CfgVehicles`.",
+                          "type": "string"
+                        },
+                        "engine_power_kw": {
+                          "description": "Engine power in kW (`enginePower`).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "hull_height_m": {
+                          "default": 2.3,
+                          "description": "Hull height in meters from `boundingBoxReal`.",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "hull_length_m": {
+                          "default": 5.5,
+                          "description": "Hull length in meters from `boundingBoxReal`.",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "hull_width_m": {
+                          "default": 2.5,
+                          "description": "Hull width in meters from `boundingBoxReal`.",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "mass_kg": {
+                          "description": "Combat mass in kg (`getMass` or config-derived).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "max_speed_kmh": {
+                          "description": "Maximum road/cruise speed in km/h (`maxSpeed`).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "peak_torque_nm": {
+                          "default": 0.0,
+                          "description": "Peak engine torque in N*m (`peakTorque`).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "rotor_radius_m": {
+                          "default": 0.0,
+                          "description": "Main rotor radius in meters for helicopters (`0.0` for ground vehicles).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "simulation": {
+                          "description": "Engine simulation type (`\"carx\"`, `\"tankx\"`, `\"helicopterrtd\"`, `\"helicopterx\"`, `\"airplanex\"`, `\"soldier\"`, `\"shipx\"`).",
+                          "type": "string"
+                        },
+                        "terrain_coef": {
+                          "default": 1.5,
+                          "description": "Off-road terrain drag multiplier (`terrainCoef`; `0.0` for pure tracked `tankx`).",
+                          "format": "double",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "class_name",
+                        "engine_power_kw",
+                        "mass_kg",
+                        "max_speed_kmh",
+                        "simulation"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Optional explicit physics override."
+                },
+                "side": {
+                  "default": "WEST",
+                  "description": "Side identifier (`\"WEST\"`, `\"EAST\"`, `\"GUER\"`).",
+                  "type": "string"
+                },
+                "start_xy": {
+                  "description": "Start `[x, y]` coordinates in meters.",
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "class_name",
+                "label",
+                "start_xy"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Side A lead maneuver element."
+        },
+        "force_b": {
+          "allOf": [
+            {
+              "description": "Force packet entry supplied to `mobility.race_matrix` or `mobility.clash_points`.",
+              "properties": {
+                "class_name": {
+                  "description": "`CfgVehicles` class name.",
+                  "type": "string"
+                },
+                "count": {
+                  "default": 1,
+                  "description": "Number of vehicles in this packet (`>= 1`).",
+                  "format": "uint",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "label": {
+                  "description": "Human-readable label (for example `\"BLUFOR SUV Recon\"`).",
+                  "type": "string"
+                },
+                "physics_override": {
+                  "anyOf": [
+                    {
+                      "description": "Dynamic vehicle, aircraft, or infantry physics parameters derived from `CfgVehicles`.",
+                      "properties": {
+                        "amphibious": {
+                          "default": false,
+                          "description": "`true` if the vehicle is amphibious (`canFloat > 0`).",
+                          "type": "boolean"
+                        },
+                        "cargo_seats": {
+                          "default": 0,
+                          "description": "Passenger cargo seats (`transportSoldier` + FFV cargo turrets).",
+                          "format": "uint",
+                          "minimum": 0.0,
+                          "type": "integer"
+                        },
+                        "class_name": {
+                          "description": "`CfgVehicles` class name (for example `\"B_MRAP_01_F\"`, `\"UK3CB_ARD_O_BTR80a\"`).",
+                          "type": "string"
+                        },
+                        "crew_seats": {
+                          "default": 0,
+                          "description": "Dedicated crew/turret seats.",
+                          "format": "uint",
+                          "minimum": 0.0,
+                          "type": "integer"
+                        },
+                        "display_name": {
+                          "default": "",
+                          "description": "Localized display name from `CfgVehicles`.",
+                          "type": "string"
+                        },
+                        "engine_power_kw": {
+                          "description": "Engine power in kW (`enginePower`).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "hull_height_m": {
+                          "default": 2.3,
+                          "description": "Hull height in meters from `boundingBoxReal`.",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "hull_length_m": {
+                          "default": 5.5,
+                          "description": "Hull length in meters from `boundingBoxReal`.",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "hull_width_m": {
+                          "default": 2.5,
+                          "description": "Hull width in meters from `boundingBoxReal`.",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "mass_kg": {
+                          "description": "Combat mass in kg (`getMass` or config-derived).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "max_speed_kmh": {
+                          "description": "Maximum road/cruise speed in km/h (`maxSpeed`).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "peak_torque_nm": {
+                          "default": 0.0,
+                          "description": "Peak engine torque in N*m (`peakTorque`).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "rotor_radius_m": {
+                          "default": 0.0,
+                          "description": "Main rotor radius in meters for helicopters (`0.0` for ground vehicles).",
+                          "format": "double",
+                          "type": "number"
+                        },
+                        "simulation": {
+                          "description": "Engine simulation type (`\"carx\"`, `\"tankx\"`, `\"helicopterrtd\"`, `\"helicopterx\"`, `\"airplanex\"`, `\"soldier\"`, `\"shipx\"`).",
+                          "type": "string"
+                        },
+                        "terrain_coef": {
+                          "default": 1.5,
+                          "description": "Off-road terrain drag multiplier (`terrainCoef`; `0.0` for pure tracked `tankx`).",
+                          "format": "double",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "class_name",
+                        "engine_power_kw",
+                        "mass_kg",
+                        "max_speed_kmh",
+                        "simulation"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Optional explicit physics override."
+                },
+                "side": {
+                  "default": "WEST",
+                  "description": "Side identifier (`\"WEST\"`, `\"EAST\"`, `\"GUER\"`).",
+                  "type": "string"
+                },
+                "start_xy": {
+                  "description": "Start `[x, y]` coordinates in meters.",
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "class_name",
+                "label",
+                "start_xy"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Side B opposing maneuver element."
+        },
+        "mark_in_eden": {
+          "default": false,
+          "description": "Project clash diamonds onto `[TBD AI Overlay]` in 3DEN.",
+          "type": "boolean"
+        },
+        "min_separation_m": {
+          "default": 650.0,
+          "description": "Minimum spatial separation in meters between reported clash points along the front (default `650.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "tolerance_s": {
+          "default": 6.0,
+          "description": "Maximum `|T_A - T_B|` arrival-time difference in seconds to qualify as an equal-time clash point (default `6.0`).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "force_a",
+        "force_b"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "editor_get_context",
+    "rpc_method": "editor.get_context",
+    "description": "Read live 3DEN editor context: 3D camera, 2D map center, selected units/groups/vehicles/markers/triggers, active AI Focus Zone, and any user Alt+Click viewshed or Alt+Drag sightline probe.",
+    "input_schema": {
+      "description": "Request parameters for `editor.get_context`.",
+      "properties": {
+        "refresh": {
+          "default": false,
+          "description": "When `true`, forces a live main-thread refresh from 3DEN if connected rather than reading cached state.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "editor_set_focus_zone",
+    "rpc_method": "editor.set_focus_zone",
+    "description": "Set or clear the highlighted AI Focus Zone (oriented rectangle or polygon) in 3DEN's 2D Map and 3D Viewport.",
+    "input_schema": {
+      "description": "Request parameters for `editor.set_focus_zone`.",
+      "properties": {
+        "angle_deg": {
+          "default": 0.0,
+          "description": "Clockwise compass rotation in degrees.",
+          "format": "double",
+          "type": "number"
+        },
+        "center_xy": {
+          "description": "Center `[x, y]` in world meters (used for rectangle/ellipse, or auto-computed from `polygon_xy`).",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "clear": {
+          "default": false,
+          "description": "Set `true` to clear the active focus zone.",
+          "type": "boolean"
+        },
+        "height_m": {
+          "description": "Full rectangle/ellipse height in meters (default `400.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "label": {
+          "default": "",
+          "description": "Optional zone label.",
+          "type": "string"
+        },
+        "notify": {
+          "default": true,
+          "description": "Show a 3DEN toast notification when updating the focus zone.",
+          "type": "boolean"
+        },
+        "polygon_xy": {
+          "default": [],
+          "description": "Optional polygon `[x, y]` vertices (`>= 3` points sets polygon mode).",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "width_m": {
+          "description": "Full rectangle/ellipse width in meters (default `400.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "editor_inspect_zone",
+    "rpc_method": "editor.inspect_zone",
+    "description": "Inspect terrain slope/elevation, surface friction breakdown, enterable buildings (with buildingPos counts), tree/wall/rock cover, road exits, and placed 3DEN entities inside a focus zone.",
+    "input_schema": {
+      "description": "Request parameters for `editor.inspect_zone`.",
+      "properties": {
+        "angle_deg": {
+          "default": 0.0,
+          "description": "Optional clockwise rotation angle in degrees.",
+          "format": "double",
+          "type": "number"
+        },
+        "center_xy": {
+          "description": "Optional center `[x, y]`; defaults to the active `effective_zone` or camera target.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "grid_steps": {
+          "default": 17,
+          "description": "Elevation sample resolution per axis (`5..41`, default `17`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "height_m": {
+          "description": "Optional height in meters (default `400.0` when no active zone).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "polygon_xy": {
+          "default": [],
+          "description": "Optional polygon `[x, y]` vertices overriding the rectangle.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "width_m": {
+          "description": "Optional width in meters (default `400.0` when no active zone).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "editor_draw_overlay",
+    "rpc_method": "editor.draw_overlay",
+    "description": "Draw non-destructive tactical icons, area rectangles/ellipses, 3D comments, and vector polyline routes inside 3DEN's [TBD AI Overlay] layer (single-step Ctrl+Z undoable, auto-cleaned on Play/Export).",
+    "input_schema": {
+      "description": "Request parameters for `editor.draw_overlay`.",
+      "properties": {
+        "clear_existing": {
+          "default": false,
+          "description": "Clear any existing `[TBD AI Overlay]` markers, comments, and polylines first.",
+          "type": "boolean"
+        },
+        "comments": {
+          "default": [],
+          "description": "3D/2D comment labels to place inside `[TBD AI Overlay]`.",
+          "items": {
+            "description": "Floating 3D/2D comment entity placed inside `[TBD AI Overlay]`.",
+            "properties": {
+              "text": {
+                "description": "Comment title text.",
+                "type": "string"
+              },
+              "x": {
+                "description": "World X (East) coordinate in meters.",
+                "format": "double",
+                "type": "number"
+              },
+              "y": {
+                "description": "World Y (North) coordinate in meters.",
+                "format": "double",
+                "type": "number"
+              },
+              "z_agl_m": {
+                "default": 4.0,
+                "description": "Height above ground in meters (default `4.0`).",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "text",
+              "x",
+              "y"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "markers": {
+          "default": [],
+          "description": "Icon and area markers to create inside `[TBD AI Overlay]`.",
+          "items": {
+            "description": "Marker item drawn into the non-destructive `[TBD AI Overlay]` 3DEN layer.",
+            "properties": {
+              "a": {
+                "default": 1.0,
+                "description": "Icon scale (`0.1..2.5` for `\"ICON\"`) or semi-width in meters (for `\"RECTANGLE\"` / `\"ELLIPSE\"`).",
+                "format": "double",
+                "type": "number"
+              },
+              "alpha": {
+                "default": 0.85,
+                "description": "Opacity in `0.0..=1.0` (default `0.85`).",
+                "format": "double",
+                "type": "number"
+              },
+              "angle_deg": {
+                "default": 0.0,
+                "description": "Clockwise rotation in degrees.",
+                "format": "double",
+                "type": "number"
+              },
+              "b": {
+                "default": 1.0,
+                "description": "Icon scale (`0.1..2.5` for `\"ICON\"`) or semi-height in meters (for `\"RECTANGLE\"` / `\"ELLIPSE\"`).",
+                "format": "double",
+                "type": "number"
+              },
+              "brush": {
+                "default": "SolidBorder",
+                "description": "Area brush class for `\"RECTANGLE\"` / `\"ELLIPSE\"` (default `\"SolidBorder\"`).",
+                "type": "string"
+              },
+              "color": {
+                "default": "ColorCIV",
+                "description": "`CfgMarkerColors` color class (default `\"ColorCIV\"`).",
+                "type": "string"
+              },
+              "marker_type": {
+                "default": "mil_dot",
+                "description": "`CfgMarkers` icon class when `shape == \"ICON\"` (default `\"mil_dot\"`).",
+                "type": "string"
+              },
+              "shape": {
+                "default": "ICON",
+                "description": "Marker shape: `\"ICON\"` (default), `\"RECTANGLE\"`, or `\"ELLIPSE\"`.",
+                "type": "string"
+              },
+              "text": {
+                "default": "",
+                "description": "Visible marker label text.",
+                "type": "string"
+              },
+              "x": {
+                "description": "World X (East) coordinate in meters.",
+                "format": "double",
+                "type": "number"
+              },
+              "y": {
+                "description": "World Y (North) coordinate in meters.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "notification": {
+          "default": "",
+          "description": "Optional 3DEN banner notification text.",
+          "type": "string"
+        },
+        "polylines": {
+          "default": [],
+          "description": "Multi-point vector polylines to render on the 2D map.",
+          "items": {
+            "description": "Multi-point vector polyline route or phase line drawn on the 3DEN map.",
+            "properties": {
+              "alpha": {
+                "default": 0.92,
+                "description": "Opacity in `0.0..=1.0` (default `0.92`).",
+                "format": "double",
+                "type": "number"
+              },
+              "color": {
+                "default": "ColorWEST",
+                "description": "`CfgMarkerColors` color class (default `\"ColorWEST\"`).",
+                "type": "string"
+              },
+              "points": {
+                "description": "Ordered `[x, y]` world vertices (`>= 2` points).",
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "points"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "editor_clear_overlay",
+    "rpc_method": "editor.clear_overlay",
+    "description": "Clear the [TBD AI Overlay] 3DEN layer, dynamic route polylines, and optionally active focus/LOS probes.",
+    "input_schema": {
+      "description": "Request parameters for `editor.clear_overlay`.",
+      "properties": {
+        "clear_probes_and_zone": {
+          "default": true,
+          "description": "Also clear the active AI Focus Zone and interactive sightline/viewshed probes.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "editor_export_swt",
+    "rpc_method": "editor.export_swt",
+    "description": "Compile routes, tactical cards, and Squad/Vehicle ORBAT sidebars into a Sweet Markers (swt_markers_a3) clipboard string (<=500 items, ;-sanitized, 2D text-collision audited) using live modset CfgMarkers/CfgMarkerColors.",
+    "input_schema": {
+      "description": "Request parameters for `editor.export_swt`.",
+      "properties": {
+        "auto_orbat_from_3den": {
+          "default": false,
+          "description": "When `true` and `orbat` is empty, inspects live 3DEN placed groups & vehicles to build the ORBAT automatically.",
+          "type": "boolean"
+        },
+        "cards": {
+          "default": [],
+          "description": "Tactical cards to place on the map (automatically de-conflicted for 2D text collisions).",
+          "items": {
+            "description": "Stacked multi-line tactical annotation card for `editor.export_swt`.",
+            "properties": {
+              "anchor_color": {
+                "description": "Optional color class for `anchor_icon` and the pointer line.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "anchor_icon": {
+                "description": "Optional icon class placed at `anchor_xy`.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "anchor_xy": {
+                "description": "Optional tactical map point `[x, y]` connected to the card by a thin pointer line.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "card_xy": {
+                "description": "Top-left `[x, y]` world anchor where the stacked card text is placed.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "lines": {
+                "description": "Ordered lines rendered top-to-bottom.",
+                "items": {
+                  "description": "Single line inside a stacked Sweet Markers (`swt_markers_a3`) briefing card.",
+                  "properties": {
+                    "color": {
+                      "default": "ColorWEST",
+                      "description": "`CfgMarkerColors` color class name.",
+                      "type": "string"
+                    },
+                    "icon": {
+                      "default": "hd_dot",
+                      "description": "`CfgMarkers` icon class name (for example `\"mil_dot\"`, `\"b_motor_inf\"`, `\"hd_warning\"`).",
+                      "type": "string"
+                    },
+                    "scale": {
+                      "default": 0.75,
+                      "description": "Icon scale (`0.25..1.5`, default `0.75`).",
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "text": {
+                      "description": "Text string (automatically sanitized of `;` and newlines).",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "card_xy",
+              "lines"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "copy_to_clipboard": {
+          "default": true,
+          "description": "Copy the compiled SWT array string directly into the Arma 3 clipboard (`copyToClipboard`).",
+          "type": "boolean"
+        },
+        "draw_in_eden": {
+          "default": false,
+          "description": "Also project all compiled markers, routes, and card headers onto `[TBD AI Overlay]` in 3DEN.",
+          "type": "boolean"
+        },
+        "marker_colors_override": {
+          "description": "Optional explicit modset `CfgMarkerColors` class list (queried live from Arma 3 when omitted).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "marker_types_override": {
+          "description": "Optional explicit modset `CfgMarkers` class list (queried live from Arma 3 when omitted).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "orbat": {
+          "default": [],
+          "description": "Explicit ORBAT entries to format into a framed margin sidebar.",
+          "items": {
+            "description": "Squad & vehicle ORBAT package row rendered into an SWT margin sidebar and optional map card.",
+            "properties": {
+              "anchor_xy": {
+                "description": "Optional tactical map anchor `[x, y]` for this package.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "color": {
+                "default": "ColorWEST",
+                "description": "`CfgMarkerColors` color class.",
+                "type": "string"
+              },
+              "groups": {
+                "default": [],
+                "description": "Assigned squad callsigns.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "icon": {
+                "default": "b_motor_inf",
+                "description": "`CfgMarkers` NATO symbol icon (`\"b_motor_inf\"`, `\"o_armor\"`, `\"b_air\"`, etc.).",
+                "type": "string"
+              },
+              "package_name": {
+                "description": "Package title (for example `\"1ST MECH PLATOON\"`).",
+                "type": "string"
+              },
+              "side": {
+                "default": "WEST",
+                "description": "Side (`\"WEST\"`, `\"EAST\"`, `\"GUER\"`).",
+                "type": "string"
+              },
+              "task_summary": {
+                "default": "",
+                "description": "Objective/task summary line.",
+                "type": "string"
+              },
+              "unit_count": {
+                "default": 0,
+                "description": "Total personnel count across `groups`.",
+                "format": "uint",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "vehicle_assignment": {
+                "default": "",
+                "description": "Assigned vehicles and seat allocations (for example `\"2x BTR-80A (20/20)\"`).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "package_name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "rdp_epsilon_m": {
+          "default": 32.0,
+          "description": "Base Ramer-Douglas-Peucker simplification tolerance in meters (default `32.0`, adaptively raised if needed to stay `<= 500` items).",
+          "format": "double",
+          "type": "number"
+        },
+        "routes": {
+          "default": [],
+          "description": "Routes and phase lines to compile into SWT line segments.",
+          "items": {
+            "description": "Polyline route or phase line compiled into Sweet Markers line segments.",
+            "properties": {
+              "color": {
+                "default": "ColorWEST",
+                "description": "`CfgMarkerColors` color class name.",
+                "type": "string"
+              },
+              "dashed": {
+                "default": false,
+                "description": "Render as dashed air/NOE/foot segments instead of solid ground segments.",
+                "type": "boolean"
+              },
+              "half_width_m": {
+                "default": 7.5,
+                "description": "Half-width of rendered SWT line segments in meters (default `7.5`).",
+                "format": "double",
+                "type": "number"
+              },
+              "label": {
+                "default": "",
+                "description": "Optional directional arrow label placed at mid-route (for example `\"SUV 04:09\"`).",
+                "type": "string"
+              },
+              "points": {
+                "description": "Dense or raw `[x, y]` route coordinates (simplified with Ramer-Douglas-Peucker).",
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "points"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "side_filter": {
+          "default": "",
+          "description": "Optional side filter (`\"WEST\"`, `\"EAST\"`, `\"GUER\"`, or `\"\"` for all) when `auto_orbat_from_3den` is `true`.",
+          "type": "string"
+        },
+        "sidebar_top_left_xy": {
+          "description": "Optional `[x, y]` top-left anchor for the framed ORBAT sidebar (auto-placed outside active routes/cards when omitted).",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "title": {
+          "default": "",
+          "description": "Optional briefing title banner for the ORBAT sidebar.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "editor_apply_ops",
+    "rpc_method": "editor.apply_ops",
+    "description": "Execute atomic Ctrl+Z-safe 3DEN scene mutations: place CSO-aware objects/units/vehicles, spawn saved compositions from the Global Library, move/delete entities, add waypoints, or focus the camera.",
+    "input_schema": {
+      "description": "Request parameters for `editor.apply_ops`.",
+      "properties": {
+        "history_title": {
+          "default": "AI Bridge: Scene Edit",
+          "description": "History step label displayed in 3DEN's Undo/Redo list.",
+          "type": "string"
+        },
+        "operations": {
+          "description": "Ordered mutation operations executed atomically inside a single `Ctrl+Z` history entry.",
+          "items": {
+            "description": "Atomic 3DEN scene mutation operation executed inside a single `collect3DENHistory` transaction.",
+            "oneOf": [
+              {
+                "description": "Creates an Object, Unit, Vehicle, Logic, Trigger, or Marker in 3DEN.",
+                "properties": {
+                  "align_to_surface": {
+                    "default": false,
+                    "description": "Align pitch/roll to terrain surface normal at `xy`.",
+                    "type": "boolean"
+                  },
+                  "class_name": {
+                    "description": "`CfgVehicles` / `CfgMarkers` / `CfgNonAIVehicles` class name.",
+                    "type": "string"
+                  },
+                  "cso": {
+                    "anyOf": [
+                      {
+                        "description": "CSO (Custom Simple Object) flags optionally applied when AI creates static objects via `editor.apply_ops`.",
+                        "properties": {
+                          "align_to_terrain": {
+                            "default": false,
+                            "description": "Sets `CSO_Align = true` (tilt simple object to terrain normal).",
+                            "type": "boolean"
+                          },
+                          "create_locally": {
+                            "default": true,
+                            "description": "Sets `CSO_Local = true` (client-only zero-network simple object; default `true`).",
+                            "type": "boolean"
+                          },
+                          "simple_object": {
+                            "default": false,
+                            "description": "Sets `CSObject = true` (`\"Create as simple object?\"`).",
+                            "type": "boolean"
+                          },
+                          "super_simple": {
+                            "default": false,
+                            "description": "Sets `CSO_Super = true` (visual-only super-simple object).",
+                            "type": "boolean"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Optional CSO optimization attributes (`CSObject`, `CSO_Align`, `CSO_Super`, `CSO_Local`)."
+                  },
+                  "dir_deg": {
+                    "default": 0.0,
+                    "description": "Compass heading in degrees (`0..360`).",
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "is_empty": {
+                    "default": true,
+                    "description": "Place vehicles empty (`true`) or crewed (`false`).",
+                    "type": "boolean"
+                  },
+                  "layer_name": {
+                    "default": "",
+                    "description": "Optional target 3DEN layer name.",
+                    "type": "string"
+                  },
+                  "mode": {
+                    "default": "Object",
+                    "description": "3DEN entity mode (`\"Object\"`, `\"Logic\"`, `\"Trigger\"`, `\"Marker\"`).",
+                    "type": "string"
+                  },
+                  "name": {
+                    "default": "",
+                    "description": "Optional variable name attribute.",
+                    "type": "string"
+                  },
+                  "op": {
+                    "enum": [
+                      "create_entity"
+                    ],
+                    "type": "string"
+                  },
+                  "xy": {
+                    "description": "World `[x, y]` coordinates in meters.",
+                    "items": {
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "z_agl_m": {
+                    "default": 0.0,
+                    "description": "Height above ground in meters (default `0.0`).",
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "class_name",
+                  "op",
+                  "xy"
+                ],
+                "type": "object"
+              },
+              {
+                "description": "Spawns a saved composition from the Global Composition Library (`tbd_3den_tools.db`) at `anchor_xy`.",
+                "properties": {
+                  "anchor_xy": {
+                    "description": "Optional world `[x, y]` anchor to translate the composition's centroid to.",
+                    "items": {
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "layer_name": {
+                    "default": "",
+                    "description": "Optional target 3DEN layer name.",
+                    "type": "string"
+                  },
+                  "op": {
+                    "enum": [
+                      "spawn_library_composition"
+                    ],
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "Normalized composition path in `tbd_3den_tools.db` (for example `\"Bases/FOB_Alpha\"`).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "op",
+                  "path"
+                ],
+                "type": "object"
+              },
+              {
+                "description": "Moves and/or rotates an existing 3DEN entity by its numeric ID.",
+                "properties": {
+                  "dir_deg": {
+                    "description": "Optional new compass heading in degrees.",
+                    "format": "double",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "description": "Numeric 3DEN entity identifier.",
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "op": {
+                    "enum": [
+                      "move_entity"
+                    ],
+                    "type": "string"
+                  },
+                  "xy": {
+                    "description": "New world `[x, y]` coordinates in meters.",
+                    "items": {
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "z_agl_m": {
+                    "default": 0.0,
+                    "description": "New height above ground in meters.",
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "op",
+                  "xy"
+                ],
+                "type": "object"
+              },
+              {
+                "description": "Appends a waypoint to an existing 3DEN group.",
+                "properties": {
+                  "group_id": {
+                    "description": "Numeric 3DEN group identifier.",
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "op": {
+                    "enum": [
+                      "add_waypoint"
+                    ],
+                    "type": "string"
+                  },
+                  "waypoint_type": {
+                    "default": "Move",
+                    "description": "Waypoint class (`\"Move\"`, `\"SAD\"`, `\"Unload\"`, `\"Hold\"`, `\"GetOut\"`, etc.).",
+                    "type": "string"
+                  },
+                  "xy": {
+                    "description": "Waypoint `[x, y]` world coordinates in meters.",
+                    "items": {
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "group_id",
+                  "op",
+                  "xy"
+                ],
+                "type": "object"
+              },
+              {
+                "description": "Deletes one or more 3DEN entities by numeric ID.",
+                "properties": {
+                  "ids": {
+                    "description": "Entity IDs to delete.",
+                    "items": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "op": {
+                    "enum": [
+                      "delete_entities"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ids",
+                  "op"
+                ],
+                "type": "object"
+              },
+              {
+                "description": "Moves the 3DEN 3D camera and 2D map view to focus on `xy`.",
+                "properties": {
+                  "alt_agl_m": {
+                    "default": 180.0,
+                    "description": "Camera altitude above ground in meters (default `180.0`).",
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "op": {
+                    "enum": [
+                      "focus_camera"
+                    ],
+                    "type": "string"
+                  },
+                  "xy": {
+                    "description": "Target `[x, y]` world coordinates in meters.",
+                    "items": {
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "op",
+                  "xy"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "operations"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "assets_search",
+    "rpc_method": "assets.search",
+    "description": "Search all loaded modset CfgVehicles classes by keyword, side, simulation type, or passenger seat capacity.",
+    "input_schema": {
+      "description": "Request parameters for `assets.search`.",
+      "properties": {
+        "limit": {
+          "default": 50,
+          "description": "Maximum matching classes to return (`1..200`, default `50`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "min_cargo_seats": {
+          "default": 0,
+          "description": "Minimum passenger `cargo_seats` required (`0` = any).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "query": {
+          "default": "",
+          "description": "Case-insensitive substring matched against `class_name`, `display_name`, or `faction`.",
+          "type": "string"
+        },
+        "side": {
+          "default": "",
+          "description": "Optional side filter (`\"WEST\"`, `\"EAST\"`, `\"GUER\"`, `\"CIV\"`).",
+          "type": "string"
+        },
+        "simulation": {
+          "default": "",
+          "description": "Optional simulation filter (`\"carx\"`, `\"tankx\"`, `\"helicopter\"`, `\"airplane\"`, `\"soldier\"`, `\"static\"`).",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "assets_vehicle_spec",
+    "rpc_method": "assets.vehicle_spec",
+    "description": "Query exact CfgVehicles physics, dimensions, rotor radius, mass, terrainCoef, and crew/cargo seat counts for any class in the loaded modset.",
+    "input_schema": {
+      "description": "Request parameters for `assets.vehicle_spec`.",
+      "properties": {
+        "class_name": {
+          "description": "`CfgVehicles` class name to inspect.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_name"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "vision_capture_info",
+    "rpc_method": "vision.capture_info",
+    "description": "Optionally aim the 3DEN camera at a target coordinate and return viewport framing and active Focus Zone metadata.",
+    "input_schema": {
+      "description": "Request parameters for `vision.capture_info`.",
+      "properties": {
+        "alt_agl_m": {
+          "default": 180.0,
+          "description": "Camera altitude above ground in meters when `focus_xy` is supplied (default `180.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "focus_xy": {
+          "description": "Optional target `[x, y]` to point the 3DEN camera at before returning viewport metadata.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "session_status",
+    "rpc_method": "session.status",
+    "description": "Inspect the current Arma 3 / 3DEN / Preview session lifecycle state and overlay safeguard status.",
+    "input_schema": {
+      "description": "Request parameters for `session.status`.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  {
+    "name": "session_control",
+    "rpc_method": "session.control",
+    "description": "Trigger high-level 3DEN session actions (such as saving the mission cleanly or starting scenario preview).",
+    "input_schema": {
+      "description": "Request parameters for `session.control`.",
+      "properties": {
+        "action": {
+          "allOf": [
+            {
+              "description": "Action requested via `session.control` (scalability hook for automated playtesting).",
+              "oneOf": [
+                {
+                  "description": "Saves the open 3DEN mission (`do3DENAction \"MissionSave\"`), stripping temporary AI overlays first if configured.",
+                  "enum": [
+                    "save_mission"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Launches scenario preview from 3DEN (`do3DENAction \"MissionPreview\"`).",
+                  "enum": [
+                    "start_preview"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "description": "Session lifecycle command to execute on the main 3DEN thread."
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    }
+  }
+]

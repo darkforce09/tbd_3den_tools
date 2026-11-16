@@ -214,11 +214,13 @@ class TBD_RscButton: RscButton {
     tooltipColorShade[] = {0, 0, 0, 0.65};
 };
 #else
+#ifndef TBD_NO_RSC_EXTERNALS
 class TBD_RscText;
 class TBD_RscStructuredText;
 class TBD_RscEdit;
 class TBD_RscTree;
 class TBD_RscButton;
+#endif
 #endif
 
 #endif

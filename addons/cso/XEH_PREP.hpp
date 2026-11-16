@@ -1,0 +1,14 @@
+PREP(collectSimpleObjects);
+PREP(createLogicEntity);
+PREP(deleteMarkedObjects);
+PREP(exportClipboard);
+PREP(generateSpawnScript);
+PREP(openClipboardDialog);
+PREP(openCreateLogicDialog);
+PREP(openDeleteDialog);
+PREP(openHelpDialog);
+PREP(parseLogicData);
+PREP(restoreFromLogic);
+PREP(restoreObjects);
+PREP(selectMarked);
+PREP(serializeObjects);

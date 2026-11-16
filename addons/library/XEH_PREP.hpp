@@ -1,0 +1,16 @@
+PREP(buildTree);
+PREP(commitDetailRename);
+PREP(commitSave);
+PREP(createFolder);
+PREP(database);
+PREP(deleteSelection);
+PREP(loadComposition);
+PREP(moveItem);
+PREP(onSearch);
+PREP(onTreeKeyDown);
+PREP(onTreeSelChanged);
+PREP(openDialog);
+PREP(refreshTree);
+PREP(renameSelection);
+PREP(saveComposition);
+PREP(showDetails);

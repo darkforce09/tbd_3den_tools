@@ -3,10 +3,10 @@ setlocal
 pushd "%~dp0"
 if not "%errorlevel%"=="0" exit /b %errorlevel%
 
-cargo build --release --locked
+cargo build --release --locked -p tbd_extension
 if not "%errorlevel%"=="0" goto :failed
 
-copy /y "target\release\TBD_DB_x64.dll" "TBD_DB_x64.dll" >nul
+copy /y "target\release\tbd_3den_tools_x64.dll" "tbd_3den_tools_x64.dll" >nul
 if not "%errorlevel%"=="0" goto :failed
 
 hemtt build

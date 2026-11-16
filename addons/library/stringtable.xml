@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="tbd_3den_tools">
+    <Package name="library">
+        <Key ID="STR_tbd_3den_tools_library_Btn_No">
+            <Original>No</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Btn_Yes">
+            <Original>Yes</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_CompImported">
+            <Original>CSO: Composition '%1' imported.</Original>
+            <Czech>CSO: Kompozice '%1' importována.</Czech>
+            <French>CSO: Composition '%1' importée.</French>
+            <Spanish>CSO: Composición '%1' importada.</Spanish>
+            <Italian>CSO: Composizione '%1' importata.</Italian>
+            <Polish>CSO: Kompozycja '%1' zaimportowana.</Polish>
+            <Portuguese>CSO: Composição '%1' importada.</Portuguese>
+            <Russian>CSO: Композиция '%1' импортирована.</Russian>
+            <German>CSO: Komposition '%1' importiert.</German>
+            <Korean>CSO: 구성 '%1'을 가져왔습니다.</Korean>
+            <Japanese>CSO: コンポジション '%1' をインポートしました。</Japanese>
+            <Chinese>CSO: 组合 '%1' 已导入。</Chinese>
+            <Turkish>CSO: Kompozisyon '%1' içe aktarıldı.</Turkish>
+            <Swedish>CSO: Komposition '%1' importerad.</Swedish>
+            <Dutch>CSO: Compositie '%1' geïmporteerd.</Dutch>
+            <Ukrainian>CSO: Композиція '%1' імпортована.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Confirm_Overwrite_Body">
+            <Original>Overwrite composition '%1'?</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Confirm_Overwrite_Title">
+            <Original>Confirm Save</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Context_Save">
+            <Original>Save to Library</Original>
+            <Czech>Uložit do knihovny</Czech>
+            <French>Enregistrer dans la bibliothèque</French>
+            <Spanish>Guardar en la biblioteca</Spanish>
+            <Italian>Salva nella libreria</Italian>
+            <Polish>Zapisz w bibliotece</Polish>
+            <Portuguese>Salvar na biblioteca</Portuguese>
+            <Russian>Сохранить в библиотеку</Russian>
+            <German>In Bibliothek speichern</German>
+            <Korean>라이브러리에 저장</Korean>
+            <Japanese>ライブラリに保存</Japanese>
+            <Chinese>保存到库</Chinese>
+            <Turkish>Kütüphaneye Kaydet</Turkish>
+            <Swedish>Spara i biblioteket</Swedish>
+            <Dutch>Opslaan in bibliotheek</Dutch>
+            <Ukrainian>Зберегти в бібліотеку</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Details_NameLabel">
+            <Original>Name</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Details_Title">
+            <Original>Details Panel</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Dialog_Title">
+            <Original>TBD GLOBAL COMPOSITION LIBRARY</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Err_FolderLoad">
+            <Original>CSO: Cannot load a folder.</Original>
+            <Czech>CSO: Nelze načíst složku.</Czech>
+            <French>CSO: Impossible de charger un dossier.</French>
+            <Spanish>CSO: No se puede cargar una carpeta.</Spanish>
+            <Italian>CSO: Impossibile caricare una cartella.</Italian>
+            <Polish>CSO: Nie można załadować folderu.</Polish>
+            <Portuguese>CSO: Não é possível carregar uma pasta.</Portuguese>
+            <Russian>CSO: Невозможно загрузить папку.</Russian>
+            <German>CSO: Ordner kann nicht geladen werden.</German>
+            <Korean>CSO: 폴더를 로드할 수 없습니다.</Korean>
+            <Japanese>CSO: フォルダをロードできません。</Japanese>
+            <Chinese>CSO: 无法加载文件夹。</Chinese>
+            <Turkish>CSO: Klasör yüklenemez.</Turkish>
+            <Swedish>CSO: Kan inte ladda en mapp.</Swedish>
+            <Dutch>CSO: Kan map niet laden.</Dutch>
+            <Ukrainian>CSO: Неможливо завантажити папку.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Err_InvalidSelection">
+            <Original>CSO ERROR: No valid objects or compatible logic selected.</Original>
+            <Czech>CHYBA CSO: Nebyly vybrány žádné platné objekty ani kompatibilní logika.</Czech>
+            <French>ERREUR CSO: Aucun objet valide ou logique compatible sélectionné.</French>
+            <Spanish>ERROR CSO: No se seleccionaron objetos válidos ni lógica compatible.</Spanish>
+            <Italian>ERRORE CSO: Nessun oggetto valido o logica compatibile selezionata.</Italian>
+            <Polish>BŁĄD CSO: Nie wybrano prawidłowych obiektów ani kompatybilnej logiki.</Polish>
+            <Portuguese>ERRO CSO: Nenhum objeto válido ou lógica compatível selecionada.</Portuguese>
+            <Russian>ОШИБКА CSO: Не выбраны допустимые объекты или совместимая логика.</Russian>
+            <German>CSO FEHLER: Keine gültigen Objekte oder kompatible Logik ausgewählt.</German>
+            <Korean>CSO 오류: 유효한 개체 또는 호환되는 로직이 선택되지 않았습니다.</Korean>
+            <Japanese>CSO エラー: 有効なオブジェクトまたは互換性のあるロジックが選択されていません。</Japanese>
+            <Chinese>CSO 错误：未选择有效对象或兼容逻辑。</Chinese>
+            <Turkish>CSO HATASI: Geçerli nesne veya uyumlu mantık seçilmedi.</Turkish>
+            <Swedish>CSO FEL: Inga giltiga objekt eller kompatibel logik vald.</Swedish>
+            <Dutch>CSO FOUT: Geen geldige objecten of compatibele logica geselecteerd.</Dutch>
+            <Ukrainian>ПОМИЛКА CSO: Не вибрано дійсних об'єктів або сумісної логіки.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Err_Read">
+            <Original>CSO ERROR: Could not read data for this item.</Original>
+            <Czech>CHYBA CSO: Nelze načíst data pro tuto položku.</Czech>
+            <French>ERREUR CSO: Impossible de lire les données de cet élément.</French>
+            <Spanish>ERROR CSO: No se pudieron leer los datos de este elemento.</Spanish>
+            <Italian>ERRORE CSO: Impossibile leggere i dati per questo elemento.</Italian>
+            <Polish>BŁĄD CSO: Nie można odczytać danych tego elementu.</Polish>
+            <Portuguese>ERRO CSO: Não foi possível ler os dados deste item.</Portuguese>
+            <Russian>ОШИБКА CSO: Не удалось прочитать данные для этого элемента.</Russian>
+            <German>CSO FEHLER: Konnte Daten für dieses Element nicht lesen.</German>
+            <Korean>CSO 오류: 이 항목에 대한 데이터를 읽을 수 없습니다.</Korean>
+            <Japanese>CSO エラー: このアイテムのデータを読み込めませんでした。</Japanese>
+            <Chinese>CSO 错误：无法读取此项目的数据。</Chinese>
+            <Turkish>CSO HATASI: Bu öğe için veri okunamadı.</Turkish>
+            <Swedish>CSO FEL: Kunde inte läsa data för detta objekt.</Swedish>
+            <Dutch>CSO FOUT: Kon gegevens voor dit item niet lezen.</Dutch>
+            <Ukrainian>ПОМИЛКА CSO: Не вдалося прочитати дані для цього елемента.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Footer_NameLabel">
+            <Original>Composition Name:</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_ImportedLogic">
+            <Original>CSO: Imported data from Logic entity.</Original>
+            <Czech>CSO: Data importována z logické entity.</Czech>
+            <French>CSO: Données importées de l'entité logique.</French>
+            <Spanish>CSO: Datos importados de la entidad lógica.</Spanish>
+            <Italian>CSO: Dati importati dall'entità logica.</Italian>
+            <Polish>CSO: Zaimportowano dane z encji logiki.</Polish>
+            <Portuguese>CSO: Dados importados da entidade lógica.</Portuguese>
+            <Russian>CSO: Импортированы данные из логической сущности.</Russian>
+            <German>CSO: Daten aus Logik-Einheit importiert.</German>
+            <Korean>CSO: 로직 개체에서 데이터를 가져왔습니다.</Korean>
+            <Japanese>CSO: ロジックエンティティからデータをインポートしました。</Japanese>
+            <Chinese>CSO: 已从逻辑实体导入数据。</Chinese>
+            <Turkish>CSO: Mantık varlığından veri alındı.</Turkish>
+            <Swedish>CSO: Importerade data från logikentitet.</Swedish>
+            <Dutch>CSO: Gegevens geïmporteerd uit logische entiteit.</Dutch>
+            <Ukrainian>CSO: Імпортовано дані з логічної сутності.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_ItemDeleted">
+            <Original>CSO: Item Deleted.</Original>
+            <Czech>CSO: Položka smazána.</Czech>
+            <French>CSO: Élément supprimé.</French>
+            <Spanish>CSO: Elemento eliminado.</Spanish>
+            <Italian>CSO: Elemento eliminato.</Italian>
+            <Polish>CSO: Element usunięty.</Polish>
+            <Portuguese>CSO: Item excluído.</Portuguese>
+            <Russian>CSO: Элемент удален.</Russian>
+            <German>CSO: Element gelöscht.</German>
+            <Korean>CSO: 항목이 삭제되었습니다.</Korean>
+            <Japanese>CSO: アイテムを削除しました。</Japanese>
+            <Chinese>CSO: 项目已删除。</Chinese>
+            <Turkish>CSO: Öğe Silindi.</Turkish>
+            <Swedish>CSO: Objekt raderat.</Swedish>
+            <Dutch>CSO: Item verwijderd.</Dutch>
+            <Ukrainian>CSO: Елемент видалено.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Menu_Open">
+            <Original>TBD Global Library (Saved Groups)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_EnterCompName">
+            <Original>Error: Please enter a composition name.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_FolderCreated">
+            <Original>Created Folder: %1</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_FolderDeleted">
+            <Original>Deleted Folder '%1' and %2 item(s).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_FolderRenamed">
+            <Original>Renamed Folder '%1' to '%2' (%3 items moved).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_InvalidArray">
+            <Original>Error: Data is not in a valid array format.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_MovePartialWarn">
+            <Original>Warning: %1 item(s) could not be moved (originals kept).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_NameUnchanged">
+            <Original>Error: Name is unchanged.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_RenameFailed">
+            <Original>Error: Rename failed - original kept.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_Renamed">
+            <Original>Renamed '%1' to '%2'.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_SaveError">
+            <Original>Save Error: %1</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_Saved">
+            <Original>Composition Saved.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Msg_TargetNotFound">
+            <Original>Error: Target not found.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_NoItemSel">
+            <Original>CSO: No item selected.</Original>
+            <Czech>CSO: Nebyla vybrána žádná položka.</Czech>
+            <French>CSO: Aucun élément sélectionné.</French>
+            <Spanish>CSO: Ningún elemento seleccionado.</Spanish>
+            <Italian>CSO: Nessun elemento selezionato.</Italian>
+            <Polish>CSO: Nie wybrano elementu.</Polish>
+            <Portuguese>CSO: Nenhum item selecionado.</Portuguese>
+            <Russian>CSO: Элемент не выбран.</Russian>
+            <German>CSO: Kein Element ausgewählt.</German>
+            <Korean>CSO: 항목이 선택되지 않았습니다.</Korean>
+            <Japanese>CSO: アイテムが選択されていません。</Japanese>
+            <Chinese>CSO: 未选择任何项目。</Chinese>
+            <Turkish>CSO: Öğe seçilmedi.</Turkish>
+            <Swedish>CSO: Inget objekt valt.</Swedish>
+            <Dutch>CSO: Geen item geselecteerd.</Dutch>
+            <Ukrainian>CSO: Елемент не вибрано.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Search_Placeholder">
+            <Original>Search compositions...</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_SelFolder">
+            <Original>CSO: Selected item is a folder. Expand it and select an item.</Original>
+            <Czech>CSO: Vybraná položka je složka. Rozbalte ji a vyberte položku.</Czech>
+            <French>CSO: L'élément sélectionné est un dossier. Développez-le et sélectionnez un élément.</French>
+            <Spanish>CSO: El elemento seleccionado es una carpeta. Expándala y seleccione un elemento.</Spanish>
+            <Italian>CSO: L'elemento selezionato è una cartella. Espandila e seleziona un elemento.</Italian>
+            <Polish>CSO: Wybrany element jest folderem. Rozwiń go i wybierz element.</Polish>
+            <Portuguese>CSO: O item selecionado é uma pasta. Expanda-a e selecione um item.</Portuguese>
+            <Russian>CSO: Выбранный элемент - папка. Разверните её и выберите элемент.</Russian>
+            <German>CSO: Ausgewähltes Element ist ein Ordner. Bitte öffnen und ein Item auswählen.</German>
+            <Korean>CSO: 선택된 항목은 폴더입니다. 확장하여 항목을 선택하십시오.</Korean>
+            <Japanese>CSO: 選択されたアイテムはフォルダです。展開してアイテムを選択してください。</Japanese>
+            <Chinese>CSO: 选中的项目是文件夹。请展开并选择一个项目。</Chinese>
+            <Turkish>CSO: Seçilen öğe bir klasör. Genişletin ve bir öğe seçin.</Turkish>
+            <Swedish>CSO: Valt objekt är en mapp. Expandera och välj ett objekt.</Swedish>
+            <Dutch>CSO: Geselecteerd item is een map. Vouw uit en selecteer een item.</Dutch>
+            <Ukrainian>CSO: Вибраний елемент - папка. Розгорніть її і виберіть елемент.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Tooltip_Close">
+            <Original>Close</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Tooltip_Delete">
+            <Original>Delete Selection</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Tooltip_EnterName">
+            <Original>Enter name here</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Tooltip_Load">
+            <Original>Load Composition</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Tooltip_NewFolder">
+            <Original>Create New Folder</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Tooltip_Rename">
+            <Original>Edit name and press Enter to Rename</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_library_Tooltip_Save">
+            <Original>Save Composition</Original>
+        </Key>
+    </Package>
+</Project>

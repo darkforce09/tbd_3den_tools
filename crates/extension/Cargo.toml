@@ -1,0 +1,16 @@
+[package]
+name = "tbd_extension"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Arma 3 C ABI dynamic library entry points for TBD 3den Tools"
+
+[lib]
+name = "tbd_3den_tools_x64"
+crate-type = ["cdylib"]
+
+[dependencies]
+serde_json.workspace = true
+tbd_core = { path = "../core" }
+tbd_protocol = { path = "../protocol" }

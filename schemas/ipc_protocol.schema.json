@@ -1,0 +1,587 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "IpcProtocolSchemaCatalog",
+  "description": "Aggregated catalog of all IPC protocol envelopes and subsystem payloads so `schemars` emits one self-contained JSON Schema document.",
+  "type": "object",
+  "required": [
+    "callback_envelope",
+    "chunk_fetch_request",
+    "core_ping_response",
+    "db_delete_request",
+    "db_delete_response",
+    "db_list_response",
+    "db_read_request",
+    "db_read_response",
+    "db_write_request",
+    "db_write_response",
+    "request_envelope",
+    "response_envelope"
+  ],
+  "properties": {
+    "callback_envelope": {
+      "description": "Asynchronous `ExtensionCallback` push envelope.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/CallbackEnvelope"
+        }
+      ]
+    },
+    "chunk_fetch_request": {
+      "description": "`chunk.fetch` request parameters.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/ChunkFetchRequest"
+        }
+      ]
+    },
+    "core_ping_response": {
+      "description": "`core.ping` / `core.version` response payload.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/CorePingResponse"
+        }
+      ]
+    },
+    "db_delete_request": {
+      "description": "`db.delete` request parameters.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DbDeleteRequest"
+        }
+      ]
+    },
+    "db_delete_response": {
+      "description": "`db.delete` response payload.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DbDeleteResponse"
+        }
+      ]
+    },
+    "db_list_response": {
+      "description": "`db.list` response payload.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DbListResponse"
+        }
+      ]
+    },
+    "db_read_request": {
+      "description": "`db.read` request parameters.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DbReadRequest"
+        }
+      ]
+    },
+    "db_read_response": {
+      "description": "`db.read` response payload.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DbReadResponse"
+        }
+      ]
+    },
+    "db_write_request": {
+      "description": "`db.write` request parameters.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DbWriteRequest"
+        }
+      ]
+    },
+    "db_write_response": {
+      "description": "`db.write` response payload.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DbWriteResponse"
+        }
+      ]
+    },
+    "request_envelope": {
+      "description": "Inbound single-string JSON request envelope.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/RequestEnvelope"
+        }
+      ]
+    },
+    "response_envelope": {
+      "description": "Outbound synchronous response envelope.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResponseEnvelope"
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "CallbackEnvelope": {
+      "description": "Asynchronous event payload pushed from Rust into Arma 3 via `RVExtensionRegisterCallback`.",
+      "type": "object",
+      "required": [
+        "data",
+        "event",
+        "protocol_version"
+      ],
+      "properties": {
+        "data": {
+          "description": "Event-specific JSON payload."
+        },
+        "event": {
+          "description": "Event topic or RPC command name (`\"ai_bridge.rpc\"`, `\"core.ready\"`, etc.).",
+          "type": "string"
+        },
+        "protocol_version": {
+          "description": "Wire protocol version (`1`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "request_id": {
+          "description": "Optional request correlation ID when Arma must reply to an async RPC.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ChunkFetchRequest": {
+      "description": "Request parameters for `chunk.fetch`.",
+      "type": "object",
+      "required": [
+        "index",
+        "transfer_id"
+      ],
+      "properties": {
+        "index": {
+          "description": "Zero-based chunk index (`0..chunk_count`).",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "transfer_id": {
+          "description": "Transfer identifier returned in [`TransferDescriptor::transfer_id`].",
+          "type": "string"
+        }
+      }
+    },
+    "CorePingResponse": {
+      "description": "Response payload for `core.ping` and `core.version`.",
+      "type": "object",
+      "required": [
+        "database_schema_version",
+        "extension_version",
+        "protocol_version",
+        "subsystems"
+      ],
+      "properties": {
+        "database_schema_version": {
+          "description": "Active SQLite `PRAGMA user_version` schema revision.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "extension_version": {
+          "description": "Semantic version of the Rust extension crate.",
+          "type": "string"
+        },
+        "protocol_version": {
+          "description": "Wire protocol version supported by the extension.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "subsystems": {
+          "description": "Sorted list of active subsystem namespaces registered in the router.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "DbDeleteRequest": {
+      "description": "Request parameters for `db.delete`.",
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "description": "Composition path to delete.",
+          "type": "string"
+        }
+      }
+    },
+    "DbDeleteResponse": {
+      "description": "Response payload for `db.delete`.",
+      "type": "object",
+      "required": [
+        "deleted"
+      ],
+      "properties": {
+        "deleted": {
+          "description": "`true` if a row existed and was removed, `false` if no row matched `path`.",
+          "type": "boolean"
+        }
+      }
+    },
+    "DbListResponse": {
+      "description": "Response payload for `db.list`.",
+      "type": "object",
+      "required": [
+        "paths"
+      ],
+      "properties": {
+        "paths": {
+          "description": "Normalized `/` composition and folder placeholder paths stored in the library.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "DbReadRequest": {
+      "description": "Request parameters for `db.read`.",
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "description": "Composition path to read (for example `\"Bases/FOB_Alpha\"`).",
+          "type": "string"
+        }
+      }
+    },
+    "DbReadResponse": {
+      "description": "Response payload for `db.read`.",
+      "type": "object",
+      "required": [
+        "data",
+        "path",
+        "size"
+      ],
+      "properties": {
+        "data": {
+          "description": "Stored UTF-8 composition payload.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Normalized composition path.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Stored payload size in bytes.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "updated_at": {
+          "description": "Unix timestamp (seconds) when the entry was last written, if recorded.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        }
+      }
+    },
+    "DbWriteRequest": {
+      "description": "Request parameters for `db.write`.",
+      "type": "object",
+      "required": [
+        "data",
+        "path"
+      ],
+      "properties": {
+        "data": {
+          "description": "Serialized composition text or `\"FOLDER\"` placeholder.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Destination path in the composition library.",
+          "type": "string"
+        }
+      }
+    },
+    "DbWriteResponse": {
+      "description": "Response payload for `db.write`.",
+      "type": "object",
+      "required": [
+        "path",
+        "size"
+      ],
+      "properties": {
+        "path": {
+          "description": "Normalized path written to SQLite.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Number of UTF-8 bytes written.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        }
+      }
+    },
+    "ErrorCode": {
+      "description": "Machine-readable error categories returned in [`ErrorPayload`].",
+      "oneOf": [
+        {
+          "description": "No method name was provided.",
+          "type": "string",
+          "enum": [
+            "empty_command"
+          ]
+        },
+        {
+          "description": "Request JSON or envelope structure could not be parsed.",
+          "type": "string",
+          "enum": [
+            "invalid_request"
+          ]
+        },
+        {
+          "description": "Method namespace does not match any known subsystem.",
+          "type": "string",
+          "enum": [
+            "unknown_subsystem"
+          ]
+        },
+        {
+          "description": "Subsystem namespace is reserved but no handler is currently registered.",
+          "type": "string",
+          "enum": [
+            "subsystem_unavailable"
+          ]
+        },
+        {
+          "description": "Action name within a valid subsystem namespace is unknown.",
+          "type": "string",
+          "enum": [
+            "unknown_action"
+          ]
+        },
+        {
+          "description": "Request parameters failed validation or deserialization.",
+          "type": "string",
+          "enum": [
+            "invalid_arguments"
+          ]
+        },
+        {
+          "description": "Storage path is empty, too long, or invalid.",
+          "type": "string",
+          "enum": [
+            "invalid_path"
+          ]
+        },
+        {
+          "description": "Requested item does not exist.",
+          "type": "string",
+          "enum": [
+            "not_found"
+          ]
+        },
+        {
+          "description": "Operation would exceed the configured storage size limit.",
+          "type": "string",
+          "enum": [
+            "quota_exceeded"
+          ]
+        },
+        {
+          "description": "Chunk transfer session ID does not exist or has expired.",
+          "type": "string",
+          "enum": [
+            "transfer_not_found"
+          ]
+        },
+        {
+          "description": "Chunk index is out of bounds for the transfer session.",
+          "type": "string",
+          "enum": [
+            "chunk_out_of_range"
+          ]
+        },
+        {
+          "description": "Underlying SQLite operation failed.",
+          "type": "string",
+          "enum": [
+            "database_error"
+          ]
+        },
+        {
+          "description": "Unexpected internal failure or caught FFI panic.",
+          "type": "string",
+          "enum": [
+            "internal_error"
+          ]
+        }
+      ]
+    },
+    "ErrorPayload": {
+      "description": "Structured error details inside a failed [`ResponseEnvelope`].",
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "description": "Machine-readable error category.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/ErrorCode"
+            }
+          ]
+        },
+        "message": {
+          "description": "Human-readable diagnostic message.",
+          "type": "string"
+        }
+      }
+    },
+    "RequestEnvelope": {
+      "description": "Inbound RPC envelope when invoking the extension via single-string JSON mode.",
+      "type": "object",
+      "required": [
+        "method"
+      ],
+      "properties": {
+        "method": {
+          "description": "Fully qualified `<subsystem>.<action>` method name (for example `\"db.read\"`).",
+          "type": "string"
+        },
+        "params": {
+          "description": "Method-specific JSON parameters object or value.",
+          "default": null
+        },
+        "request_id": {
+          "description": "Optional caller correlation ID echoed in [`ResponseEnvelope`].",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ResponseEnvelope": {
+      "description": "Outbound RPC envelope returned from `RVExtension` / `RVExtensionArgs`.",
+      "type": "object",
+      "required": [
+        "ok",
+        "protocol_version",
+        "status"
+      ],
+      "properties": {
+        "data": {
+          "description": "Inline method result when `status` is [`ResponseStatus::Ok`]."
+        },
+        "error": {
+          "description": "Error details when `status` is [`ResponseStatus::Error`].",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ErrorPayload"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ok": {
+          "description": "`true` for [`ResponseStatus::Ok`] and [`ResponseStatus::Chunked`], `false` for [`ResponseStatus::Error`].",
+          "type": "boolean"
+        },
+        "protocol_version": {
+          "description": "Wire protocol version (`1`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "request_id": {
+          "description": "Optional caller correlation ID echoed from the request.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "Delivery status of the response.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResponseStatus"
+            }
+          ]
+        },
+        "transfer": {
+          "description": "Staged transfer descriptor when `status` is [`ResponseStatus::Chunked`].",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TransferDescriptor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ResponseStatus": {
+      "description": "Discriminator describing how a [`ResponseEnvelope`] carries its result.",
+      "oneOf": [
+        {
+          "description": "Result is inline in [`ResponseEnvelope::data`].",
+          "type": "string",
+          "enum": [
+            "ok"
+          ]
+        },
+        {
+          "description": "Result exceeded the single-call buffer limit and was staged as chunks in [`ResponseEnvelope::transfer`].",
+          "type": "string",
+          "enum": [
+            "chunked"
+          ]
+        },
+        {
+          "description": "Call failed; details are in [`ResponseEnvelope::error`].",
+          "type": "string",
+          "enum": [
+            "error"
+          ]
+        }
+      ]
+    },
+    "TransferDescriptor": {
+      "description": "Metadata describing a multi-chunk response staged in the router cache.",
+      "type": "object",
+      "required": [
+        "chunk_count",
+        "total_bytes",
+        "transfer_id"
+      ],
+      "properties": {
+        "chunk_count": {
+          "description": "Total number of chunks (`0..chunk_count`) to fetch sequentially.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "total_bytes": {
+          "description": "Total UTF-8 byte length of the staged JSON `data` payload.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "transfer_id": {
+          "description": "Unique identifier passed to `chunk.fetch` to read each chunk.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

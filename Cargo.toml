@@ -1,10 +1,26 @@
 [workspace]
 resolver = "2"
-members = ["extension"]
+members = [
+    "crates/protocol",
+    "crates/core",
+    "crates/extension",
+]
+
+[workspace.package]
+version = "3.1.0"
+edition = "2021"
+authors = ["Darkforce"]
+license = "LicenseRef-APL-SA"
+
+[workspace.dependencies]
+parking_lot = "0.12.1"
+rusqlite = { version = "0.32.1", features = ["bundled", "backup"] }
+schemars = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 
 [profile.release]
 strip = true
 opt-level = 3
 lto = true
 codegen-units = 1
-panic = "abort"

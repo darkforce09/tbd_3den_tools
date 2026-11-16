@@ -1,6 +1,6 @@
 # TBD 3den Tools
 
-An Arma 3 Eden editor mod for mission makers of the TBD community. The SQF addon (`addons/TBD_3den_Tools`) converts placed objects into simple objects ("CSO", Custom Simple Objects) and keeps a global composition library across missions. The library is stored by a Rust SQLite extension (`extension/`, built as `TBD_DB_x64.dll`) that Arma loads through `callExtension`. HEMTT packs the mod; CI builds the complete Windows mod as an artifact.
+An Arma 3 Eden editor mod (`@tbd_3den_tools`, Arma 3 `2.18+`, requiring `@CBA_A3` `3.18+`) for mission makers of the TBD community. Modular CBA/XEH SQF addons (`addons/main`, `addons/cso`, `addons/library`) convert placed objects into simple objects ("CSO", Custom Simple Objects) and maintain a global composition library across missions. Persistence and structured IPC run through a multi-crate Rust workspace (`crates/protocol`, `crates/core`, `crates/extension`, built as `tbd_3den_tools_x64.dll`) that Arma invokes via `RVExtensionArgs` (`callExtension [method, [json]]`) and `RVExtensionRegisterCallback`. HEMTT (`1.23.1`) packs the mod; CI verifies both Linux cross-builds and Windows packages, publishing `@tbd_3den_tools` as an artifact.
 
 ---
 
@@ -11,18 +11,18 @@ The project is maintained by AI agents. Keep it small: every rule below states a
 1. **No silent deferrals.** Do the whole ask. Never invent "out of scope", "deferred" or ship an MVP and call the task done. Only Sam's explicit words defer a piece; record it in the roadmap checklist. Truly blocked: stop and ask.
 2. **Git: direct to `main`.** For parallel work use a worktree: `git worktree add .worktrees/<name> -b <name>`, merge it into `main`, then `git worktree remove .worktrees/<name>` and delete the branch. No other branches. Commit only when asked.
 3. **Everything earns its place.** A module, command, check, test, README or document exists only if something uses it: CI, a runbook step, or a reader who needs it. Investigations and probes live in `.workstation/` and are deleted with their task; they never become commands. Delete dead code instead of explaining it. When the clean fix needs a refactor, do the refactor.
-4. **Boundaries.** Saved missions must keep loading: the `CfgPatches` class `TBD_3den_Tools`, the addon prefix and the Eden attribute classes `CSObject`, `CSO_Align`, `CSO_Super`, `CSO_Local` (`addons/TBD_3den_Tools/config.cpp`) are written into players' `mission.sqm` files and are never renamed, even though HEMTT warns that the addon name is not lowercase. The extension's `callExtension` command names and the SQLite schema are read by `addons/TBD_3den_Tools/functions/library/fn_database.sqf` and by players' existing `TBD_DB.db` files. The DLL sits at the mod root next to `mod.cpp`, never inside a PBO (`.hemtt/project.toml` excludes it from PBOs; the post-build hook copies it and fails the build when it is missing). Built binaries (`*.dll`, `*.pbo`) are never committed; the CI artifact is the distribution.
-5. **Names and comments say what things are now.** Self-describing names, no abbreviations or history. Comments explain what and why (invariants, constraints, failure modes), never history, ticket ids or retired code. `///` docs on public Rust items. SQF functions keep their standard header block.
+4. **Boundaries.** Saved missions must keep loading: `CfgPatches` class `TBD_3den_Tools` (`addons/main/config.cpp`), the Eden attribute classes `CSObject`, `CSO_Align`, `CSO_Super`, `CSO_Local` (`addons/cso/config.cpp`), and inline Game Logic `_soData = [...]` scripts (`addons/cso/functions/fnc_parseLogicData.sqf`) are written into players' `mission.sqm` files and are never renamed. Existing `TBD_DB.db` user libraries automatically and non-destructively copy into `tbd_3den_tools.db` on first load (leaving `TBD_DB.db` untouched as a backup), and every schema version bump (`PRAGMA user_version`) writes a verified `<db>.v<old>.bak` safety copy before migrating. The IPC wire contract is pinned in `schemas/ipc_protocol.schema.json` and enforced by `cargo test`. The DLL (`tbd_3den_tools_x64.dll`) sits at the mod root next to `mod.cpp`, never inside a PBO (`.hemtt/project.toml` excludes it from PBOs; the post-build hook copies it and fails the build when missing). Built binaries (`*.dll`, `*.pbo`) are never committed; the CI artifact is the distribution.
+5. **Names and comments say what things are now.** Self-describing `snake_case` addon, PBO, DLL, DB and Rust crate names; SQF functions sit one per file (`functions/fnc_<name>.sqf`) compiled via `XEH_PREP.hpp` (`PREP`) into `tbd_3den_tools_<component>_fnc_<name>` (`FUNC`/`EFUNC` macros), and localization keys follow `STR_tbd_3den_tools_<component>_<Key>`. Comments explain what and why (invariants, constraints, failure modes), never history, ticket ids or retired code. `///` docs are required on all public Rust items (`#![deny(missing_docs)]`). SQF functions keep their standard header block.
 6. **Documentation is small and true.** One `README.md`, shipped inside the mod for players and developers: features, usage, build, install; no file-tree listings. Open work lives in a roadmap checklist in the README only while there is open work. When a change alters a menu, attribute, command or build step, update the README in the same commit.
-7. **Tests cover core logic only.** The extension's chunked output math, UTF-8 boundaries, database reads and writes. Never pin prose, constants or `Debug`/`Display` output; no property or failpoint suites. The tests sit in the `mod tests` block of `extension/src/lib.rs`: the crate is cdylib-only, so a `tests/` folder would need an extra library target just for tests.
-8. **CI is the law.** Every rule with a checker runs in CI (`.github/workflows/ci.yml`); a check not in CI is deleted. Gates pin their tools: Rust in `rust-toolchain.toml`, HEMTT by version in the workflow. A gate that cannot run is a bug to fix, never a skip. Before committing: `cargo fmt --all --check`, `cargo clippy`, `cargo test` and `hemtt check`.
-9. **Everything stays in the repository.** Nothing project-related goes to `~`, `~/.cache` or `/tmp`: machine state in the gitignored `.workstation/` (logs in `.workstation/logs/`), worktrees in `.worktrees/`, build output in `target/` and `.hemttout/`.
+7. **Tests cover core logic only.** UTF-8 chunking math, `RVExtensionArgs` argument unquoting, JSON Schema parity (`schemas/ipc_protocol.schema.json`), callback emission, router dispatch, `TBD_DB.db` -> `tbd_3den_tools.db` migration and SQLite CRUD live as unit tests inside `crates/protocol`, `crates/core`, and `crates/extension`. Never pin prose or `Debug`/`Display` output; no property or failpoint suites. Test databases are created under `target/test-runs/`.
+8. **CI is the law.** Every rule with a checker runs in CI (`.github/workflows/ci.yml`); a check not in CI is deleted. Gates pin their tools: Rust in `rust-toolchain.toml`, HEMTT (`1.23.1`) by version in the workflow. A gate that cannot run is a bug to fix, never a skip. Before committing: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `hemtt check`, and `./build.sh`.
+9. **Everything stays in the repository.** Nothing project-related goes to `~`, `~/.cache` or `/tmp`: machine state in the gitignored `.workstation/` (logs in `.workstation/logs/`), worktrees in `.worktrees/`, build and test output in `target/` and `.hemttout/`.
 
 ---
 
 ## 2. Agent Environment and Workflow
 
-- **Build:** Rust pinned by `rust-toolchain.toml` (with the `x86_64-pc-windows-gnu` target), one `target/`. HEMTT 1.19.1 (`~/.local/bin/hemtt`) packs the mod into `.hemttout/build/`. On Linux the Windows DLL is cross-compiled with MinGW-w64 (README, "Linux Cross-Compilation"); a native Linux build produces a `.so` that Arma cannot load. In-game testing needs Arma 3 on Windows or Proton and is Sam's.
+- **Build:** Rust pinned by `rust-toolchain.toml` (with the `x86_64-pc-windows-gnu` target), one `target/`. HEMTT 1.23.1 (`~/.local/bin/hemtt`) packs the mod into `.hemttout/build/` using the CBA compile-time headers in `include/x/cba/`. On Linux `./build.sh` cross-compiles `tbd_3den_tools_x64.dll` with MinGW-w64 and runs `hemtt build`; a native Linux Cargo build produces a `.so` that Arma cannot load. In-game testing needs Arma 3 (`2.18+`) + `@CBA_A3` on Windows or Proton and is Sam's.
 - **Machine-local state** (`.workstation/`, gitignored): `logs/`, investigation notes.
 - **Tracker:** a roadmap checklist in `README.md` when there is open work; none today.
 - **Orchestration is opt-in.** Work in the chat by default; sub-agents only for broad searches or genuinely parallel pieces; multi-agent programs only when Sam asks.
@@ -34,23 +34,28 @@ The project is maintained by AI agents. Keep it small: every rule below states a
 
 | Folder | Holds |
 |---|---|
-| `addons/TBD_3den_Tools/` | The SQF addon: `config.cpp` (patches, Eden attributes, menus, function registry), `functions/` (core, cso, library), `ui/` dialogs, `Stringtable.xml` |
-| `extension/` | The Rust SQLite extension crate, built as `TBD_DB_x64.dll` |
-| `.hemtt/` | HEMTT project config and the post-build hook that places the DLL at the mod root |
-| `.github/workflows/` | `ci.yml`: Rust checks on Linux, full mod package on Windows |
-| `build.bat` | The Windows build: DLL, stage, `hemtt build` (CI entry point) |
-| `.workstation/`, `.worktrees/`, `target/`, `.hemttout/` | Gitignored machine state, linked worktrees, build output |
+| `addons/main/` | Shared CBA/XEH `script_mod.hpp` / `script_macros.hpp`, `initSettings.inc.sqf`, prefixed `TBD_Rsc*` UI base classes, `CfgPatches` `TBD_3den_Tools` mission shim, `TBD Tools` menu root, `RVExtensionArgs` JSON IPC client, `ExtensionCallback` router |
+| `addons/cso/` | Custom Simple Objects attributes (`CSObject`, `CSO_Align`, `CSO_Super`, `CSO_Local`), entity serializer/restorer, Game Logic spawner, clipboard export, help modal |
+| `addons/library/` | Global SQLite composition library dialog (`ui/idcs.hpp`, `ui/dialog.hpp`), folder tree, search, and CRUD actions |
+| `include/x/cba/` | Official `@CBA_A3` compile-time macro headers resolved by HEMTT's virtual filesystem |
+| `crates/protocol/` | Wire envelopes, UTF-8 chunking, `RVExtensionArgs` unquoting, `schemars` JSON Schema catalog, and subsystem traits (`db`, plus `editor`, `terrain`, `mobility`, `assets`, `vision` extension boundaries) |
+| `crates/core/` | Request router, bounded chunk session store, `EngineCallbackSink` bridge, SQLite `DbManager`, `TBD_DB.db` -> `tbd_3den_tools.db` migration, and `PRAGMA user_version` migrations |
+| `crates/extension/` | Thin `cdylib` FFI entry points (`RVExtensionVersion`, `RVExtensionRegisterCallback`, `RVExtension`, `RVExtensionArgs`) compiled to `tbd_3den_tools_x64.dll` |
+| `schemas/` | `ipc_protocol.schema.json`, verified against `crates/protocol` in CI |
+| `.hemtt/` | HEMTT project config (`z\tbd_3den_tools`) and post-build hook staging `tbd_3den_tools_x64.dll` at the mod root |
+| `.github/workflows/` | `ci.yml`: Rust + HEMTT 1.23.1 + `./build.sh` cross-build on Linux, full Windows mod build & `@tbd_3den_tools` artifact upload |
+| `build.sh`, `build.bat` | Complete local build scripts for Linux (MinGW-w64 cross-compile + HEMTT) and Windows (MSVC + HEMTT) |
+| `.workstation/`, `.worktrees/`, `target/`, `.hemttout/` | Gitignored machine state, linked worktrees, build and test output |
 
 ---
 
 ## 4. Canonical Commands
 
 ```bash
-cargo fmt --all --check                                     # Format gate
+cargo fmt --all --check                                         # Format gate
 cargo clippy --workspace --all-targets --locked -- -D warnings  # Lint gate
-cargo test --workspace --locked                             # Extension tests
-hemtt check                                                 # SQF, config and stringtable lints
-build.bat                                                   # Windows: complete mod in .hemttout/build/
+cargo test --workspace --locked                                 # Protocol, schema, DB migration & FFI tests
+hemtt check                                                     # SQF, XEH, config and stringtable lints
+./build.sh                                                      # Linux: MinGW cross-compiled DLL + complete mod in .hemttout/build/
+build.bat                                                       # Windows: MSVC DLL + complete mod in .hemttout/build/
 ```
-
-Linux cross-build of the DLL and package: README, "Linux Cross-Compilation".

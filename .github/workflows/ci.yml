@@ -10,15 +10,52 @@ permissions:
 
 jobs:
   test:
-    name: Rust checks
+    name: Rust, HEMTT & Linux cross-build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install MinGW-w64 C toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
       - name: Install the pinned Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install
+      - name: Install HEMTT 1.23.1
+        run: |
+          install_dir="$RUNNER_TEMP/hemtt-1.23.1"
+          mkdir -p "$install_dir"
+          curl -fsSL "https://github.com/BrettMayson/HEMTT/releases/download/v1.23.1/linux-x64" -o "$install_dir/hemtt"
+          chmod +x "$install_dir/hemtt"
+          echo "$install_dir" >> "$GITHUB_PATH"
+          version="$("$install_dir/hemtt" --version 2>&1 || true)"
+          if [[ "$version" != *"1.23.1"* ]]; then
+            echo "Unexpected HEMTT version: $version" >&2
+            exit 1
+          fi
       - run: cargo fmt --all --check
-      - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: hemtt check
+      - name: Cross-compile extension and build mod
+        run: ./build.sh
+      - name: Verify Linux cross-built mod package
+        run: |
+          build_dir="$GITHUB_WORKSPACE/.hemttout/build"
+          for file in tbd_3den_tools_x64.dll mod.cpp README.md LICENSE.md AUTHORS.txt; do
+            test -f "$build_dir/$file"
+          done
+          for pbo in tbd_3den_tools_main.pbo tbd_3den_tools_cso.pbo tbd_3den_tools_library.pbo; do
+            test -f "$build_dir/addons/$pbo"
+          done
+          pbo_count="$(find "$build_dir/addons" -maxdepth 1 -name '*.pbo' | wc -l)"
+          if [[ "$pbo_count" -ne 3 ]]; then
+            echo "Expected 3 addon PBOs, found $pbo_count." >&2
+            exit 1
+          fi
+          if find "$build_dir/addons" -name '*.dll' | grep -q .; then
+            echo "The extension DLL must sit at the mod root, never inside addons/." >&2
+            exit 1
+          fi
 
   package:
     name: Complete Windows mod
@@ -27,19 +64,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install the pinned Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install
-      - name: Install HEMTT 1.19.1
+      - name: Install HEMTT 1.23.1
         shell: pwsh
         run: |
-          $installDirectory = Join-Path $env:RUNNER_TEMP "hemtt-1.19.1"
+          $installDirectory = Join-Path $env:RUNNER_TEMP "hemtt-1.23.1"
           $archivePath = Join-Path $env:RUNNER_TEMP "hemtt-windows-x64.zip"
-          Invoke-WebRequest -Uri "https://github.com/BrettMayson/HEMTT/releases/download/v1.19.1/windows-x64.zip" -OutFile $archivePath
+          Invoke-WebRequest -Uri "https://github.com/BrettMayson/HEMTT/releases/download/v1.23.1/windows-x64.zip" -OutFile $archivePath
           Expand-Archive -Path $archivePath -DestinationPath $installDirectory
           $executables = @(Get-ChildItem -Path $installDirectory -Filter hemtt.exe -Recurse -File)
           if ($executables.Count -ne 1) { throw "Expected one HEMTT executable in the release archive." }
           $executables[0].DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          # `hemtt --version` prints the version to stderr and exits 1, so check the printed text.
           $version = (& $executables[0].FullName --version 2>&1 | Out-String)
-          if ("$version" -notmatch '1\.19\.1') { throw "Unexpected HEMTT version: $version" }
+          if ("$version" -notmatch '1\.23\.1') { throw "Unexpected HEMTT version: $version" }
           exit 0
       - name: Compile extension and build mod
         shell: cmd
@@ -48,21 +84,26 @@ jobs:
         shell: pwsh
         run: |
           $buildDirectory = Join-Path $env:GITHUB_WORKSPACE ".hemttout/build"
-          foreach ($file in @("TBD_DB_x64.dll", "mod.cpp", "README.md", "LICENSE.md", "AUTHORS.txt")) {
+          foreach ($file in @("tbd_3den_tools_x64.dll", "mod.cpp", "README.md", "LICENSE.md", "AUTHORS.txt")) {
             if (-not (Test-Path -LiteralPath (Join-Path $buildDirectory $file) -PathType Leaf)) {
               throw "The mod package is missing $file."
             }
           }
           $addonsDirectory = Join-Path $buildDirectory "addons"
+          foreach ($pbo in @("tbd_3den_tools_main.pbo", "tbd_3den_tools_cso.pbo", "tbd_3den_tools_library.pbo")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $addonsDirectory $pbo) -PathType Leaf)) {
+              throw "The mod package is missing addons/$pbo."
+            }
+          }
           $pbos = @(Get-ChildItem -Path $addonsDirectory -Filter *.pbo -File)
-          if ($pbos.Count -eq 0) { throw "The mod package contains no addon PBO." }
+          if ($pbos.Count -ne 3) { throw "Expected 3 addon PBOs, found $($pbos.Count)." }
           $addonDlls = @(Get-ChildItem -Path $addonsDirectory -Filter *.dll -Recurse -File)
           if ($addonDlls.Count -ne 0) { throw "The extension DLL must be at the mod root." }
-          $packageDirectory = Join-Path $env:GITHUB_WORKSPACE "artifact-staging/@TBD_3den_Tools"
+          $packageDirectory = Join-Path $env:GITHUB_WORKSPACE "artifact-staging/@tbd_3den_tools"
           New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
           Copy-Item -Path (Join-Path $buildDirectory "*") -Destination $packageDirectory -Recurse -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: TBD_3den_Tools
+          name: tbd_3den_tools
           path: artifact-staging/
           if-no-files-found: error

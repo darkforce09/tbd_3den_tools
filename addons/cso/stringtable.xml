@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="tbd_3den_tools">
+    <Package name="cso">
+        <Key ID="STR_tbd_3den_tools_cso_Attr_Align_Display">
+            <Original>CSO: Align to Terrain?</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Attr_Align_Tooltip">
+            <Original>True: Object tilts to match slope.
+False: Object stays flat (vertical).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Attr_CSObject_Display">
+            <Original>Create as simple object?</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Attr_CSObject_Tooltip">
+            <Original>Enable this to include this object in CSO optimization.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Attr_Local_Display">
+            <Original>CSO: Create Locally?</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Attr_Local_Tooltip">
+            <Original>True: Created on client only (best performance).
+False: Networked/global (synced by server).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Attr_Super_Display">
+            <Original>CSO: Force Super Simple?</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Attr_Super_Tooltip">
+            <Original>True: Removes all physics (visual only).
+False: Keeps basic collision.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Btn_Cancel">
+            <Original>CANCEL</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Btn_Close">
+            <Original>CLOSE</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Btn_Delete">
+            <Original>DELETE</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Clipboard_Copied">
+            <Original>CSO: Copied %1 objects (%2).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Clipboard_CopyBtn">
+            <Original>COPY TO CLIPBOARD</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Clipboard_Label">
+            <Original>Enter variable name (Optional):</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Clipboard_RawOnly">
+            <Original>Export RAW DATA Only</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Clipboard_Title">
+            <Original>CSO: Export Settings</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Context_Clip">
+            <Original>Copy Code</Original>
+            <Czech>Kopírovat kód</Czech>
+            <French>Copier le code</French>
+            <Spanish>Copiar código</Spanish>
+            <Italian>Copia codice</Italian>
+            <Polish>Kopiuj kod</Polish>
+            <Portuguese>Copiar código</Portuguese>
+            <Russian>Копировать код</Russian>
+            <German>Code kopieren</German>
+            <Korean>코드 복사</Korean>
+            <Japanese>コードをコピー</Japanese>
+            <Chinese>复制代码</Chinese>
+            <Turkish>Kodu Kopyala</Turkish>
+            <Swedish>Kopiera kod</Swedish>
+            <Dutch>Code kopiëren</Dutch>
+            <Ukrainian>Копіювати код</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Delete_Prompt">
+            <Original>Are you sure you want to delete %1 marked objects?</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Delete_Title">
+            <Original>DELETE CONFIRMATION</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Err_CorruptData">
+            <Original>CSO ERROR: Corrupt Logic Data.</Original>
+            <Czech>CHYBA CSO: Poškozená data logiky.</Czech>
+            <French>ERREUR CSO: Données logiques corrompues.</French>
+            <Spanish>ERROR CSO: Datos lógicos corruptos.</Spanish>
+            <Italian>ERRORE CSO: Dati logici corrotti.</Italian>
+            <Polish>BŁĄD CSO: Uszkodzone dane logiki.</Polish>
+            <Portuguese>ERRO CSO: Dados lógicos corrompidos.</Portuguese>
+            <Russian>ОШИБКА CSO: Поврежденные данные логики.</Russian>
+            <German>CSO FEHLER: Beschädigte Logikdaten.</German>
+            <Korean>CSO 오류: 손상된 로직 데이터.</Korean>
+            <Japanese>CSO エラー: ロジックデータが破損しています。</Japanese>
+            <Chinese>CSO 错误：逻辑数据损坏。</Chinese>
+            <Turkish>CSO HATASI: Bozuk Mantık Verisi.</Turkish>
+            <Swedish>CSO FEL: Korrupt logikdata.</Swedish>
+            <Dutch>CSO FOUT: Beschadigde logische gegevens.</Dutch>
+            <Ukrainian>ПОМИЛКА CSO: Пошкоджені дані логіки.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Err_EnterName">
+            <Original>CSO ERROR: Enter a name.</Original>
+            <Czech>CHYBA CSO: Zadejte název.</Czech>
+            <French>ERREUR CSO: Entrez un nom.</French>
+            <Spanish>ERROR CSO: Ingrese un nombre.</Spanish>
+            <Italian>ERRORE CSO: Inserisci un nome.</Italian>
+            <Polish>BŁĄD CSO: Wprowadź nazwę.</Polish>
+            <Portuguese>ERRO CSO: Insira um nome.</Portuguese>
+            <Russian>ОШИБКА CSO: Введите имя.</Russian>
+            <German>CSO FEHLER: Bitte Namen eingeben.</German>
+            <Korean>CSO 오류: 이름을 입력하십시오.</Korean>
+            <Japanese>CSO エラー: 名前を入力してください。</Japanese>
+            <Chinese>CSO 错误：请输入名称。</Chinese>
+            <Turkish>CSO HATASI: Bir isim girin.</Turkish>
+            <Swedish>CSO FEL: Ange ett namn.</Swedish>
+            <Dutch>CSO FOUT: Voer een naam in.</Dutch>
+            <Ukrainian>ПОМИЛКА CSO: Введіть ім'я.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Err_InvalidRestoration">
+            <Original>CSO ERROR: Invalid data for restoration.</Original>
+            <Czech>CHYBA CSO: Neplatná data pro obnovení.</Czech>
+            <French>ERREUR CSO: Données invalides pour la restauration.</French>
+            <Spanish>ERROR CSO: Datos no válidos para la restauración.</Spanish>
+            <Italian>ERRORE CSO: Dati non validi per il ripristino.</Italian>
+            <Polish>BŁĄD CSO: Nieprawidłowe dane do przywrócenia.</Polish>
+            <Portuguese>ERRO CSO: Dados inválidos para restauração.</Portuguese>
+            <Russian>ОШИБКА CSO: Недопустимые данные для восстановления.</Russian>
+            <German>CSO FEHLER: Ungültige Daten für Wiederherstellung.</German>
+            <Korean>CSO 오류: 복원 데이터가 유효하지 않습니다.</Korean>
+            <Japanese>CSO エラー: 復元データが無効です。</Japanese>
+            <Chinese>CSO 错误：恢复数据无效。</Chinese>
+            <Turkish>CSO HATASI: Geri yükleme için geçersiz veri.</Turkish>
+            <Swedish>CSO FEL: Ogiltig data för återställning.</Swedish>
+            <Dutch>CSO FOUT: Ongeldige herstelgegevens.</Dutch>
+            <Ukrainian>ПОМИЛКА CSO: Недійсні дані для відновлення.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Err_NoObjectsFound">
+            <Original>CSO ERROR: No objects found.</Original>
+            <Czech>CHYBA CSO: Nebyly nalezeny žádné objekty.</Czech>
+            <French>ERREUR CSO: Aucun objet trouvé.</French>
+            <Spanish>ERROR CSO: No se encontraron objetos.</Spanish>
+            <Italian>ERRORE CSO: Nessun oggetto trovato.</Italian>
+            <Polish>BŁĄD CSO: Nie znaleziono obiektów.</Polish>
+            <Portuguese>ERRO CSO: Nenhum objeto encontrado.</Portuguese>
+            <Russian>ОШИБКА CSO: Объекты не найдены.</Russian>
+            <German>CSO FEHLER: Keine Objekte gefunden.</German>
+            <Korean>CSO 오류: 개체를 찾을 수 없습니다.</Korean>
+            <Japanese>CSO エラー: オブジェクトが見つかりません。</Japanese>
+            <Chinese>CSO 错误：未找到对象。</Chinese>
+            <Turkish>CSO HATASI: Nesne bulunamadı.</Turkish>
+            <Swedish>CSO FEL: Inga objekt hittades.</Swedish>
+            <Dutch>CSO FOUT: Geen objecten gevonden.</Dutch>
+            <Ukrainian>ПОМИЛКА CSO: Об'єкти не знайдено.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Err_SelectLogic">
+            <Original>CSO ERROR: Select 'CSO_Manager' Logic first.</Original>
+            <Czech>CHYBA CSO: Nejprve vyberte logiku 'CSO_Manager'.</Czech>
+            <French>ERREUR CSO: Sélectionnez d'abord la logique 'CSO_Manager'.</French>
+            <Spanish>ERROR CSO: Seleccione primero la lógica 'CSO_Manager'.</Spanish>
+            <Italian>ERRORE CSO: Seleziona prima la logica 'CSO_Manager'.</Italian>
+            <Polish>BŁĄD CSO: Najpierw wybierz logikę 'CSO_Manager'.</Polish>
+            <Portuguese>ERRO CSO: Selecione primeiro a lógica 'CSO_Manager'.</Portuguese>
+            <Russian>ОШИБКА CSO: Сначала выберите логику 'CSO_Manager'.</Russian>
+            <German>CSO FEHLER: Zuerst 'CSO_Manager' Logik auswählen.</German>
+            <Korean>CSO 오류: 먼저 'CSO_Manager' 로직을 선택하십시오.</Korean>
+            <Japanese>CSO エラー: 最初に 'CSO_Manager' ロジックを選択してください。</Japanese>
+            <Chinese>CSO 错误：请先选择 'CSO_Manager' 逻辑。</Chinese>
+            <Turkish>CSO HATASI: Önce 'CSO_Manager' Mantığını seçin.</Turkish>
+            <Swedish>CSO FEL: Välj 'CSO_Manager'-logik först.</Swedish>
+            <Dutch>CSO FOUT: Selecteer eerst 'CSO_Manager' logica.</Dutch>
+            <Ukrainian>ПОМИЛКА CSO: Спочатку виберіть логіку 'CSO_Manager'.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_FoundSelected">
+            <Original>CSO: Found and Selected %1 objects marked for optimization.</Original>
+            <Czech>CSO: Nalezeno a vybráno %1 objektů označených pro optimalizaci.</Czech>
+            <French>CSO: %1 objets marqués pour optimisation trouvés et sélectionnés.</French>
+            <Spanish>CSO: %1 objetos marcados para optimización encontrados y seleccionados.</Spanish>
+            <Italian>CSO: Trovati e selezionati %1 oggetti contrassegnati per l'ottimizzazione.</Italian>
+            <Polish>CSO: Znaleziono i zaznaczono %1 obiektów oznaczonych do optymalizacji.</Polish>
+            <Portuguese>CSO: Encontrados e selecionados %1 objetos marcados para otimização.</Portuguese>
+            <Russian>CSO: Найдено и выбрано %1 объектов, помеченных для оптимизации.</Russian>
+            <German>CSO: %1 für Optimierung markierte Objekte gefunden und ausgewählt.</German>
+            <Korean>CSO: 최적화를 위해 표시된 %1 개의 개체를 찾아 선택했습니다.</Korean>
+            <Japanese>CSO: 最適化対象としてマークされた %1 個のオブジェクトが見つかり選択されました。</Japanese>
+            <Chinese>CSO: 已找到并选中 %1 个标记为优化的对象。</Chinese>
+            <Turkish>CSO: Optimizasyon için işaretlenmiş %1 nesne bulundu ve seçildi.</Turkish>
+            <Swedish>CSO: Hittade och valde %1 objekt markerade för optimering.</Swedish>
+            <Dutch>CSO: %1 objecten gevonden en geselecteerd voor optimalisatie.</Dutch>
+            <Ukrainian>CSO: Знайдено та вибрано %1 об'єктів, позначених для оптимізації.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Help_Content">
+            <Original>Welcome to CSO!
+
+1. SELECT objects in Eden.
+2. Check 'Create as simple object?' in attributes.
+3. Open TBD Tools &gt; TBD Global Library to SAVE.
+4. Use LAYERS to organize restored items.
+
+Pro Tip: Right-click objects to quick-save!</Original>
+            <Czech>Vítejte v CSO!
+
+1. VYBERTE objekty v Edenu.
+2. Zaškrtněte 'Vytvořit jako jednoduchý objekt?' v atributech.
+3. Otevřete Nástroje &gt; Knihovna CSO pro ULOŽENÍ.
+4. Používejte VRSTVY pro organizaci obnovených položek.
+
+Tip: Pravým tlačítkem myši na objekty pro rychlé uložení!</Czech>
+            <French>Bienvenue sur CSO !
+
+1. SÉLECTIONNEZ des objets dans Eden.
+2. Cochez 'Créer comme objet simple ?' dans les attributs.
+3. Ouvrez Outils &gt; Bibliothèque CSO pour ENREGISTRER.
+4. Utilisez les CALQUES pour organiser les éléments restaurés.
+
+Astuce Pro : Clic droit sur les objets pour une sauvegarde rapide !</French>
+            <Spanish>¡Bienvenido a CSO!
+
+1. SELECCIONA objetos en Eden.
+2. Marca '¿Crear como objeto simple?' en los atributos.
+3. Abre Herramientas &gt; Biblioteca CSO para GUARDAR.
+4. Usa CAPAS para organizar elementos restaurados.
+
+Consejo Pro: ¡Haz clic derecho en los objetos para guardar rápido!</Spanish>
+            <Italian>Benvenuto in CSO!
+
+1. SELEZIONA gli oggetti in Eden.
+2. Seleziona 'Crea come oggetto semplice?' negli attributi.
+3. Apri Strumenti &gt; Libreria CSO per SALVARE.
+4. Usa i LIVELLI per organizzare gli elementi ripristinati.
+
+Consiglio Pro: Tasto destro sugli oggetti per il salvataggio rapido!</Italian>
+            <Polish>Witamy w CSO!
+
+1. WYBIERZ obiekty w Eden.
+2. Zaznacz 'Utwórz jako prosty obiekt?' w atrybutach.
+3. Otwórz Narzędzia &gt; Biblioteka CSO, aby ZAPISAĆ.
+4. Używaj WARSTW do organizowania przywróconych elementów.
+
+Wskazówka: Kliknij prawym przyciskiem myszy na obiekty, aby szybko zapisać!</Polish>
+            <Portuguese>Bem-vindo ao CSO!
+
+1. SELECIONE objetos no Eden.
+2. Marque 'Criar como objeto simples?' nos atributos.
+3. Abra Ferramientas &gt; Biblioteca CSO para SALVAR.
+4. Use CAMADAS para organizar itens restaurados.
+
+Dica Pro: Clique com o botão direito nos objetos para salvar rápido!</Portuguese>
+            <Russian>Добро пожаловать в CSO!
+
+1. ВЫБЕРИТЕ объекты в Eden.
+2. Отметьте 'Создать как простой объект?' в атрибутах.
+3. Откройте Инструменты &gt; Библиотека CSO, чтобы СОХРАНИТЬ.
+4. Используйте СЛОИ для организации восстановленных элементов.
+
+Совет профи: Щелкните правой кнопкой мыши по объектам для быстрого сохранения!</Russian>
+            <German>Willkommen bei CSO!
+
+1. Objekte in Eden AUSWÄHLEN.
+2. 'Als einfaches Objekt erstellen?' in den Attributen aktivieren.
+3. Werkzeuge &gt; CSO Bibliothek öffnen zum SPEICHERN.
+4. Ebenen nutzen, um wiederhergestellte Elemente zu organisieren.
+
+Profi-Tipp: Rechtsklick auf Objekte zum Schnellspeichern!</German>
+            <Korean>CSO에 오신 것을 환영합니다!
+
+1. Eden에서 개체를 선택합니다.
+2. 속성에서 '단순 개체로 생성?'을 선택합니다.
+3. 도구 &gt; CSO 라이브러리를 열어 저장합니다.
+4. 복원된 항목을 정리하려면 레이어를 사용합니다.
+
+프로 팁: 개체를 마우스 오른쪽 버튼으로 클릭하여 빠른 저장!</Korean>
+            <Japanese>CSOへようこそ！
+
+1. Edenでオブジェクトを選択します。
+2. 属性の「シンプルオブジェクトとして作成?」をチェックします。
+3. ツール &gt; CSOライブラリを開いて保存します。
+4. 復元されたアイテムを整理するためにレイヤーを使用します。
+
+プロのヒント：オブジェクトを右クリックしてクイック保存！</Japanese>
+            <Chinese>欢迎使用 CSO！
+
+1. 在 Eden 中选择对象。
+2. 在属性中勾选“创建为简单对象？”。
+3. 打开 工具 &gt; CSO 库 进行保存。
+4. 使用图层整理恢复的项目。
+
+专业提示：右键单击对象可快速保存！</Chinese>
+            <Turkish>CSO'ya Hoş Geldiniz!
+
+1. Eden'de nesneleri SEÇİN.
+2. Özelliklerde 'Basit nesne olarak oluştur?' işaretleyin.
+3. KAYDETMEK için Araçlar &gt; CSO Kütüphanesi'ni açın.
+4. Geri yüklenen öğeleri düzenlemek için KATMANLARI kullanın.
+
+İpucu: Hızlı kaydetmek için nesnelere sağ tıklayın!</Turkish>
+            <Swedish>Välkommen till CSO!
+
+1. VÄLJ objekt i Eden.
+2. Markera 'Skapa som enkelt objekt?' i attribut.
+3. Öppna Verktyg &gt; CSO Bibliotek för att SPARA.
+4. Använd LAGER för att organisera återställda objekt.
+
+Tips: Högerklicka på objekt för att snabbspara!</Swedish>
+            <Dutch>Welkom bij CSO!
+
+1. SELECTEER objecten in Eden.
+2. Vink 'Maak als eenvoudig object?' aan in attributen.
+3. Open Gereedschappen &gt; CSO Bibliotheek om OP TE SLAAN.
+4. Gebruik LAGEN om herstelde items te ordenen.
+
+Pro Tip: Klik met de rechtermuisknop op objecten voor snel opslaan!</Dutch>
+            <Ukrainian>Ласкаво просимо в CSO!
+
+1. ВИБЕРІТЬ об'єкти в Eden.
+2. Позначте 'Створити як простий об'єкт?' у властивостях.
+3. Відкрийте Інструменти &gt; Бібліотека CSO, щоб ЗБЕРЕГТИ.
+4. Використовуйте ШАРИ для організації відновлених елементів.
+
+Порада профі: Клацніть правою кнопкой миші на об'єктах для швидкого збереження!</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Help_Title">
+            <Original>CSO Help &amp; Guide</Original>
+            <Czech>Nápověda a průvodce CSO</Czech>
+            <French>Aide et Guide CSO</French>
+            <Spanish>Ayuda y Guía de CSO</Spanish>
+            <Italian>Guida e Aiuto CSO</Italian>
+            <Polish>Pomoc i przewodnik CSO</Polish>
+            <Portuguese>Ajuda e Guia do CSO</Portuguese>
+            <Russian>Справка и руководство CSO</Russian>
+            <German>CSO Hilfe &amp; Anleitung</German>
+            <Korean>CSO 도움말 및 가이드</Korean>
+            <Japanese>CSO ヘルプ＆ガイド</Japanese>
+            <Chinese>CSO 帮助与指南</Chinese>
+            <Turkish>CSO Yardım ve Rehber</Turkish>
+            <Swedish>CSO Hjälp &amp; Guide</Swedish>
+            <Dutch>CSO Hulp &amp; Gids</Dutch>
+            <Ukrainian>Довідка та посібник CSO</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Logic_CreateBtn">
+            <Original>CREATE LOGIC</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Logic_Label">
+            <Original>Enter unique name (e.g. TBD_Airport):</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Logic_Title">
+            <Original>TBD: Name Your Logic Entity</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Menu_Clipboard">
+            <Original>Copy Code to Clipboard (Manual)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Menu_CreateLogic">
+            <Original>Save to Game Logic (Auto-Run)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Menu_Delete">
+            <Original>Delete CSO Objects (Cleanup)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Menu_Restore">
+            <Original>Restore CSO Objects (Edit)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Menu_SelectAll">
+            <Original>Select All Marked Objects (Find)</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Menu_Submenu">
+            <Original>CSO Operations</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Success_CreatedLogic">
+            <Original>CSO Success: Created Logic '%1'.</Original>
+            <Czech>Úspěch CSO: Vytvořena logika '%1'.</Czech>
+            <French>Succès CSO: Logique '%1' créée.</French>
+            <Spanish>Éxito CSO: Lógica '%1' creada.</Spanish>
+            <Italian>Successo CSO: Logica '%1' creata.</Italian>
+            <Polish>Sukces CSO: Utworzono logikę '%1'.</Polish>
+            <Portuguese>Sucesso CSO: Lógica '%1' criada.</Portuguese>
+            <Russian>Успех CSO: Создана логика '%1'.</Russian>
+            <German>CSO Erfolg: Logik '%1' erstellt.</German>
+            <Korean>CSO 성공: 로직 '%1'이 생성되었습니다.</Korean>
+            <Japanese>CSO 成功: ロジック '%1' を作成しました。</Japanese>
+            <Chinese>CSO 成功：已创建逻辑 '%1'。</Chinese>
+            <Turkish>CSO Başarısı: '%1' Mantığı oluşturuldu.</Turkish>
+            <Swedish>CSO: Skapade logik '%1'.</Swedish>
+            <Dutch>CSO Succes: Logica '%1' gemaakt.</Dutch>
+            <Ukrainian>Успіх CSO: Створено логіку '%1'.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Success_Deleted">
+            <Original>CSO Success: Deleted %1 objects marked for optimization.</Original>
+            <Czech>Úspěch CSO: Smazáno %1 objektů označených pro optimalizaci.</Czech>
+            <French>Succès CSO: %1 objets marqués pour optimisation supprimés.</French>
+            <Spanish>Éxito CSO: Eliminados %1 objetos marcados para optimización.</Spanish>
+            <Italian>Successo CSO: Eliminati %1 oggetti contrassegnati per l'ottimizzazione.</Italian>
+            <Polish>Sukces CSO: Usunięto %1 obiektów oznaczonych do optymalizacji.</Polish>
+            <Portuguese>Sucesso CSO: Excluídos %1 objetos marcados para otimização.</Portuguese>
+            <Russian>Успех CSO: Удалено %1 объектов, помеченных для оптимизации.</Russian>
+            <German>CSO Erfolg: %1 für Optimierung markierte Objekte gelöscht.</German>
+            <Korean>CSO 성공: 최적화를 위해 표시된 %1 개의 개체를 삭제했습니다.</Korean>
+            <Japanese>CSO 成功: 最適化対象としてマークされた %1 個のオブジェクトを削除しました。</Japanese>
+            <Chinese>CSO 成功：删除了 %1 个标记为优化的对象。</Chinese>
+            <Turkish>CSO Başarısı: Optimizasyon için işaretlenmiş %1 nesne silindi.</Turkish>
+            <Swedish>CSO: Raderade %1 objekt markerade för optimering.</Swedish>
+            <Dutch>CSO Succes: %1 objecten verwijderd die gemarkeerd waren voor optimalisatie.</Dutch>
+            <Ukrainian>Успіх CSO: Видалено %1 об'єктів, позначених для оптимізації.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Success_Restored">
+            <Original>CSO Success: Restored %1 objects into layer '%2'.</Original>
+            <Czech>Úspěch CSO: Obnoveno %1 objektů do vrstvy '%2'.</Czech>
+            <French>Succès CSO: %1 objets restaurés dans le calque '%2'.</French>
+            <Spanish>Éxito CSO: Restaurados %1 objetos en la capa '%2'.</Spanish>
+            <Italian>Successo CSO: Ripristinati %1 oggetti nel livello '%2'.</Italian>
+            <Polish>Sukces CSO: Przywrócono %1 obiektów w warstwie '%2'.</Polish>
+            <Portuguese>Sucesso CSO: Restaurados %1 objetos na camada '%2'.</Portuguese>
+            <Russian>Успех CSO: Восстановлено %1 объектов в слой '%2'.</Russian>
+            <German>CSO Erfolg: %1 Objekte in Ebene '%2' wiederhergestellt.</German>
+            <Korean>CSO 성공: 레이어 '%2'에 %1 개의 개체를 복원했습니다.</Korean>
+            <Japanese>CSO 成功: レイヤー '%2' に %1 個のオブジェクトを復元しました。</Japanese>
+            <Chinese>CSO 成功：已将 %1 个对象恢复到图层 '%2'。</Chinese>
+            <Turkish>CSO Başarısı: %1 nesne '%2' katmanına geri yüklendi.</Turkish>
+            <Swedish>CSO: Återställde %1 objekt till lager '%2'.</Swedish>
+            <Dutch>CSO Succes: %1 objecten hersteld in laag '%2'.</Dutch>
+            <Ukrainian>Успіх CSO: Відновлено %1 об'єктів у шар '%2'.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Warn_CreateClass">
+            <Original>CSO Warning: Could not create class '%1'.</Original>
+            <Czech>Varování CSO: Nelze vytvořit třídu '%1'.</Czech>
+            <French>Avertissement CSO: Impossible de créer la classe '%1'.</French>
+            <Spanish>Advertencia CSO: No se pudo crear la clase '%1'.</Spanish>
+            <Italian>Attenzione CSO: Impossibile creare la classe '%1'.</Italian>
+            <Polish>Ostrzeżenie CSO: Nie można utworzyć klasy '%1'.</Polish>
+            <Portuguese>Aviso CSO: Não foi possível criar a classe '%1'.</Portuguese>
+            <Russian>Предупреждение CSO: Не удалось создать класс '%1'.</Russian>
+            <German>CSO Warnung: Konnte Klasse '%1' nicht erstellen.</German>
+            <Korean>CSO 경고: 클래스 '%1'을 생성할 수 없습니다.</Korean>
+            <Japanese>CSO 警告: クラス '%1' を作成できませんでした。</Japanese>
+            <Chinese>CSO 警告：无法创建类 '%1'。</Chinese>
+            <Turkish>CSO Uyarısı: '%1' sınıfı oluşturulamadı.</Turkish>
+            <Swedish>CSO Varning: Kunde inte skapa klass '%1'.</Swedish>
+            <Dutch>CSO Waarschuwing: Kan klasse '%1' niet maken.</Dutch>
+            <Ukrainian>Попередження CSO: Не вдалося створити клас '%1'.</Ukrainian>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_cso_Warn_NoObjects">
+            <Original>CSO Warning: No objects found with 'Create as simple object?' checked.</Original>
+            <Czech>Varování CSO: Nebyly nalezeny žádné objekty s označením 'Vytvořit jako jednoduchý objekt?'.</Czech>
+            <French>Avertissement CSO: Aucun objet trouvé avec 'Créer comme objet simple?' coché.</French>
+            <Spanish>Advertencia CSO: No se encontraron objetos con '¿Crear como objeto simple?' marcado.</Spanish>
+            <Italian>Attenzione CSO: Nessun oggetto trovato con 'Crea come oggetto semplice?' selezionato.</Italian>
+            <Polish>Ostrzeżenie CSO: Nie znaleziono obiektów z zaznaczonym 'Utwórz jako prosty obiekt?'.</Polish>
+            <Portuguese>Aviso CSO: Nenhum objeto encontrado com 'Criar como objeto simples?' marcado.</Portuguese>
+            <Russian>Предупреждение CSO: Не найдено объектов с пометкой 'Создать как простой объект?'.</Russian>
+            <German>CSO Warnung: Keine Objekte mit 'Als einfaches Objekt erstellen?' gefunden.</German>
+            <Korean>CSO 경고: '단순 개체로 생성?'이 선택된 개체가 없습니다.</Korean>
+            <Japanese>CSO 警告: 「シンプルオブジェクトとして作成?」がチェックされているオブジェクトが見つかりません。</Japanese>
+            <Chinese>CSO 警告：未找到选中“创建为简单对象？”的对象。</Chinese>
+            <Turkish>CSO Uyarısı: 'Basit nesne olarak oluştur?' işaretli nesne bulunamadı.</Turkish>
+            <Swedish>CSO Varning: Inga objekt hittades med 'Skapa som enkelt objekt?' markerat.</Swedish>
+            <Dutch>CSO Waarschuwing: Geen objecten gevonden met 'Maak als eenvoudig object?' aangevinkt.</Dutch>
+            <Ukrainian>Попередження CSO: Не знайдено об'єктів з позначкою 'Створити як простий об'єкт?'.</Ukrainian>
+        </Key>
+    </Package>
+</Project>

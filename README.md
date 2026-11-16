@@ -1,114 +1,92 @@
 # TBD 3den Tools
 
-Eden Editor extension for mission optimization and composition management.
+Eden Editor suite for mission optimization and cross-mission composition management in Arma 3 (`2.18+`, requires `@CBA_A3` `3.18+`).
 
 ## Features
 
 ### Custom Simple Objects (CSO)
-Converts objects into Simple Objects to improve frame rates.
-*   **Mass conversion**: Can handle thousands of objects.
+Converts placed Eden objects into Simple Objects to improve mission frame rates while keeping missions editable.
+*   **Mass Conversion**: Handles thousands of placed objects in a single pass.
 *   **Attributes**:
-    *   **Align to Terrain**: Aligns objects to the terrain normal.
-    *   **Force Super Simple**: Removes all physics (visual only) for maximum performance. When disabled, basic collision is kept.
-*   **Non-Destructive**: Objects can be restored to their original state.
+    *   **Align to Terrain**: Tilts simple objects to match terrain slope.
+    *   **Force Super Simple**: Removes physics (visual-only) for maximum frame rate; keeps basic collision when unchecked.
+    *   **Create Locally**: Spawns objects client-side for zero network overhead, or globally when unchecked.
+*   **Non-Destructive**: Compacted Game Logic entities restore back into editable Eden objects with layers and textures intact. Existing saved missions (`mission.sqm`) remain 100% compatible.
 
-### Global Library
-A persistent library for saving compositions between missions.
-*   **Backend**: Uses a Rust-based SQLite extension for storage.
-*   **Positioning**: Saves the absolute position of objects, which allows for precise placement compared to vanilla.
-*   **Organization**: Supports folders and search.
+### Global Composition Library
+Persistent library for saving and organizing compositions across missions.
+*   **SQLite Storage**: Backed by the `tbd_3den_tools_x64.dll` Rust extension (`tbd_3den_tools.db`).
+*   **Automatic Database Upgrade**: Existing `TBD_DB.db` composition libraries are automatically copied and migrated to `tbd_3den_tools.db` on first load while keeping `TBD_DB.db` untouched on disk as a backup.
+*   **Exact Positioning & Organization**: Preserves world-space coordinates, folders, inline renaming, and live search.
 
 ### Development Utilities
-*   **Clipboard**: Export object data to arrays for scripts.
-*   **Logic Spawner**: Creates a Game Logic to spawn compositions at mission start.
-
-> **Note**: This mod uses the `TBD_DB_x64.dll` extension. It sets up the database automatically.
+*   **Clipboard Export**: Exports standalone SQF spawn scripts or raw object arrays to the clipboard.
+*   **Game Logic Spawner**: Compacts marked objects into a self-contained Game Logic entity that spawns Simple Objects at mission start without requiring the mod on servers or clients.
 
 ## Usage
 
 ### Optimization
 1.  Select objects in Eden.
-2.  Check **"Create as simple object?"** in Object Attributes.
-3.  Use the **TBD Tools** menu in the Eden menu bar: **TBD Tools > CSO Operations**.
+2.  Enable **"Create as simple object?"** in Object Attributes (**State Special**).
+3.  Open **TBD Tools > CSO Operations** in the Eden menu bar.
 
-### Library
-1.  Open **TBD Tools > TBD Global Library (Saved Groups)**.
-2.  **Save**: Select objects, enter a name, and save.
-3.  **Load**: Select an item and load it.
+### Global Library
+1.  Open **TBD Tools > TBD Global Library (Saved Groups)** (or right-click selected entities and choose **Save to Library**).
+2.  **Save**: Select entities in Eden, enter a composition name, and click **SAVE**.
+3.  **Load**: Select a saved composition in the tree and click **LOAD**.
 
 ## Building from Source
 
-The SQF addon lives in `addons/TBD_3den_Tools`, the Rust source of the
-`TBD_DB_x64.dll` SQLite extension in `extension/`, and the HEMTT packaging
-configuration in `.hemtt/`. The Rust version is pinned in
-`rust-toolchain.toml`; rustup installs it on the first Cargo command.
+Modular CBA/XEH SQF addons live under `addons/` (`main`, `cso`, `library`), CBA compile-time macro headers in `include/x/cba/`, the Rust workspace in `crates/` (`protocol`, `core`, `extension`), the IPC JSON Schema in `schemas/ipc_protocol.schema.json`, and HEMTT packaging in `.hemtt/`. The Rust toolchain is pinned in `rust-toolchain.toml` and installed automatically by `rustup`.
 
 ### Complete Windows Build
 
-Install [Rust](https://rustup.rs/) with the 64-bit Windows MSVC toolchain and
-Visual Studio C++ Build Tools, plus [HEMTT](https://hemtt.dev/) on `PATH`.
-CI uses HEMTT **1.19.1**. From the repository root, run:
+Install [Rust](https://rustup.rs/) with the 64-bit Windows MSVC toolchain and Visual Studio C++ Build Tools, plus [HEMTT](https://hemtt.dev/) (**1.23.1**) on `PATH`. From the repository root:
 
 ```bat
 build.bat
 ```
 
-The script also works when launched from another directory. It builds the
-extension with `cargo build --release --locked`, stages
-`target/release/TBD_DB_x64.dll` at the repository root, and runs `hemtt build`.
-Any failure stops the build and returns a nonzero exit code.
-
-The complete local mod is written to **`.hemttout/build/`**: the addon PBO in
-`addons/`, with `TBD_DB_x64.dll`, `mod.cpp`, `README.md`, `LICENSE.md` and
-`AUTHORS.txt` at the mod root.
-
-HEMTT rapifies `config.cpp`, binarizes the stringtable, and compiles SQF to
-`.sqfc`. The DLL belongs alongside `mod.cpp` at the mod root; it is excluded
-from PBOs. Direct `hemtt build` requires an already-built Windows DLL staged
-at the repository root. The post-build hook rejects packages missing it.
+The script compiles `tbd_3den_tools_x64.dll`, stages it at the repository root, and runs `hemtt build`.
 
 ### Linux Cross-Compilation
 
-Install Rust, HEMTT, and a MinGW-w64 compiler providing
-`x86_64-w64-mingw32-gcc` and `x86_64-w64-mingw32-ar` on `PATH`. The bundled
-SQLite dependency also needs this C toolchain. From the repository root:
+Install Rust, HEMTT (**1.23.1**), and a MinGW-w64 C toolchain providing `x86_64-w64-mingw32-gcc` and `x86_64-w64-mingw32-ar` on `PATH`. From the repository root:
 
 ```sh
-CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
-CC_x86_64_pc_windows_gnu=x86_64-w64-mingw32-gcc \
-AR_x86_64_pc_windows_gnu=x86_64-w64-mingw32-ar \
-cargo build --release --locked --target x86_64-pc-windows-gnu
-cp target/x86_64-pc-windows-gnu/release/TBD_DB_x64.dll TBD_DB_x64.dll
-hemtt build
+./build.sh
 ```
 
-A native Linux Cargo build produces a shared library rather than the Windows
-DLL required by this package.
+A native Linux Cargo build produces a Linux `.so` rather than the Windows DLL required by Arma 3; `./build.sh` cross-compiles `tbd_3den_tools_x64.dll` for `x86_64-pc-windows-gnu` and runs `hemtt build`.
+
+### Build Output
+
+Both `build.bat` and `./build.sh` write the complete local mod to **`.hemttout/build/`**: `tbd_3den_tools_main.pbo`, `tbd_3den_tools_cso.pbo`, and `tbd_3den_tools_library.pbo` inside `addons/`, with `tbd_3den_tools_x64.dll`, `mod.cpp`, `README.md`, `LICENSE.md`, and `AUTHORS.txt` at the mod root. Direct `hemtt build` requires `tbd_3den_tools_x64.dll` already staged at the repository root; the post-build hook fails the build if it is missing.
 
 ### Checks and CI
 
-Run the checks from the repository root:
+Run all verification gates from the repository root:
 
 ```sh
 cargo fmt --all --check
-cargo test --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
 hemtt check
 ```
 
-The CI workflow (`.github/workflows/ci.yml`) runs on every push and pull
-request and can be started manually. It tests and lints the Rust workspace on
-Linux, then builds the complete mod on Windows and uploads a downloadable
-`TBD_3den_Tools` artifact containing an `@TBD_3den_Tools` folder. It does not
-publish a GitHub Release. Generated packages and binaries are gitignored.
+If you modify IPC protocol types in `crates/protocol`, regenerate the committed JSON Schema with:
+
+```sh
+UPDATE_SCHEMA=1 cargo test -p tbd_protocol --locked
+```
+
+The CI workflow (`.github/workflows/ci.yml`) runs Rust formatting, Clippy, unit/migration/schema tests, `hemtt check` (`1.23.1`), and `./build.sh` on Linux, and builds and uploads the `@tbd_3den_tools` Windows mod artifact (`tbd_3den_tools`) on Windows.
 
 ## Installation
 
-Download and extract the CI workflow's `TBD_3den_Tools` artifact, or copy the contents of
-`.hemttout/build/` into a local `@TBD_3den_Tools` folder. Add that folder to the
-Arma 3 launcher as a local mod and enable it. Keep `TBD_DB_x64.dll` at the mod
-root alongside `mod.cpp` and the `addons` directory. If Windows blocks the DLL,
-right-click it, open **Properties**, and select **Unblock** if available.
+1.  Subscribe to and enable **`@CBA_A3`** in the Arma 3 Launcher.
+2.  Download and extract the CI workflow's `tbd_3den_tools` artifact, or copy `.hemttout/build/` into a local `@tbd_3den_tools` folder.
+3.  Add `@tbd_3den_tools` to the Arma 3 Launcher as a local mod and enable it alongside `@CBA_A3`. Keep `tbd_3den_tools_x64.dll` at the mod root alongside `mod.cpp` and `addons/`. If Windows blocks the DLL, right-click it, open **Properties**, and check **Unblock**.
 
 ## Credits
 

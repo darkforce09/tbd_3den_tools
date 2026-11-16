@@ -1,11 +1,11 @@
 name = "TBD 3den Tools"
 author = "Darkforce"
-prefix = "TBD_3den_Tools"
-mainprefix = ""
+prefix = "tbd_3den_tools"
+mainprefix = "z"
 
 [version]
 major = 3
-minor = 0
+minor = 1
 patch = 0
 
 [files]

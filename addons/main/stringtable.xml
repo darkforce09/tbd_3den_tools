@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="tbd_3den_tools">
+    <Package name="main">
+        <Key ID="STR_tbd_3den_tools_main_Err_ExtensionMissing_Body">
+            <Original>CRITICAL WARNING:
+
+tbd_3den_tools_x64.dll could not be loaded.
+
+Ensure 'tbd_3den_tools_x64.dll' sits at the @tbd_3den_tools mod root and is not blocked by Windows.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_main_Err_ExtensionMissing_Short">
+            <Original>Extension tbd_3den_tools_x64.dll is not loaded.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_main_Err_ExtensionMissing_Title">
+            <Original>TBD 3den Tools Error</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_main_Init_Banner">
+            <Original>TBD 3den Tools initialized.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_main_Init_Failed">
+            <Original>CRITICAL: tbd_3den_tools extension failed to load.</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_main_Init_Loaded">
+            <Original>Extension loaded (v%1, schema v%2).</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_main_Menu_Title">
+            <Original>TBD Tools</Original>
+        </Key>
+    </Package>
+</Project>

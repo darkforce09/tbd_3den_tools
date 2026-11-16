@@ -18,7 +18,7 @@ class CfgPatches {
         units[] = {};
         weapons[] = {};
         requiredVersion = REQUIRED_VERSION;
-        requiredAddons[] = {QADDON};
+        requiredAddons[] = {};
         author = "Darkforce";
         authors[] = {"Darkforce"};
         VERSION_CONFIG;

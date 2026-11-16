@@ -91,32 +91,32 @@ class Display3DEN {
                 class TBD_CSO_Btn_SelectAll {
                     text = CSTRING(Menu_SelectAll);
                     action = QUOTE(call FUNC(selectMarked));
-                    picture = "\a3\3DEN\Data\Displays\Display3DEN\ToolBar\search_ca.paa";
+                    picture = "\a3\3DEN\Data\Displays\Display3DEN\search_start_ca.paa";
                 };
                 class TBD_CSO_Btn_Logic {
                     text = CSTRING(Menu_CreateLogic);
                     action = QUOTE(call FUNC(openCreateLogicDialog));
-                    picture = "\a3\3DEN\Data\Displays\Display3DEN\EntityMenu\logic_ca.paa";
+                    picture = "\a3\3DEN\Data\Displays\Display3DEN\PanelRight\modeModules_ca.paa";
                 };
                 class TBD_CSO_Btn_Clipboard {
                     text = CSTRING(Menu_Clipboard);
                     action = QUOTE(call FUNC(openClipboardDialog));
-                    picture = "\a3\3DEN\Data\Displays\Display3DEN\ToolBar\copy_ca.paa";
+                    picture = "\a3\3DEN\Data\Displays\Display3DEN\PanelLeft\entityList_duplicate_ca.paa";
                 };
                 class TBD_CSO_Btn_Delete {
                     text = CSTRING(Menu_Delete);
                     action = QUOTE(call FUNC(openDeleteDialog));
-                    picture = "\a3\3DEN\Data\Displays\Display3DEN\ToolBar\delete_ca.paa";
+                    picture = "\a3\3DEN\Data\Displays\Display3DEN\PanelLeft\entityList_delete_ca.paa";
                 };
                 class TBD_CSO_Btn_Restore {
                     text = CSTRING(Menu_Restore);
                     action = QUOTE(call FUNC(restoreFromLogic));
-                    picture = "\a3\3DEN\Data\Displays\Display3DEN\ToolBar\paste_ca.paa";
+                    picture = "\a3\3DEN\Data\Cfg3DEN\History\pasteItems_ca.paa";
                 };
                 class TBD_CSO_Btn_Help {
                     text = CSTRING(Help_Title);
                     action = QUOTE(call FUNC(openHelpDialog));
-                    picture = "\a3\3DEN\Data\Displays\Display3DEN\ToolBar\help_ca.paa";
+                    picture = "\a3\3DEN\Data\Displays\Display3DEN\ToolBar\help_tutorial_ca.paa";
                 };
             };
         };

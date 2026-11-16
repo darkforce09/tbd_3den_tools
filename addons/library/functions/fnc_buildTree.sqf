@@ -65,7 +65,7 @@ private _pathCache = createHashMap;
     if (_itemName != "(Empty)") then {
         private _idx = _ctrlTree tvAdd [_currentTreePath, _itemName];
         private _leafPath = _currentTreePath + [_idx];
-        _ctrlTree tvSetPicture [_leafPath, "\a3\3DEN\Data\Displays\Display3DEN\PanelRight\modeComposition_ca.paa"];
+        _ctrlTree tvSetPicture [_leafPath, "\a3\3DEN\Data\Cfg3DEN\Group\iconCustomComposition_ca.paa"];
         _ctrlTree tvSetPictureColor [_leafPath, [1, 1, 1, 1]];
         _ctrlTree tvSetData [_leafPath, _fullPathStr];
     };

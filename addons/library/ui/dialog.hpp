@@ -120,7 +120,7 @@ class TBD_Library_Dialog {
             w = "0.1 * safezoneW";
             h = 0.05;
             colorBackground[] = {0, 0, 0, 0};
-            text = "<t align='left' valign='middle' shadow='0'><img image='a3\3den\data\displays\display3den\panelleft\entitylist_delete_ca.paa' size='1.3' /> <t color='#ff5555' size='1.2'>Delete</t></t>";
+            text = "<t align='left' valign='middle' shadow='0'><img image='\a3\3DEN\Data\Displays\Display3DEN\PanelLeft\entityList_delete_ca.paa' size='1.3' /> <t color='#ff5555' size='1.2'>Delete</t></t>";
             enable = 0;
         };
 

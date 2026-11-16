@@ -33,8 +33,14 @@
 #define TBD_FONT_BOLD           "RobotoCondensedBold"
 
 #ifdef TBD_DEFINE_RSC_CLASSES
+class RscText;
+class RscStructuredText;
+class RscEdit;
+class RscTree;
+class RscButton;
+
 // Prefixed base control classes (scoped under TBD_Rsc* so vanilla Rsc* classes are never mutated)
-class TBD_RscText {
+class TBD_RscText: RscText {
     deletable = 0;
     fade = 0;
     access = 0;
@@ -52,14 +58,14 @@ class TBD_RscText {
     shadow = 1;
     colorShadow[] = {0, 0, 0, 0.5};
     font = TBD_FONT_MAIN;
-    SizeEx = "(((((safezoneW / safezoneH) min 1.2) / 1.2) / 25) * 1)";
+    sizeEx = "(((((safezoneW / safezoneH) min 1.2) / 1.2) / 25) * 1)";
     linespacing = 1;
     tooltipColorText[] = {1, 1, 1, 1};
     tooltipColorBox[] = {1, 1, 1, 1};
     tooltipColorShade[] = {0, 0, 0, 0.65};
 };
 
-class TBD_RscStructuredText {
+class TBD_RscStructuredText: RscStructuredText {
     deletable = 0;
     fade = 0;
     access = 0;
@@ -78,12 +84,13 @@ class TBD_RscStructuredText {
     class Attributes {
         font = TBD_FONT_MAIN;
         color = "#ffffff";
+        colorLink = "#D09B43";
         align = "left";
         shadow = 1;
     };
 };
 
-class TBD_RscEdit {
+class TBD_RscEdit: RscEdit {
     deletable = 0;
     fade = 0;
     access = 0;
@@ -109,7 +116,7 @@ class TBD_RscEdit {
     tooltipColorShade[] = {0, 0, 0, 0.65};
 };
 
-class TBD_RscTree {
+class TBD_RscTree: RscTree {
     deletable = 0;
     fade = 0;
     access = 0;
@@ -131,14 +138,27 @@ class TBD_RscTree {
     colorBorder[] = {0, 0, 0, 0};
     borderSize = 0;
     colorText[] = {1, 1, 1, 1};
+    colorSelectText[] = {1, 1, 1, 1};
     colorDisabled[] = {1, 1, 1, 0.25};
+    colorLines[] = {1, 1, 1, 0.5};
     colorMarked[] = {0.2, 0.3, 0.7, 1};
     colorMarkedSelected[] = {0, 0.5, 0.5, 1};
     colorMarkedText[] = {0, 0, 0, 1};
     colorMarkedSelectedText[] = {0, 0, 0, 1};
+    colorPicture[] = {1, 1, 1, 1};
+    colorPictureSelected[] = {1, 1, 1, 1};
+    colorPictureDisabled[] = {1, 1, 1, 0.25};
+    colorPictureRight[] = {1, 1, 1, 1};
+    colorPictureRightSelected[] = {1, 1, 1, 1};
+    colorPictureRightDisabled[] = {1, 1, 1, 0.25};
     colorArrow[] = {1, 1, 1, 1};
+    multiselectEnabled = 0;
+    maxHistoryDelay = 1;
+    disableKeyboardSearch = 0;
     shadow = 0;
-    mcolor[] = {0, 0, 0, 0};
+    tooltipColorText[] = {1, 1, 1, 1};
+    tooltipColorBox[] = {1, 1, 1, 1};
+    tooltipColorShade[] = {0, 0, 0, 0.65};
     class ScrollBar {
         color[] = {1, 1, 1, 0.6};
         colorActive[] = {1, 1, 1, 1};
@@ -158,7 +178,7 @@ class TBD_RscTree {
     };
 };
 
-class TBD_RscButton {
+class TBD_RscButton: RscButton {
     deletable = 0;
     fade = 0;
     access = 0;
@@ -189,6 +209,9 @@ class TBD_RscButton {
     offsetPressedX = 0;
     offsetPressedY = 0;
     borderSize = 0;
+    tooltipColorText[] = {1, 1, 1, 1};
+    tooltipColorBox[] = {1, 1, 1, 1};
+    tooltipColorShade[] = {0, 0, 0, 0.65};
 };
 #else
 class TBD_RscText;

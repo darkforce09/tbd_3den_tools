@@ -47,4 +47,31 @@ class Extended_DisplayLoad_EventHandlers {
     class RscDisplayMPInterrupt {
         ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
     };
+    class RscDisplayMultiplayer {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayIPAddress {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayPassword {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayOptions {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayOptionsVideo {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayOptionsAudio {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayGameOptions {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayConfigure {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class Display3DENEditAttributes {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
 };

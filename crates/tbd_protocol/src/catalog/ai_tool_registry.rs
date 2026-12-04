@@ -1,6 +1,7 @@
 //! Auto-generated MCP, OpenAI Function-Calling, and OpenAPI 3.1.0 tool catalogs
 //! derived directly from `schemars` protocol types.
 
+use crate::catalog::screen_tool_registry::screen_tools;
 use crate::messages::agent_sessions::{
     AgentEventsPollRequest, CancelAgentTurnRequest, ForkAgentSessionRequest,
     GetSessionTranscriptRequest, ListAgentProvidersRequest, ListAgentSessionsRequest,
@@ -67,6 +68,9 @@ pub fn resolve_tool_or_method(name_or_method: &str) -> String {
         "session_",
         "ui_",
         "lobby_",
+        "menu_",
+        "settings_",
+        "attributes_",
         "db_",
         "core_",
         EXTERNAL_TOOL_PREFIX,
@@ -81,7 +85,7 @@ pub fn resolve_tool_or_method(name_or_method: &str) -> String {
 
 /// Builds the complete list of universal AI planning, terrain, mobility, agent, and 3DEN editor tools.
 pub fn build_ai_tools_catalog() -> Vec<AiToolDescriptor> {
-    vec![
+    let mut tools = vec![
         tool::<EmptyToolParams>(
             "ai_bridge_status",
             "ai_bridge.status",
@@ -240,7 +244,7 @@ pub fn build_ai_tools_catalog() -> Vec<AiToolDescriptor> {
         tool::<ApplyOpsRequest>(
             "editor_apply_ops",
             "editor.apply_ops",
-            "Execute atomic Ctrl+Z-safe 3DEN scene mutations: place CSO-aware objects/units/vehicles, spawn saved compositions from the Global Library, move/delete entities, add waypoints, or focus the camera.",
+            "Execute atomic Ctrl+Z-safe 3DEN scene mutations: place CSO-aware objects/units/vehicles with full [pitch, bank, yaw] rotation and terrain snapping, spawn saved compositions from the Global Library, move/rotate/delete entities, add waypoints, or focus the camera.",
         ),
         tool::<AssetsSearchRequest>(
             "assets_search",
@@ -317,10 +321,17 @@ pub fn build_ai_tools_catalog() -> Vec<AiToolDescriptor> {
             "lobby.continue",
             "Deterministically advance from Host Settings, MP Role Assignment (verifying OK is enabled), or Briefing into the next screen / live mission.",
         ),
-    ]
+    ];
+    tools.extend(screen_tools());
+    tools
 }
 
-fn tool<T: JsonSchema>(name: &str, rpc_method: &str, description: &str) -> AiToolDescriptor {
+/// Builds one tool descriptor with an inlined object input schema derived from `T`.
+pub(crate) fn tool<T: JsonSchema>(
+    name: &str,
+    rpc_method: &str,
+    description: &str,
+) -> AiToolDescriptor {
     let raw = serde_json::to_value(schema_for!(T)).expect("tool input schema must serialize");
     let defs = raw
         .get("definitions")

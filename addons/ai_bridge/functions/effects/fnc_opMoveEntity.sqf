@@ -20,25 +20,26 @@ private _id = round (_opMap getOrDefault ["id", -1]);
 private _xy = _opMap getOrDefault ["xy", [0, 0]];
 private _zAgl = _opMap getOrDefault ["z_agl_m", 0];
 private _dirOpt = _opMap get "dir_deg";
+private _rotation = _opMap getOrDefault ["rotation", []];
+if (isNil "_rotation") then { _rotation = []; };
+if (_rotation isEqualTo [] && {!isNil "_dirOpt"}) then {
+    _rotation = [0, 0, _dirOpt];
+};
+private _snap = _opMap getOrDefault ["snap_to_terrain", false];
 
 private _ent = get3DENEntity _id;
 private _px = _xy param [0, 0];
 private _py = _xy param [1, 0];
 
 if (_ent isEqualType objNull && {!isNull _ent}) then {
-    _ent setPosATL [_px, _py, _zAgl];
-    _ent set3DENAttribute ["position", [_px, _py, _zAgl]];
-    if (!isNil "_dirOpt") then {
-        _ent setDir _dirOpt;
-        _ent set3DENAttribute ["rotation", [0, 0, _dirOpt]];
-    };
+    [_ent, [_px, _py], _zAgl, _rotation, _snap] call FUNC(setEntityTransform);
     _res set ["ok", true];
     _res set ["id", _id];
 } else {
     if (_ent isEqualType "" && {_ent != ""}) then {
         _ent set3DENAttribute ["position", [_px, _py, 0]];
-        if (!isNil "_dirOpt") then {
-            _ent set3DENAttribute ["rotation", _dirOpt];
+        if (_rotation isNotEqualTo []) then {
+            _ent set3DENAttribute ["rotation", _rotation select 2];
         };
         _res set ["ok", true];
         _res set ["id", _id];

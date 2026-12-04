@@ -56,6 +56,12 @@ pub enum EditorMutationOp {
         /// Align pitch/roll to terrain surface normal at `xy`.
         #[serde(default)]
         align_to_surface: bool,
+        /// Full 3D orientation `[pitch, bank, yaw]` in degrees, written through the 3DEN `rotation` attribute (overrides `dir_deg` and `align_to_surface`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        rotation: Option<[f64; 3]>,
+        /// Place the entity on the terrain or object surface below `xy` (`z_agl_m` becomes the offset above it).
+        #[serde(default)]
+        snap_to_terrain: bool,
         /// Optional variable name attribute.
         #[serde(default)]
         name: String,
@@ -89,6 +95,12 @@ pub enum EditorMutationOp {
         /// Optional new compass heading in degrees.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         dir_deg: Option<f64>,
+        /// Optional full 3D orientation `[pitch, bank, yaw]` in degrees (overrides `dir_deg`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        rotation: Option<[f64; 3]>,
+        /// Place the entity on the terrain or object surface below `xy` (`z_agl_m` becomes the offset above it).
+        #[serde(default)]
+        snap_to_terrain: bool,
     },
     /// Appends a waypoint to an existing 3DEN group.
     AddWaypoint {

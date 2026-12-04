@@ -4,7 +4,8 @@
     Author: Darkforce
     Description:
         apply_ops operation create_entity: creates an Object/Logic/Marker/Trigger 3DEN entity with
-        direction, optional surface alignment, name, layer, and CSO attributes.
+        a [pitch, bank, yaw] rotation (or heading plus optional surface alignment), optional
+        surface snapping, name, layer, and CSO attributes.
         Runs inside the caller's collect3DENHistory transaction.
     Parameter(s):
         _opMap (HashMap): Operation fields
@@ -27,6 +28,9 @@ private _alignSurf = _opMap getOrDefault ["align_to_surface", false];
 private _varName = _opMap getOrDefault ["name", ""];
 private _layerName = _opMap getOrDefault ["layer_name", ""];
 private _csoFlags = _opMap get "cso";
+private _rotation = _opMap getOrDefault ["rotation", []];
+if (isNil "_rotation") then { _rotation = []; };
+private _snap = _opMap getOrDefault ["snap_to_terrain", false];
 
 private _px = _xy param [0, 0];
 private _py = _xy param [1, 0];
@@ -46,20 +50,22 @@ private _createdOk = if (_mode == "Marker") then {
 
 if (_createdOk) then {
     if (_mode == "Marker") then {
-        _ent set3DENAttribute ["rotation", _dir];
+        _ent set3DENAttribute ["rotation", [_dir, _rotation param [2, _dir]] select (_rotation isNotEqualTo [])];
         if (_varName != "") then {
             _ent set3DENAttribute ["text", _varName];
         };
     } else {
-        _ent setDir _dir;
-        if (_alignSurf) then {
-            private _up = surfaceNormal [_px, _py];
-            private _fwd = [sin _dir, cos _dir, 0];
-            private _right = _fwd vectorCrossProduct _up;
-            private _realFwd = _up vectorCrossProduct _right;
-            _ent setVectorDirAndUp [_realFwd, _up];
+        if (_rotation isEqualTo []) then {
+            _rotation = [0, 0, _dir];
+            if (_alignSurf) then {
+                // Pitch and bank that tilt the entity's up vector onto the surface normal.
+                private _normal = surfaceNormal [_px, _py];
+                private _fwd = [sin _dir, cos _dir, 0];
+                private _right = [cos _dir, -(sin _dir), 0];
+                _rotation = [-(asin (_normal vectorDotProduct _fwd)), asin (_normal vectorDotProduct _right), _dir];
+            };
         };
-        _ent set3DENAttribute ["position", getPosATL _ent];
+        [_ent, [_px, _py], _zAgl, _rotation, _snap] call FUNC(setEntityTransform);
         if (_varName != "") then {
             _ent set3DENAttribute ["Name", _varName];
         };

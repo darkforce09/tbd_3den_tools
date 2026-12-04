@@ -3,11 +3,14 @@
     File: fnc_attachDisplayBridge.sqf
     Author: Darkforce
     Description:
-        Called from Extended_DisplayLoad_EventHandlers for menus, MP lobby,
-        briefing, 3DEN, and live mission displays. Ensures the bridge is
-        initialized and runs a deduplicated uiSleep poll loop tied to the
-        display lifetime so RPCs remain responsive even when simulation is
-        paused (Main Menu, Host Settings, MP Role Assignment, Briefing).
+        Called from Extended_DisplayLoad_EventHandlers for menus, options,
+        server browser, MP lobby, briefing, 3DEN, and live mission displays.
+        Ensures the bridge is initialized and drives RPC draining from the
+        per-frame Draw event of a hidden zero-size map control owned by the
+        display. Scheduled scripts never run at the main menu (no mission is
+        loaded with -skipIntro), so a spawned poll loop would stall there; UI
+        Draw events fire every rendered frame in every context and die with
+        the display.
     Parameter(s):
         _display (Display): Newly loaded Arma 3 display
     Returns: None
@@ -26,26 +29,9 @@ private _prevDisp = _boundMap getOrDefault [_idd, displayNull];
 if (!isNull _prevDisp && {_prevDisp isEqualTo _display}) exitWith {};
 _boundMap set [_idd, _display];
 
-[_display, _idd] spawn {
-    disableSerialization;
-    params ["_disp", "_dispIdd"];
-    private _lastCtx = -1;
-    while { !isNull _disp } do {
-        if (isNil QFUNC(drainPendingRpc)) then {
-            private _initMain = uiNamespace getVariable QEFUNC(main,init3DEN);
-            if (!isNil "_initMain") then { call _initMain; };
-        };
-        private _drainFnc = uiNamespace getVariable QFUNC(drainPendingRpc);
-        if (!isNil "_drainFnc") then { call _drainFnc; };
-        if ((diag_tickTime - _lastCtx) >= 0.5) then {
-            _lastCtx = diag_tickTime;
-            private _ctxFnc = uiNamespace getVariable QFUNC(pushContext);
-            if (!isNil "_ctxFnc") then { call _ctxFnc; };
-        };
-        uiSleep 0.05;
-    };
-    private _map = STATE get "boundUiDisplays";
-    if ((_map getOrDefault [_dispIdd, displayNull]) isEqualTo _disp) then {
-        _map deleteAt _dispIdd;
-    };
-};
+private _ticker = _display ctrlCreate ["RscMapControl", -1];
+_ticker ctrlSetPosition [0, 0, 0, 0];
+_ticker ctrlCommit 0;
+_ticker ctrlAddEventHandler ["Draw", {
+    call (uiNamespace getVariable QFUNC(tickDisplayBridge));
+}];

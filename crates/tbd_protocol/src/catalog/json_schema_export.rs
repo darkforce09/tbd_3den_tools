@@ -1,6 +1,7 @@
 //! Canonical JSON Schema bundle generation and CI drift verification.
 
 use crate::catalog::ai_tool_registry::build_ai_tools_catalog;
+use crate::catalog::screen_schema_catalog::ScreenSchemaCatalog;
 use crate::messages::agent_sessions::{
     AgentEventsPollRequest, AgentEventsPollResponse, CancelAgentTurnRequest,
     CancelAgentTurnResponse, ForkAgentSessionRequest, GetSessionTranscriptRequest,
@@ -298,6 +299,8 @@ pub struct IpcProtocolSchemaCatalog {
     pub lobby_continue_request: LobbyContinueRequest,
     /// `lobby.continue` response payload.
     pub lobby_continue_response: LobbyContinueResponse,
+    /// Screen subsystem payloads (`editor` menu and asset browser, `attributes`, `menu`, `settings`).
+    pub screens: ScreenSchemaCatalog,
 }
 
 /// Renders the canonical pretty-printed JSON Schema for the IPC protocol.

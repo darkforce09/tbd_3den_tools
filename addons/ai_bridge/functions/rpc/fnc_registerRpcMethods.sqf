@@ -38,5 +38,22 @@ STATE set ["rpcMethods", createHashMapFromArray [
     ["lobby_prepare_slot", QFUNC(lobbyPrepareSlot)],
     ["lobby_confirm_slot", QFUNC(lobbyConfirmSlot)],
     ["lobby_continue",     QFUNC(lobbyContinue)],
-    ["invoke_external_tool", QFUNC(rpcInvokeExternalTool)]
+    ["invoke_external_tool", QFUNC(rpcInvokeExternalTool)],
+    ["editor_list_menu",     QFUNC(editorListMenu)],
+    ["editor_invoke_menu",   QFUNC(editorInvokeMenu)],
+    ["editor_asset_browser", QFUNC(editorAssetBrowser)],
+    ["editor_set_asset_mode", QFUNC(editorSetAssetMode)],
+    ["attributes_list",      QFUNC(attributesList)],
+    ["attributes_get",       QFUNC(attributesGet)],
+    ["attributes_set",       QFUNC(attributesSet)],
+    ["attributes_dialog",    QFUNC(attributesDialog)],
+    ["menu_get_state",       QFUNC(menuGetState)],
+    ["menu_activate",        QFUNC(menuActivate)],
+    ["menu_select_row",      QFUNC(menuSelectRow)],
+    ["menu_fill_dialog",     QFUNC(menuFillDialog)],
+    ["settings_categories",  QFUNC(settingsCategories)],
+    ["settings_open",        QFUNC(settingsOpen)],
+    ["settings_get",         QFUNC(settingsGet)],
+    ["settings_apply",       QFUNC(settingsApply)],
+    ["settings_close",       QFUNC(settingsClose)]
 ]];

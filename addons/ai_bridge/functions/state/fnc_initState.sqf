@@ -28,7 +28,9 @@
         externalTools       (HashMap): External mod tool name -> [description, schema, handler, timeout, source]
         instanceId          (String):  Process-unique bridge instance ID written to RPT
         rptSentinelLogged   (Boolean): Whether the startup RPT instance sentinel has been logged
-        boundUiDisplays     (HashMap): Display IDD -> Display handle with active uiSleep bridge loop
+        boundUiDisplays     (HashMap): Display IDD -> Display handle carrying a per-frame bridge tick
+        uiContextPushedAt   (Number):  diag_tickTime of the last UI-tick context push
+        attributesDialogScope (Array): [scope, module class] the attributes dialog was opened for
         myLobbySlot         (HashMap): Optional confirmed local MP lobby slot ref
     Cache keys:
         vehicleSpec   (HashMap): Class name -> VehiclePhysicsSpec
@@ -56,6 +58,8 @@ _state merge [createHashMapFromArray [
     ["instanceId", ""],
     ["rptSentinelLogged", false],
     ["boundUiDisplays", createHashMap],
+    ["uiContextPushedAt", -1],
+    ["attributesDialogScope", ["", ""]],
     ["caches", createHashMapFromArray [
         ["vehicleSpec", createHashMap],
         ["modelBbox", createHashMap],

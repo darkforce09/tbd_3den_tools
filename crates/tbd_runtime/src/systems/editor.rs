@@ -2,7 +2,7 @@
 //! overlay rendering, Sweet Markers export, and validated entity mutation batches.
 
 use crate::resources::WorldResources;
-use crate::systems::{parse_params, to_json_val};
+use crate::systems::{editor_reflection, parse_params, to_json_val};
 use serde_json::{Value, json};
 use std::time::Duration;
 use tbd_protocol::messages::editor::{
@@ -68,10 +68,7 @@ pub fn dispatch(
             let req: ApplyOpsRequest = parse_params("editor.apply_ops", params)?;
             to_json_val(handle_apply_ops(resources, req)?)
         }
-        other => Err(ProtocolError::new(
-            ErrorCode::UnknownAction,
-            format!("unknown editor action '{other}'"),
-        )),
+        other => editor_reflection::dispatch(resources, other, params),
     }
 }
 

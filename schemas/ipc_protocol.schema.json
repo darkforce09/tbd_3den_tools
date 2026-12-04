@@ -518,6 +518,63 @@
       ],
       "type": "object"
     },
+    "AssetTreeEntry": {
+      "description": "One asset tree row.",
+      "properties": {
+        "child_count": {
+          "description": "Number of child rows (`0` on leaves).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "data": {
+          "default": "",
+          "description": "Row data: the placeable class name on leaves (pass to `editor.apply_ops` `create_entity`), faction/category key on folders.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Index path inside the tree.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "text": {
+          "description": "Visible label.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "child_count",
+        "path",
+        "text"
+      ],
+      "type": "object"
+    },
+    "AssetTreeInfo": {
+      "description": "One asset tree control of the right panel.",
+      "properties": {
+        "class_name": {
+          "description": "Tree class (for example `\"CreateObjectWEST\"`, `\"CreateGroupEAST\"`, `\"CreateObjectModule\"`, `\"CreateMarkerArea\"`).",
+          "type": "string"
+        },
+        "idc": {
+          "description": "Tree IDC.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "shown": {
+          "description": "`true` for the tree of the current mode and submode.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "class_name",
+        "idc",
+        "shown"
+      ],
+      "type": "object"
+    },
     "AssetsSearchRequest": {
       "description": "Request parameters for `assets.search`.",
       "properties": {
@@ -566,6 +623,530 @@
       },
       "required": [
         "assets"
+      ],
+      "type": "object"
+    },
+    "AttributeCategory": {
+      "description": "One attribute category (a collapsible section of the attributes dialog).",
+      "properties": {
+        "attributes": {
+          "description": "Attributes in dialog order.",
+          "items": {
+            "$ref": "#/definitions/AttributeEntry"
+          },
+          "type": "array"
+        },
+        "class_name": {
+          "description": "Config class of the category.",
+          "type": "string"
+        },
+        "display_name": {
+          "default": "",
+          "description": "Visible category title.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attributes",
+        "class_name"
+      ],
+      "type": "object"
+    },
+    "AttributeChange": {
+      "description": "One attribute change for `attributes.set`.",
+      "properties": {
+        "property": {
+          "description": "Property key.",
+          "type": "string"
+        },
+        "value": {
+          "description": "New value (list attributes: option value or exact option label)."
+        }
+      },
+      "required": [
+        "property",
+        "value"
+      ],
+      "type": "object"
+    },
+    "AttributeEntry": {
+      "description": "One attribute with its control description and current value.",
+      "properties": {
+        "class_name": {
+          "description": "Config class of the attribute.",
+          "type": "string"
+        },
+        "control": {
+          "description": "`Cfg3DEN >> Attributes` control class (for example `\"Checkbox\"`, `\"Combo\"`, `\"Slider\"`).",
+          "type": "string"
+        },
+        "display_name": {
+          "default": "",
+          "description": "Visible label.",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributeKind"
+            }
+          ],
+          "description": "Editing control family."
+        },
+        "max": {
+          "description": "Highest allowed slider value.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min": {
+          "description": "Lowest allowed slider value.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "options": {
+          "description": "Allowed values of list attributes.",
+          "items": {
+            "$ref": "#/definitions/SettingOption"
+          },
+          "type": "array"
+        },
+        "property": {
+          "description": "Property key used by `get3DENAttribute` / `set3DENMissionAttribute` (pass to `attributes.set`).",
+          "type": "string"
+        },
+        "tooltip": {
+          "description": "Tooltip text.",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "description": "Current value (`null` when the attribute does not apply to the entity)."
+        }
+      },
+      "required": [
+        "class_name",
+        "control",
+        "kind",
+        "property"
+      ],
+      "type": "object"
+    },
+    "AttributeKind": {
+      "description": "Editing control family of an attribute, derived from its `Cfg3DEN >> Attributes` control ancestry.",
+      "oneOf": [
+        {
+          "description": "Boolean checkbox.",
+          "enum": [
+            "checkbox"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Combo or toolbox with fixed `options`.",
+          "enum": [
+            "list"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Number within `min..=max`.",
+          "enum": [
+            "slider"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Free text or number.",
+          "enum": [
+            "edit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "SQF code string.",
+          "enum": [
+            "expression"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Scripted control without a recognized base class; use `attributes.dialog` to edit it.",
+          "enum": [
+            "custom"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "AttributeSetResult": {
+      "description": "Outcome of one attribute change.",
+      "properties": {
+        "after": {
+          "default": null,
+          "description": "Value read back after the change."
+        },
+        "before": {
+          "default": null,
+          "description": "Value before the change."
+        },
+        "entity_id": {
+          "description": "Entity ID, or `null` for mission attributes.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "message": {
+          "description": "Diagnostic detail.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when the re-read value equals the written value.",
+          "type": "boolean"
+        },
+        "property": {
+          "description": "Property key.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ok",
+        "property"
+      ],
+      "type": "object"
+    },
+    "AttributeValue": {
+      "description": "One attribute value of one entity (or of the mission).",
+      "properties": {
+        "entity_id": {
+          "description": "Entity ID, or `null` for mission attributes.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "property": {
+          "description": "Property key.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Current value (`null` when the property does not exist on the target)."
+        }
+      },
+      "required": [
+        "property",
+        "value"
+      ],
+      "type": "object"
+    },
+    "AttributesDialogAction": {
+      "description": "Step of the live attributes dialog (`Display3DENEditAttributes`, IDD 315) fallback.",
+      "oneOf": [
+        {
+          "description": "Open the dialog for `scope` (mission section, or the given/selected entities).",
+          "enum": [
+            "open"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Snapshot the open dialog.",
+          "enum": [
+            "inspect"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Set the value control of one attribute row (`property`) or of a control (`idc` / `class_name`).",
+          "enum": [
+            "set"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Press OK so every attribute's own save expression runs (waits for the dialog to close).",
+          "enum": [
+            "confirm"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Press Cancel (waits for the dialog to close).",
+          "enum": [
+            "cancel"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "AttributesDialogRequest": {
+      "description": "Request parameters for `attributes.dialog`.",
+      "properties": {
+        "action": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesDialogAction"
+            }
+          ],
+          "description": "Dialog step."
+        },
+        "class_name": {
+          "description": "Control config class name (for example `\"ServerBrowser\"` or `\"ButtonAbort\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entity_ids": {
+          "description": "Entities for `open` with an entity scope (default: current selection).",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "idc": {
+          "description": "Control IDC.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "property": {
+          "description": "Attribute row to change for `set`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "description": "Mission section or entity type for `open`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Value for `set` (checkbox: boolean; list: row index; slider: number; edit: text)."
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "AttributesDialogResponse": {
+      "description": "Response payload for `attributes.dialog`.",
+      "properties": {
+        "dialog": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ScreenSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Dialog snapshot after the step (absent once closed)."
+        },
+        "message": {
+          "description": "Diagnostic detail.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when the step succeeded.",
+          "type": "boolean"
+        },
+        "rows": {
+          "description": "Properties of the dialog's attribute rows in display order (targets for `set` with `property`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "message",
+        "ok"
+      ],
+      "type": "object"
+    },
+    "AttributesGetRequest": {
+      "description": "Request parameters for `attributes.get`.",
+      "properties": {
+        "entity_ids": {
+          "description": "Entities to read (entity scopes; default: current selection of that type).",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "properties": {
+          "description": "Properties to read.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "description": "Mission section or entity type (see `attributes.list`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "properties",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "AttributesGetResponse": {
+      "description": "Response payload for `attributes.get`.",
+      "properties": {
+        "values": {
+          "description": "Values in entity-major, property-minor order.",
+          "items": {
+            "$ref": "#/definitions/AttributeValue"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "values"
+      ],
+      "type": "object"
+    },
+    "AttributesListRequest": {
+      "description": "Request parameters for `attributes.list`.",
+      "properties": {
+        "entity_id": {
+          "description": "Entity whose attributes and values to read (entity scopes; default: first selected entity of that type).",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "scope": {
+          "description": "Mission section (`\"Scenario\"`, `\"Intel\"`, `\"Multiplayer\"`, `\"GarbageCollection\"`, `\"Preferences\"`, or any modded `Cfg3DEN >> Mission` class) or entity type (`\"Object\"`, `\"Group\"`, `\"Trigger\"`, `\"Waypoint\"`, `\"Logic\"`, `\"Marker\"`, `\"Layer\"`, `\"Comment\"`). Omit to list the scopes only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "AttributesListResponse": {
+      "description": "Response payload for `attributes.list`.",
+      "properties": {
+        "categories": {
+          "default": [],
+          "description": "Categories with attributes and current values.",
+          "items": {
+            "$ref": "#/definitions/AttributeCategory"
+          },
+          "type": "array"
+        },
+        "entity_id": {
+          "description": "Entity whose values were read, for entity scopes.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "entity_scopes": {
+          "description": "Entity types with attribute categories in `Cfg3DEN`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "message": {
+          "description": "Diagnostic detail (for example when no entity of the scope is selected).",
+          "type": "string"
+        },
+        "mission_scopes": {
+          "description": "Mission sections found in `Cfg3DEN >> Mission`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "default": "",
+          "description": "Scope that was listed (`\"\"` when only scopes were requested).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity_scopes",
+        "mission_scopes"
+      ],
+      "type": "object"
+    },
+    "AttributesSetRequest": {
+      "description": "Request parameters for `attributes.set`.",
+      "properties": {
+        "entity_ids": {
+          "description": "Entities to change (entity scopes; default: current selection of that type).",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "history_title": {
+          "default": "AI Bridge: Attributes",
+          "description": "Undo-history label (entity changes form one `Ctrl+Z` step; 3DEN keeps mission attribute changes out of its undo history, so restore them from `before`).",
+          "type": "string"
+        },
+        "scope": {
+          "description": "Mission section or entity type (see `attributes.list`).",
+          "type": "string"
+        },
+        "values": {
+          "description": "Changes, validated against the attribute's options and range before anything is written.",
+          "items": {
+            "$ref": "#/definitions/AttributeChange"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "scope",
+        "values"
+      ],
+      "type": "object"
+    },
+    "AttributesSetResponse": {
+      "description": "Response payload for `attributes.set`.",
+      "properties": {
+        "ok": {
+          "description": "`true` when every change was applied and verified.",
+          "type": "boolean"
+        },
+        "results": {
+          "description": "Per-entity, per-property outcomes.",
+          "items": {
+            "$ref": "#/definitions/AttributeSetResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ok",
+        "results"
       ],
       "type": "object"
     },
@@ -1732,6 +2313,152 @@
       ],
       "type": "object"
     },
+    "EditorAssetBrowserRequest": {
+      "description": "Request parameters for `editor.get_asset_browser`.",
+      "properties": {
+        "depth": {
+          "default": 2,
+          "description": "Levels below `path` to return (`1..=8`, default `2`); ignored while `search` is set.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_entries": {
+          "default": 500,
+          "description": "Maximum rows to return (`1..=5000`, default `500`).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path": {
+          "default": [],
+          "description": "Start below this path (default: tree root).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "search": {
+          "description": "Case-insensitive substring matched against row text and data across the whole subtree.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tree": {
+          "description": "Tree to read (default: the shown tree).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "EditorAssetBrowserResponse": {
+      "description": "Response payload for `editor.get_asset_browser`.",
+      "properties": {
+        "available": {
+          "description": "`false` when the 3DEN editor is not open.",
+          "type": "boolean"
+        },
+        "entries": {
+          "default": [],
+          "description": "Rows in depth-first order.",
+          "items": {
+            "$ref": "#/definitions/AssetTreeEntry"
+          },
+          "type": "array"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EditorAssetMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Active edit mode."
+        },
+        "submode": {
+          "default": 0,
+          "description": "Active submode index (`0`-based; for objects and groups the side tab).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "tree": {
+          "default": "",
+          "description": "Tree that was read.",
+          "type": "string"
+        },
+        "trees": {
+          "default": [],
+          "description": "Every asset tree of the right panel.",
+          "items": {
+            "$ref": "#/definitions/AssetTreeInfo"
+          },
+          "type": "array"
+        },
+        "truncated": {
+          "default": false,
+          "description": "`true` when `max_entries` cut the result short.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "available"
+      ],
+      "type": "object"
+    },
+    "EditorAssetMode": {
+      "description": "Asset browser edit mode (the six 3DEN placement modes).",
+      "oneOf": [
+        {
+          "description": "Objects (units, vehicles, props).",
+          "enum": [
+            "object"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Groups.",
+          "enum": [
+            "group"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Triggers.",
+          "enum": [
+            "trigger"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Waypoints.",
+          "enum": [
+            "waypoint"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Systems (logics and modules).",
+          "enum": [
+            "module"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Markers.",
+          "enum": [
+            "marker"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "EditorContextSnapshot": {
       "description": "Complete live 3DEN editor context returned by `editor.get_context`.",
       "properties": {
@@ -1884,6 +2611,155 @@
       ],
       "type": "object"
     },
+    "EditorInvokeMenuRequest": {
+      "description": "Request parameters for `editor.invoke_menu`. Give exactly one of `class_name`, `path`, or `toolbar_idc`.",
+      "properties": {
+        "class_name": {
+          "description": "Menu item class (or data) from `editor.list_menu`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Menu item index path from `editor.list_menu`.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "toolbar_idc": {
+          "description": "Toolbar button IDC from `editor.list_menu`.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "EditorInvokeMenuResponse": {
+      "description": "Response payload for `editor.invoke_menu`.",
+      "properties": {
+        "active_display_idds": {
+          "default": [],
+          "description": "Open display IDDs after invoking (shows dialogs the item opened).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "message": {
+          "description": "Human-readable detail.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when the item was found, enabled, and invoked.",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Diagnostic status (`\"invoked\"`, `\"not_found\"`, `\"disabled\"`, `\"not_in_editor\"`, `\"ambiguous\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message",
+        "ok",
+        "status"
+      ],
+      "type": "object"
+    },
+    "EditorListMenuRequest": {
+      "description": "Request parameters for `editor.list_menu`.",
+      "type": "object"
+    },
+    "EditorMenuItem": {
+      "description": "One menu bar entry (separators are omitted).",
+      "properties": {
+        "action": {
+          "description": "SQF action string, when the item has one.",
+          "type": "string"
+        },
+        "checked": {
+          "description": "`true` when the item shows a check mark.",
+          "type": "boolean"
+        },
+        "children": {
+          "description": "Child items of submenus.",
+          "items": {
+            "$ref": "#/definitions/EditorMenuItem"
+          },
+          "type": "array"
+        },
+        "class_name": {
+          "description": "Menu item class from `Display3DEN >> Controls >> MenuStrip >> Items` (falls back to the item data for script-added entries).",
+          "type": "string"
+        },
+        "data": {
+          "description": "Item data (usually the 3DEN action name).",
+          "type": "string"
+        },
+        "enabled": {
+          "description": "`true` when the item can be invoked now.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "Index path in the live menu strip (pass to `editor.invoke_menu`).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "text": {
+          "description": "Visible label.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "checked",
+        "class_name",
+        "enabled",
+        "path",
+        "text"
+      ],
+      "type": "object"
+    },
+    "EditorMenuResponse": {
+      "description": "Response payload for `editor.list_menu`.",
+      "properties": {
+        "available": {
+          "description": "`false` when the 3DEN editor is not open.",
+          "type": "boolean"
+        },
+        "menu": {
+          "default": [],
+          "description": "Top-level menus with their items.",
+          "items": {
+            "$ref": "#/definitions/EditorMenuItem"
+          },
+          "type": "array"
+        },
+        "toolbar": {
+          "default": [],
+          "description": "Toolbar buttons.",
+          "items": {
+            "$ref": "#/definitions/EditorToolbarButton"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "available"
+      ],
+      "type": "object"
+    },
     "EditorMutationOp": {
       "description": "Atomic 3DEN scene mutation operation executed inside a single `collect3DENHistory` transaction.",
       "oneOf": [
@@ -1941,6 +2817,24 @@
                 "create_entity"
               ],
               "type": "string"
+            },
+            "rotation": {
+              "description": "Full 3D orientation `[pitch, bank, yaw]` in degrees, written through the 3DEN `rotation` attribute (overrides `dir_deg` and `align_to_surface`).",
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "snap_to_terrain": {
+              "default": false,
+              "description": "Place the entity on the terrain or object surface below `xy` (`z_agl_m` becomes the offset above it).",
+              "type": "boolean"
             },
             "xy": {
               "description": "World `[x, y]` coordinates in meters.",
@@ -2025,6 +2919,24 @@
                 "move_entity"
               ],
               "type": "string"
+            },
+            "rotation": {
+              "description": "Optional full 3D orientation `[pitch, bank, yaw]` in degrees (overrides `dir_deg`).",
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "snap_to_terrain": {
+              "default": false,
+              "description": "Place the entity on the terrain or object surface below `xy` (`z_agl_m` becomes the offset above it).",
+              "type": "boolean"
             },
             "xy": {
               "description": "New world `[x, y]` coordinates in meters.",
@@ -2144,6 +3056,105 @@
           "type": "object"
         }
       ]
+    },
+    "EditorSetAssetModeRequest": {
+      "description": "Request parameters for `editor.set_asset_mode`.",
+      "properties": {
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorAssetMode"
+            }
+          ],
+          "description": "Edit mode to activate."
+        },
+        "submode": {
+          "description": "Submode index to activate (`0`-based).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "EditorSetAssetModeResponse": {
+      "description": "Response payload for `editor.set_asset_mode`.",
+      "properties": {
+        "message": {
+          "description": "Human-readable detail.",
+          "type": "string"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EditorAssetMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Active mode after the change."
+        },
+        "ok": {
+          "description": "`true` when the requested mode and submode are verified active.",
+          "type": "boolean"
+        },
+        "submode": {
+          "default": 0,
+          "description": "Active submode after the change.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "tree": {
+          "default": "",
+          "description": "Tree shown after the change.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message",
+        "ok"
+      ],
+      "type": "object"
+    },
+    "EditorToolbarButton": {
+      "description": "One toolbar button.",
+      "properties": {
+        "class_name": {
+          "description": "Config class of the button.",
+          "type": "string"
+        },
+        "enabled": {
+          "description": "`true` when the button can be pressed now.",
+          "type": "boolean"
+        },
+        "idc": {
+          "description": "Button IDC (pass as `toolbar_idc` to `editor.invoke_menu`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "shown": {
+          "description": "`true` when the button is visible.",
+          "type": "boolean"
+        },
+        "tooltip": {
+          "default": "",
+          "description": "Tooltip text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_name",
+        "enabled",
+        "idc",
+        "shown"
+      ],
+      "type": "object"
     },
     "ErrorCode": {
       "description": "Machine-readable error categories returned in [`ErrorPayload`].",
@@ -4616,6 +5627,261 @@
       ],
       "type": "object"
     },
+    "MenuActivateRequest": {
+      "description": "Request parameters for `menu.activate`.",
+      "properties": {
+        "class_name": {
+          "description": "Control config class name (for example `\"ServerBrowser\"` or `\"ButtonAbort\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "click": {
+          "default": false,
+          "description": "Press with a real mouse click at the control's centre instead of `ctrlActivate`, for engine buttons whose native handler ignores `ctrlActivate` (for example Direct Connect).",
+          "type": "boolean"
+        },
+        "idc": {
+          "description": "Control IDC.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "idd": {
+          "description": "Display IDD that owns the control (default: the top display).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "wait_ms": {
+          "default": 1500,
+          "description": "Milliseconds to wait for the open displays to change after activation (`0..=15000`, default `1500`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "MenuActivateResponse": {
+      "description": "Response payload for `menu.activate`.",
+      "properties": {
+        "message": {
+          "description": "Human-readable detail.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when the control was found, enabled, and activated.",
+          "type": "boolean"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuStateResponse"
+            }
+          ],
+          "description": "Menu state after the wait."
+        },
+        "status": {
+          "description": "Diagnostic status (`\"activated\"`, `\"not_found\"`, `\"disabled\"`, `\"no_display\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message",
+        "ok",
+        "state",
+        "status"
+      ],
+      "type": "object"
+    },
+    "MenuGetStateRequest": {
+      "description": "Request parameters for `menu.get_state`.",
+      "properties": {
+        "include_hidden": {
+          "default": false,
+          "description": "Include hidden controls (collapsed submenus, inactive tabs) in the snapshot.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "MenuServerBrowserAction": {
+      "description": "Server browser action for `menu.server_browser`.",
+      "oneOf": [
+        {
+          "description": "Activate a tab button (`tab` = class name such as `\"TabLAN\"` or `\"TabInternet\"`).",
+          "enum": [
+            "set_tab"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Select a session row (`row_index`).",
+          "enum": [
+            "select_row"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Select a session row (`row_index`) and press Join.",
+          "enum": [
+            "join"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Open Direct Connect, enter `ip`/`port`, confirm, and answer the password prompt with `password` when one opens.",
+          "enum": [
+            "direct_connect"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "MenuServerBrowserRequest": {
+      "description": "Request parameters for `menu.server_browser`.",
+      "properties": {
+        "action": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuServerBrowserAction"
+            }
+          ],
+          "description": "Action to perform."
+        },
+        "ip": {
+          "description": "Server address for `direct_connect`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "password": {
+          "description": "Server password for `direct_connect` / `join`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "description": "Server port for `direct_connect` (default `2302`).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "row_index": {
+          "description": "Session row for `select_row` / `join`.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tab": {
+          "description": "Tab button class name for `set_tab`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wait_ms": {
+          "default": 3000,
+          "description": "Milliseconds to wait for each screen transition (`0..=15000`, default `3000`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "MenuServerBrowserResponse": {
+      "description": "Response payload for `menu.server_browser`.",
+      "properties": {
+        "message": {
+          "description": "Human-readable detail.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when every step of the action succeeded.",
+          "type": "boolean"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuStateResponse"
+            }
+          ],
+          "description": "Menu state after the action."
+        },
+        "status": {
+          "description": "Diagnostic status (`\"done\"`, `\"not_in_server_browser\"`, `\"not_found\"`, `\"password_required\"`, `\"not_confirmed\"`, `\"timeout\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message",
+        "ok",
+        "state",
+        "status"
+      ],
+      "type": "object"
+    },
+    "MenuStateResponse": {
+      "description": "Response payload for `menu.get_state`.",
+      "properties": {
+        "active_display_idds": {
+          "description": "IDDs of every open display, bottom to top.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "display": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ScreenSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Snapshot of the top display, when one is open."
+        },
+        "screen": {
+          "description": "Top screen kind (`\"main_menu\"`, `\"server_browser\"`, `\"pause\"`, `\"options\"`, `\"direct_connect\"`, `\"password\"`, `\"lobby\"`, `\"eden_editor\"`, `\"mission\"`, `\"other\"`).",
+          "type": "string"
+        },
+        "server_browser": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ServerBrowserState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Server browser rows and details when the server browser is open."
+        }
+      },
+      "required": [
+        "active_display_idds",
+        "screen"
+      ],
+      "type": "object"
+    },
     "ObjectiveRaceRow": {
       "description": "Per-objective arrival race outcome in [`RaceMatrixResponse`].",
       "properties": {
@@ -5855,6 +7121,371 @@
         }
       ]
     },
+    "ScreenControl": {
+      "description": "One control of a live display with its current state.",
+      "properties": {
+        "checked": {
+          "description": "Checked state of checkbox controls.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "class_name": {
+          "description": "Config class name of the control (stable across languages; use it to target controls).",
+          "type": "string"
+        },
+        "ctrl_type": {
+          "description": "Engine control type (`1` button, `2` edit, `3`/`43` slider, `4` combo, `5` listbox, `16` shortcut button, `42` xlistbox, `77` checkbox, ...).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "enabled": {
+          "description": "`true` when the control accepts input.",
+          "type": "boolean"
+        },
+        "idc": {
+          "description": "Control IDC (`-1` for controls without an IDC).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "options": {
+          "description": "Row labels of list, combo, xlistbox, and toolbox controls (capped at 256 rows).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "selected_index": {
+          "description": "Selected row of list, combo, xlistbox, and toolbox controls.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "shown": {
+          "description": "`true` when the control is visible.",
+          "type": "boolean"
+        },
+        "slider": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SliderState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Slider position and range."
+        },
+        "text": {
+          "default": "",
+          "description": "Visible text (button label, edit contents, or static text).",
+          "type": "string"
+        },
+        "tooltip": {
+          "default": "",
+          "description": "Tooltip text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_name",
+        "ctrl_type",
+        "enabled",
+        "idc",
+        "shown"
+      ],
+      "type": "object"
+    },
+    "ScreenSchemaCatalog": {
+      "description": "Request and response payloads of the screen subsystems.",
+      "properties": {
+        "attributes_dialog_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesDialogRequest"
+            }
+          ],
+          "description": "`attributes.dialog` request parameters."
+        },
+        "attributes_dialog_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesDialogResponse"
+            }
+          ],
+          "description": "`attributes.dialog` response payload."
+        },
+        "attributes_get_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesGetRequest"
+            }
+          ],
+          "description": "`attributes.get` request parameters."
+        },
+        "attributes_get_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesGetResponse"
+            }
+          ],
+          "description": "`attributes.get` response payload."
+        },
+        "attributes_list_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesListRequest"
+            }
+          ],
+          "description": "`attributes.list` request parameters."
+        },
+        "attributes_list_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesListResponse"
+            }
+          ],
+          "description": "`attributes.list` response payload."
+        },
+        "attributes_set_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesSetRequest"
+            }
+          ],
+          "description": "`attributes.set` request parameters."
+        },
+        "attributes_set_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttributesSetResponse"
+            }
+          ],
+          "description": "`attributes.set` response payload."
+        },
+        "editor_asset_browser_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorAssetBrowserRequest"
+            }
+          ],
+          "description": "`editor.get_asset_browser` request parameters."
+        },
+        "editor_asset_browser_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorAssetBrowserResponse"
+            }
+          ],
+          "description": "`editor.get_asset_browser` response payload."
+        },
+        "editor_invoke_menu_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorInvokeMenuRequest"
+            }
+          ],
+          "description": "`editor.invoke_menu` request parameters."
+        },
+        "editor_invoke_menu_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorInvokeMenuResponse"
+            }
+          ],
+          "description": "`editor.invoke_menu` response payload."
+        },
+        "editor_list_menu_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorListMenuRequest"
+            }
+          ],
+          "description": "`editor.list_menu` request parameters."
+        },
+        "editor_menu_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorMenuResponse"
+            }
+          ],
+          "description": "`editor.list_menu` response payload."
+        },
+        "editor_set_asset_mode_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorSetAssetModeRequest"
+            }
+          ],
+          "description": "`editor.set_asset_mode` request parameters."
+        },
+        "editor_set_asset_mode_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditorSetAssetModeResponse"
+            }
+          ],
+          "description": "`editor.set_asset_mode` response payload."
+        },
+        "menu_activate_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuActivateRequest"
+            }
+          ],
+          "description": "`menu.activate` request parameters."
+        },
+        "menu_activate_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuActivateResponse"
+            }
+          ],
+          "description": "`menu.activate` response payload."
+        },
+        "menu_get_state_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuGetStateRequest"
+            }
+          ],
+          "description": "`menu.get_state` request parameters."
+        },
+        "menu_server_browser_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuServerBrowserRequest"
+            }
+          ],
+          "description": "`menu.server_browser` request parameters."
+        },
+        "menu_server_browser_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuServerBrowserResponse"
+            }
+          ],
+          "description": "`menu.server_browser` response payload."
+        },
+        "menu_state_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MenuStateResponse"
+            }
+          ],
+          "description": "`menu.get_state` response payload."
+        },
+        "settings_get_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsGetRequest"
+            }
+          ],
+          "description": "`settings.get` request parameters."
+        },
+        "settings_get_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsGetResponse"
+            }
+          ],
+          "description": "`settings.get` response payload."
+        },
+        "settings_list_categories_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsListCategoriesRequest"
+            }
+          ],
+          "description": "`settings.list_categories` request parameters."
+        },
+        "settings_list_categories_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsListCategoriesResponse"
+            }
+          ],
+          "description": "`settings.list_categories` response payload."
+        },
+        "settings_set_request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsSetRequest"
+            }
+          ],
+          "description": "`settings.set` request parameters."
+        },
+        "settings_set_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsSetResponse"
+            }
+          ],
+          "description": "`settings.set` response payload."
+        }
+      },
+      "required": [
+        "attributes_dialog_request",
+        "attributes_dialog_response",
+        "attributes_get_request",
+        "attributes_get_response",
+        "attributes_list_request",
+        "attributes_list_response",
+        "attributes_set_request",
+        "attributes_set_response",
+        "editor_asset_browser_request",
+        "editor_asset_browser_response",
+        "editor_invoke_menu_request",
+        "editor_invoke_menu_response",
+        "editor_list_menu_request",
+        "editor_menu_response",
+        "editor_set_asset_mode_request",
+        "editor_set_asset_mode_response",
+        "menu_activate_request",
+        "menu_activate_response",
+        "menu_get_state_request",
+        "menu_server_browser_request",
+        "menu_server_browser_response",
+        "menu_state_response",
+        "settings_get_request",
+        "settings_get_response",
+        "settings_list_categories_request",
+        "settings_list_categories_response",
+        "settings_set_request",
+        "settings_set_response"
+      ],
+      "type": "object"
+    },
+    "ScreenSnapshot": {
+      "description": "Structured snapshot of one open display.",
+      "properties": {
+        "controls": {
+          "default": [],
+          "description": "Controls in engine order (hidden controls only when requested).",
+          "items": {
+            "$ref": "#/definitions/ScreenControl"
+          },
+          "type": "array"
+        },
+        "display_class": {
+          "default": "",
+          "description": "Config class of the display (for example `\"RscDisplayMain\"`), or `\"\"` when unknown.",
+          "type": "string"
+        },
+        "idd": {
+          "description": "Display IDD.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "idd"
+      ],
+      "type": "object"
+    },
     "SelectedCounts": {
       "description": "Counts of currently selected 3DEN entities by category.",
       "properties": {
@@ -5964,6 +7595,63 @@
       },
       "required": [
         "dispatched"
+      ],
+      "type": "object"
+    },
+    "ServerBrowserState": {
+      "description": "Server browser (`RscDisplayMultiplayer`) extras beyond the generic control snapshot.",
+      "properties": {
+        "details": {
+          "default": [],
+          "description": "Detail lines of the selected server (host, mission, players, version, mods, ...).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "description": "Session list rows.",
+          "items": {
+            "$ref": "#/definitions/ServerRow"
+          },
+          "type": "array"
+        },
+        "selected_row": {
+          "description": "Selected row index (`-1` when none).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "tabs": {
+          "description": "Tab buttons (`class_name` starting with `Tab`), in display order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows",
+        "selected_row",
+        "tabs"
+      ],
+      "type": "object"
+    },
+    "ServerRow": {
+      "description": "One row of the server browser session list.",
+      "properties": {
+        "row_index": {
+          "description": "Zero-based row index (pass to `menu.server_browser` `select_row` / `join`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "text": {
+          "description": "Row text as shown in the session list.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "row_index",
+        "text"
       ],
       "type": "object"
     },
@@ -6413,6 +8101,438 @@
       },
       "required": [
         "cleared"
+      ],
+      "type": "object"
+    },
+    "SettingEntry": {
+      "description": "One setting with its current value and allowed range.",
+      "properties": {
+        "editable": {
+          "description": "`false` when the control is disabled or the setting is locked by a higher-priority source.",
+          "type": "boolean"
+        },
+        "group": {
+          "description": "Group or CBA addon category.",
+          "type": "string"
+        },
+        "key": {
+          "description": "Stable key to pass to `settings.set` (control class suffix, action name, or CBA setting name).",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingKind"
+            }
+          ],
+          "description": "Value type."
+        },
+        "label": {
+          "default": "",
+          "description": "Visible label.",
+          "type": "string"
+        },
+        "max": {
+          "description": "Highest allowed number for slider and time settings.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min": {
+          "description": "Lowest allowed number for slider and time settings.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "options": {
+          "description": "Allowed values of list settings.",
+          "items": {
+            "$ref": "#/definitions/SettingOption"
+          },
+          "type": "array"
+        },
+        "tooltip": {
+          "description": "Tooltip or description.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Current value."
+        }
+      },
+      "required": [
+        "editable",
+        "key",
+        "kind",
+        "value"
+      ],
+      "type": "object"
+    },
+    "SettingKind": {
+      "description": "Value type of one setting.",
+      "oneOf": [
+        {
+          "description": "Boolean toggle.",
+          "enum": [
+            "checkbox"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "One of `options`; set by option index or exact option label.",
+          "enum": [
+            "list"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Number within `min..=max`.",
+          "enum": [
+            "slider"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Free text.",
+          "enum": [
+            "edit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "RGB or RGBA array of `0..=1` numbers (CBA).",
+          "enum": [
+            "color"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Seconds within `min..=max` (CBA).",
+          "enum": [
+            "time"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Key binding (read-only: Arma's key-capture dialog only accepts physical keyboard input); `value` lists the bound key names.",
+          "enum": [
+            "keybind"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "SettingOption": {
+      "description": "One allowed value of a list setting.",
+      "properties": {
+        "label": {
+          "description": "Visible label.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Value stored when this option is chosen (row index for engine options)."
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "type": "object"
+    },
+    "SettingSetResult": {
+      "description": "Outcome of one change in `settings.set`.",
+      "properties": {
+        "after": {
+          "default": null,
+          "description": "Value read back after the change."
+        },
+        "before": {
+          "default": null,
+          "description": "Value before the change."
+        },
+        "key": {
+          "description": "Setting key.",
+          "type": "string"
+        },
+        "message": {
+          "description": "Diagnostic detail.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when the re-read value equals the requested value.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "ok"
+      ],
+      "type": "object"
+    },
+    "SettingValue": {
+      "description": "One requested change for `settings.set`.",
+      "properties": {
+        "key": {
+          "description": "Setting key from `settings.get`.",
+          "type": "string"
+        },
+        "value": {
+          "description": "New value (list: option value or exact label; slider/time: number; checkbox: boolean; edit: text; color: `[r, g, b(, a)]`)."
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "type": "object"
+    },
+    "SettingsCategory": {
+      "description": "Settings category.",
+      "oneOf": [
+        {
+          "description": "Video options (`RscDisplayOptionsVideo`).",
+          "enum": [
+            "video"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Audio options (`RscDisplayOptionsAudio`).",
+          "enum": [
+            "audio"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Game options (`RscDisplayGameOptions`).",
+          "enum": [
+            "game"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Key bindings (read-only; actions from `UserActionGroups`).",
+          "enum": [
+            "controls"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "CBA Addon Options (every `CBA_fnc_addSetting` setting of the loaded mods).",
+          "enum": [
+            "cba"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "SettingsCategoryInfo": {
+      "description": "One settings category and whether it can be read right now.",
+      "properties": {
+        "available": {
+          "description": "`true` when `settings.get` / `settings.set` can run on the current screen.",
+          "type": "boolean"
+        },
+        "category": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsCategory"
+            }
+          ],
+          "description": "Category key."
+        },
+        "display_class": {
+          "description": "Display class that edits this category (`\"\"` for CBA, which is read through its API).",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the category is unavailable, when it is.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "available",
+        "category",
+        "display_class"
+      ],
+      "type": "object"
+    },
+    "SettingsGetRequest": {
+      "description": "Request parameters for `settings.get`.",
+      "properties": {
+        "category": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsCategory"
+            }
+          ],
+          "description": "Category to read."
+        },
+        "filter": {
+          "description": "Case-insensitive substring filter on key, label, and group.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "keep_open": {
+          "default": false,
+          "description": "Keep the options display open after reading (default `false`: a display opened by this call is cancelled again).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "type": "object"
+    },
+    "SettingsGetResponse": {
+      "description": "Response payload for `settings.get`.",
+      "properties": {
+        "available": {
+          "description": "`false` when the category cannot be read on the current screen.",
+          "type": "boolean"
+        },
+        "category": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsCategory"
+            }
+          ],
+          "description": "Category that was read."
+        },
+        "display": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ScreenSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Snapshot of the options display (engine categories only)."
+        },
+        "entries": {
+          "default": [],
+          "description": "Settings with current values.",
+          "items": {
+            "$ref": "#/definitions/SettingEntry"
+          },
+          "type": "array"
+        },
+        "message": {
+          "description": "Why the category is unavailable, when it is.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "available",
+        "category"
+      ],
+      "type": "object"
+    },
+    "SettingsListCategoriesRequest": {
+      "description": "Request parameters for `settings.list_categories`.",
+      "type": "object"
+    },
+    "SettingsListCategoriesResponse": {
+      "description": "Response payload for `settings.list_categories`.",
+      "properties": {
+        "categories": {
+          "description": "Every category in fixed order.",
+          "items": {
+            "$ref": "#/definitions/SettingsCategoryInfo"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "categories"
+      ],
+      "type": "object"
+    },
+    "SettingsSetRequest": {
+      "description": "Request parameters for `settings.set`.",
+      "properties": {
+        "apply": {
+          "default": true,
+          "description": "Confirm the options display with OK after setting (default `true`; `false` leaves it open for review).",
+          "type": "boolean"
+        },
+        "category": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SettingsCategory"
+            }
+          ],
+          "description": "Category to change."
+        },
+        "cba_source": {
+          "default": "client",
+          "description": "CBA source to write (`\"client\"`, `\"mission\"`, or `\"server\"`; default `\"client\"`).",
+          "type": "string"
+        },
+        "values": {
+          "description": "Changes to apply in order.",
+          "items": {
+            "$ref": "#/definitions/SettingValue"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "category",
+        "values"
+      ],
+      "type": "object"
+    },
+    "SettingsSetResponse": {
+      "description": "Response payload for `settings.set`.",
+      "properties": {
+        "ok": {
+          "description": "`true` when every change was applied and verified.",
+          "type": "boolean"
+        },
+        "results": {
+          "description": "Per-change outcomes in request order.",
+          "items": {
+            "$ref": "#/definitions/SettingSetResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ok",
+        "results"
+      ],
+      "type": "object"
+    },
+    "SliderState": {
+      "description": "Current position and range of a slider control (`CT_SLIDER` / `CT_XSLIDER`).",
+      "properties": {
+        "max": {
+          "description": "Highest allowed position.",
+          "format": "double",
+          "type": "number"
+        },
+        "min": {
+          "description": "Lowest allowed position.",
+          "format": "double",
+          "type": "number"
+        },
+        "value": {
+          "description": "Current slider position.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max",
+        "min",
+        "value"
       ],
       "type": "object"
     },
@@ -8680,6 +10800,14 @@
       ],
       "description": "`agents.resume_session` request parameters."
     },
+    "screens": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ScreenSchemaCatalog"
+        }
+      ],
+      "description": "Screen subsystem payloads (`editor` menu and asset browser, `attributes`, `menu`, `settings`)."
+    },
     "send_agent_prompt_request": {
       "allOf": [
         {
@@ -9029,6 +11157,7 @@
     "respond_permission_request",
     "response_envelope",
     "resume_agent_session_request",
+    "screens",
     "send_agent_prompt_request",
     "send_agent_prompt_response",
     "session_control_request",

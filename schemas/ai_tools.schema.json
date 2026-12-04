@@ -2343,7 +2343,7 @@
     "rpc_method": "editor.export_swt"
   },
   {
-    "description": "Execute atomic Ctrl+Z-safe 3DEN scene mutations: place CSO-aware objects/units/vehicles, spawn saved compositions from the Global Library, move/delete entities, add waypoints, or focus the camera.",
+    "description": "Execute atomic Ctrl+Z-safe 3DEN scene mutations: place CSO-aware objects/units/vehicles with full [pitch, bank, yaw] rotation and terrain snapping, spawn saved compositions from the Global Library, move/rotate/delete entities, add waypoints, or focus the camera.",
     "input_schema": {
       "description": "Request parameters for `editor.apply_ops`.",
       "properties": {
@@ -2435,6 +2435,24 @@
                     ],
                     "type": "string"
                   },
+                  "rotation": {
+                    "description": "Full 3D orientation `[pitch, bank, yaw]` in degrees, written through the 3DEN `rotation` attribute (overrides `dir_deg` and `align_to_surface`).",
+                    "items": {
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "snap_to_terrain": {
+                    "default": false,
+                    "description": "Place the entity on the terrain or object surface below `xy` (`z_agl_m` becomes the offset above it).",
+                    "type": "boolean"
+                  },
                   "xy": {
                     "description": "World `[x, y]` coordinates in meters.",
                     "items": {
@@ -2518,6 +2536,24 @@
                       "move_entity"
                     ],
                     "type": "string"
+                  },
+                  "rotation": {
+                    "description": "Optional full 3D orientation `[pitch, bank, yaw]` in degrees (overrides `dir_deg`).",
+                    "items": {
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "snap_to_terrain": {
+                    "default": false,
+                    "description": "Place the entity on the terrain or object surface below `xy` (`z_agl_m` becomes the offset above it).",
+                    "type": "boolean"
                   },
                   "xy": {
                     "description": "New world `[x, y]` coordinates in meters.",
@@ -3220,5 +3256,717 @@
     },
     "name": "lobby_continue",
     "rpc_method": "lobby.continue"
+  },
+  {
+    "description": "Read the live 3DEN menu bar (every vanilla and modded menu and submenu item with class name, label, enabled and checked state) and the toolbar buttons.",
+    "input_schema": {
+      "description": "Request parameters for `editor.list_menu`.",
+      "properties": {},
+      "type": "object"
+    },
+    "name": "editor_list_menu",
+    "rpc_method": "editor.list_menu"
+  },
+  {
+    "description": "Invoke a 3DEN menu bar item by class name or index path, or press a toolbar button by IDC, exactly as clicking it would.",
+    "input_schema": {
+      "description": "Request parameters for `editor.invoke_menu`. Give exactly one of `class_name`, `path`, or `toolbar_idc`.",
+      "properties": {
+        "class_name": {
+          "description": "Menu item class (or data) from `editor.list_menu`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Menu item index path from `editor.list_menu`.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "toolbar_idc": {
+          "description": "Toolbar button IDC from `editor.list_menu`.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "editor_invoke_menu",
+    "rpc_method": "editor.invoke_menu"
+  },
+  {
+    "description": "Read the 3DEN right-panel asset browser: active edit mode and side/submode, every asset tree, and tree rows (folders and placeable class names from all loaded mods) with paging and search.",
+    "input_schema": {
+      "description": "Request parameters for `editor.get_asset_browser`.",
+      "properties": {
+        "depth": {
+          "default": 2,
+          "description": "Levels below `path` to return (`1..=8`, default `2`); ignored while `search` is set.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_entries": {
+          "default": 500,
+          "description": "Maximum rows to return (`1..=5000`, default `500`).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path": {
+          "default": [],
+          "description": "Start below this path (default: tree root).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "search": {
+          "description": "Case-insensitive substring matched against row text and data across the whole subtree.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tree": {
+          "description": "Tree to read (default: the shown tree).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "editor_get_asset_browser",
+    "rpc_method": "editor.get_asset_browser"
+  },
+  {
+    "description": "Switch the 3DEN asset browser to an edit mode (object, group, trigger, waypoint, module, marker) and submode, verified against the editor state.",
+    "input_schema": {
+      "description": "Request parameters for `editor.set_asset_mode`.",
+      "properties": {
+        "mode": {
+          "allOf": [
+            {
+              "description": "Asset browser edit mode (the six 3DEN placement modes).",
+              "oneOf": [
+                {
+                  "description": "Objects (units, vehicles, props).",
+                  "enum": [
+                    "object"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Groups.",
+                  "enum": [
+                    "group"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Triggers.",
+                  "enum": [
+                    "trigger"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Waypoints.",
+                  "enum": [
+                    "waypoint"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Systems (logics and modules).",
+                  "enum": [
+                    "module"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Markers.",
+                  "enum": [
+                    "marker"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "description": "Edit mode to activate."
+        },
+        "submode": {
+          "description": "Submode index to activate (`0`-based).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "name": "editor_set_asset_mode",
+    "rpc_method": "editor.set_asset_mode"
+  },
+  {
+    "description": "List 3DEN attribute scopes, or every attribute category of a mission section (Scenario, Intel, Multiplayer, GarbageCollection, Preferences, modded) or entity type with property key, label, tooltip, control kind, options, range, and current value.",
+    "input_schema": {
+      "description": "Request parameters for `attributes.list`.",
+      "properties": {
+        "entity_id": {
+          "description": "Entity whose attributes and values to read (entity scopes; default: first selected entity of that type).",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "scope": {
+          "description": "Mission section (`\"Scenario\"`, `\"Intel\"`, `\"Multiplayer\"`, `\"GarbageCollection\"`, `\"Preferences\"`, or any modded `Cfg3DEN >> Mission` class) or entity type (`\"Object\"`, `\"Group\"`, `\"Trigger\"`, `\"Waypoint\"`, `\"Logic\"`, `\"Marker\"`, `\"Layer\"`, `\"Comment\"`). Omit to list the scopes only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "attributes_list",
+    "rpc_method": "attributes.list"
+  },
+  {
+    "description": "Read current values of 3DEN mission or entity attributes by property key.",
+    "input_schema": {
+      "description": "Request parameters for `attributes.get`.",
+      "properties": {
+        "entity_ids": {
+          "description": "Entities to read (entity scopes; default: current selection of that type).",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "properties": {
+          "description": "Properties to read.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "description": "Mission section or entity type (see `attributes.list`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "properties",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "name": "attributes_get",
+    "rpc_method": "attributes.get"
+  },
+  {
+    "description": "Set 3DEN mission or entity attributes by property key as one Ctrl+Z step; values are validated against the attribute's options and range and verified by re-reading.",
+    "input_schema": {
+      "description": "Request parameters for `attributes.set`.",
+      "properties": {
+        "entity_ids": {
+          "description": "Entities to change (entity scopes; default: current selection of that type).",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "history_title": {
+          "default": "AI Bridge: Attributes",
+          "description": "Undo-history label (entity changes form one `Ctrl+Z` step; 3DEN keeps mission attribute changes out of its undo history, so restore them from `before`).",
+          "type": "string"
+        },
+        "scope": {
+          "description": "Mission section or entity type (see `attributes.list`).",
+          "type": "string"
+        },
+        "values": {
+          "description": "Changes, validated against the attribute's options and range before anything is written.",
+          "items": {
+            "description": "One attribute change for `attributes.set`.",
+            "properties": {
+              "property": {
+                "description": "Property key.",
+                "type": "string"
+              },
+              "value": {
+                "description": "New value (list attributes: option value or exact option label)."
+              }
+            },
+            "required": [
+              "property",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "scope",
+        "values"
+      ],
+      "type": "object"
+    },
+    "name": "attributes_set",
+    "rpc_method": "attributes.set"
+  },
+  {
+    "description": "Drive the live 3DEN attributes dialog (open, inspect, set a row, confirm, cancel) for scripted mod attributes that only save through their own dialog controls.",
+    "input_schema": {
+      "description": "Request parameters for `attributes.dialog`.",
+      "properties": {
+        "action": {
+          "allOf": [
+            {
+              "description": "Step of the live attributes dialog (`Display3DENEditAttributes`, IDD 315) fallback.",
+              "oneOf": [
+                {
+                  "description": "Open the dialog for `scope` (mission section, or the given/selected entities).",
+                  "enum": [
+                    "open"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Snapshot the open dialog.",
+                  "enum": [
+                    "inspect"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Set the value control of one attribute row (`property`) or of a control (`idc` / `class_name`).",
+                  "enum": [
+                    "set"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Press OK so every attribute's own save expression runs (waits for the dialog to close).",
+                  "enum": [
+                    "confirm"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Press Cancel (waits for the dialog to close).",
+                  "enum": [
+                    "cancel"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "description": "Dialog step."
+        },
+        "class_name": {
+          "description": "Control config class name (for example `\"ServerBrowser\"` or `\"ButtonAbort\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entity_ids": {
+          "description": "Entities for `open` with an entity scope (default: current selection).",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "idc": {
+          "description": "Control IDC.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "property": {
+          "description": "Attribute row to change for `set`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "description": "Mission section or entity type for `open`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Value for `set` (checkbox: boolean; list: row index; slider: number; edit: text)."
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "name": "attributes_dialog",
+    "rpc_method": "attributes.dialog"
+  },
+  {
+    "description": "Read the current Arma 3 menu screen (main menu, server browser, pause menu, options, direct connect) with every button's class name, label, and enabled state, plus server list rows and details.",
+    "input_schema": {
+      "description": "Request parameters for `menu.get_state`.",
+      "properties": {
+        "include_hidden": {
+          "default": false,
+          "description": "Include hidden controls (collapsed submenus, inactive tabs) in the snapshot.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "name": "menu_get_state",
+    "rpc_method": "menu.get_state"
+  },
+  {
+    "description": "Press a menu button by class name or IDC (Singleplayer, Editor, Server Browser, Options, Exit, Resume, Respawn, Save, Abort, ...) and return the screen it leads to.",
+    "input_schema": {
+      "description": "Request parameters for `menu.activate`.",
+      "properties": {
+        "class_name": {
+          "description": "Control config class name (for example `\"ServerBrowser\"` or `\"ButtonAbort\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "click": {
+          "default": false,
+          "description": "Press with a real mouse click at the control's centre instead of `ctrlActivate`, for engine buttons whose native handler ignores `ctrlActivate` (for example Direct Connect).",
+          "type": "boolean"
+        },
+        "idc": {
+          "description": "Control IDC.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "idd": {
+          "description": "Display IDD that owns the control (default: the top display).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "wait_ms": {
+          "default": 1500,
+          "description": "Milliseconds to wait for the open displays to change after activation (`0..=15000`, default `1500`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "name": "menu_activate",
+    "rpc_method": "menu.activate"
+  },
+  {
+    "description": "Drive the server browser: switch tab, select or join a server row, or direct-connect to an IP and port with an optional password.",
+    "input_schema": {
+      "description": "Request parameters for `menu.server_browser`.",
+      "properties": {
+        "action": {
+          "allOf": [
+            {
+              "description": "Server browser action for `menu.server_browser`.",
+              "oneOf": [
+                {
+                  "description": "Activate a tab button (`tab` = class name such as `\"TabLAN\"` or `\"TabInternet\"`).",
+                  "enum": [
+                    "set_tab"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Select a session row (`row_index`).",
+                  "enum": [
+                    "select_row"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Select a session row (`row_index`) and press Join.",
+                  "enum": [
+                    "join"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Open Direct Connect, enter `ip`/`port`, confirm, and answer the password prompt with `password` when one opens.",
+                  "enum": [
+                    "direct_connect"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "description": "Action to perform."
+        },
+        "ip": {
+          "description": "Server address for `direct_connect`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "password": {
+          "description": "Server password for `direct_connect` / `join`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "description": "Server port for `direct_connect` (default `2302`).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "row_index": {
+          "description": "Session row for `select_row` / `join`.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tab": {
+          "description": "Tab button class name for `set_tab`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wait_ms": {
+          "default": 3000,
+          "description": "Milliseconds to wait for each screen transition (`0..=15000`, default `3000`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "name": "menu_server_browser",
+    "rpc_method": "menu.server_browser"
+  },
+  {
+    "description": "List the settings categories (video, audio, game, controls, CBA addon options) and whether each can be read on the current screen.",
+    "input_schema": {
+      "description": "Request parameters for `settings.list_categories`.",
+      "properties": {},
+      "type": "object"
+    },
+    "name": "settings_list_categories",
+    "rpc_method": "settings.list_categories"
+  },
+  {
+    "description": "Read every setting of a category with key, label, kind, current value, options, and range (video, audio, game, key bindings, or CBA addon options).",
+    "input_schema": {
+      "description": "Request parameters for `settings.get`.",
+      "properties": {
+        "category": {
+          "allOf": [
+            {
+              "description": "Settings category.",
+              "oneOf": [
+                {
+                  "description": "Video options (`RscDisplayOptionsVideo`).",
+                  "enum": [
+                    "video"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Audio options (`RscDisplayOptionsAudio`).",
+                  "enum": [
+                    "audio"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Game options (`RscDisplayGameOptions`).",
+                  "enum": [
+                    "game"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Key bindings (read-only; actions from `UserActionGroups`).",
+                  "enum": [
+                    "controls"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "CBA Addon Options (every `CBA_fnc_addSetting` setting of the loaded mods).",
+                  "enum": [
+                    "cba"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "description": "Category to read."
+        },
+        "filter": {
+          "description": "Case-insensitive substring filter on key, label, and group.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "keep_open": {
+          "default": false,
+          "description": "Keep the options display open after reading (default `false`: a display opened by this call is cancelled again).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "type": "object"
+    },
+    "name": "settings_get",
+    "rpc_method": "settings.get"
+  },
+  {
+    "description": "Change settings of a category by key, validated against options and range, applied through the real options dialog (or the CBA settings API) and verified by re-reading.",
+    "input_schema": {
+      "description": "Request parameters for `settings.set`.",
+      "properties": {
+        "apply": {
+          "default": true,
+          "description": "Confirm the options display with OK after setting (default `true`; `false` leaves it open for review).",
+          "type": "boolean"
+        },
+        "category": {
+          "allOf": [
+            {
+              "description": "Settings category.",
+              "oneOf": [
+                {
+                  "description": "Video options (`RscDisplayOptionsVideo`).",
+                  "enum": [
+                    "video"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Audio options (`RscDisplayOptionsAudio`).",
+                  "enum": [
+                    "audio"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Game options (`RscDisplayGameOptions`).",
+                  "enum": [
+                    "game"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Key bindings (read-only; actions from `UserActionGroups`).",
+                  "enum": [
+                    "controls"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "CBA Addon Options (every `CBA_fnc_addSetting` setting of the loaded mods).",
+                  "enum": [
+                    "cba"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "description": "Category to change."
+        },
+        "cba_source": {
+          "default": "client",
+          "description": "CBA source to write (`\"client\"`, `\"mission\"`, or `\"server\"`; default `\"client\"`).",
+          "type": "string"
+        },
+        "values": {
+          "description": "Changes to apply in order.",
+          "items": {
+            "description": "One requested change for `settings.set`.",
+            "properties": {
+              "key": {
+                "description": "Setting key from `settings.get`.",
+                "type": "string"
+              },
+              "value": {
+                "description": "New value (list: option value or exact label; slider/time: number; checkbox: boolean; edit: text; color: `[r, g, b(, a)]`)."
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "category",
+        "values"
+      ],
+      "type": "object"
+    },
+    "name": "settings_set",
+    "rpc_method": "settings.set"
   }
 ]

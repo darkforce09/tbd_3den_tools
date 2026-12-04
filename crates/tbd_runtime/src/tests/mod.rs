@@ -5,3 +5,4 @@ mod engine_callbacks;
 mod external_tools;
 mod loopback_http_and_mcp;
 mod runtime_dispatch;
+mod value_validation;

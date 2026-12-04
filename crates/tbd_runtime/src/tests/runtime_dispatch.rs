@@ -97,6 +97,15 @@ fn db_only_runtime_reports_subsystem_unavailable_for_ai_namespaces() {
         .dispatch_direct("agents.list_providers", json!({}))
         .unwrap_err();
     assert_eq!(err_agents.code, ErrorCode::SubsystemUnavailable);
+
+    for method in [
+        "menu.get_state",
+        "settings.list_categories",
+        "attributes.list",
+    ] {
+        let err = runtime.dispatch_direct(method, json!({})).unwrap_err();
+        assert_eq!(err.code, ErrorCode::SubsystemUnavailable, "{method}");
+    }
 }
 
 #[test]

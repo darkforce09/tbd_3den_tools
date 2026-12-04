@@ -2,6 +2,8 @@
 
 pub mod ai_tool_registry;
 pub mod json_schema_export;
+pub mod screen_schema_catalog;
+pub mod screen_tool_registry;
 pub mod tool_renderers;
 
 pub use ai_tool_registry::{

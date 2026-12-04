@@ -12,9 +12,10 @@ use parking_lot::RwLock;
 use std::path::PathBuf;
 use tbd_agents::AgentHostHandle;
 use tbd_protocol::wire::subsystem_namespaces::{
-    SUBSYSTEM_AGENTS, SUBSYSTEM_AI_BRIDGE, SUBSYSTEM_ASSETS, SUBSYSTEM_CHUNK, SUBSYSTEM_CORE,
-    SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_EXT, SUBSYSTEM_LOBBY, SUBSYSTEM_MOBILITY,
-    SUBSYSTEM_SESSION, SUBSYSTEM_TERRAIN, SUBSYSTEM_UI, SUBSYSTEM_VISION,
+    SUBSYSTEM_AGENTS, SUBSYSTEM_AI_BRIDGE, SUBSYSTEM_ASSETS, SUBSYSTEM_ATTRIBUTES, SUBSYSTEM_CHUNK,
+    SUBSYSTEM_CORE, SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_EXT, SUBSYSTEM_LOBBY, SUBSYSTEM_MENU,
+    SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION, SUBSYSTEM_SETTINGS, SUBSYSTEM_TERRAIN, SUBSYSTEM_UI,
+    SUBSYSTEM_VISION,
 };
 use tbd_storage::{CompositionStore, DbConfig, WorldTileCache};
 use tbd_terrain::TerrainWorld;
@@ -98,6 +99,9 @@ impl WorldResources {
                 SUBSYSTEM_SESSION.to_string(),
                 SUBSYSTEM_UI.to_string(),
                 SUBSYSTEM_LOBBY.to_string(),
+                SUBSYSTEM_MENU.to_string(),
+                SUBSYSTEM_SETTINGS.to_string(),
+                SUBSYSTEM_ATTRIBUTES.to_string(),
                 SUBSYSTEM_AGENTS.to_string(),
                 SUBSYSTEM_EXT.to_string(),
             ]);

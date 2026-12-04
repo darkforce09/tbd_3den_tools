@@ -19,6 +19,9 @@ fn resolves_underscored_tool_names_and_dotted_methods() {
         resolve_tool_or_method("agents_list_sessions"),
         "agents.list_sessions"
     );
+    assert_eq!(resolve_tool_or_method("menu_get_state"), "menu.get_state");
+    assert_eq!(resolve_tool_or_method("settings_set"), "settings.set");
+    assert_eq!(resolve_tool_or_method("attributes_list"), "attributes.list");
     assert_eq!(
         resolve_tool_or_method("mobility.solve_route"),
         "mobility.solve_route"

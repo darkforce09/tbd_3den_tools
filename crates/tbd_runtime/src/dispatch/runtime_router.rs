@@ -5,16 +5,17 @@ use crate::dispatch::rv_extension_framing::{
 };
 use crate::resources::{CallbackBridge, WorldResources};
 use crate::systems::{
-    agent_sessions, ai_bridge, assets, chunk_transfer, composition_library, core_lifecycle, editor,
-    external_tools, lobby_control, mobility, session_control, terrain, ui_automation, vision,
+    agent_sessions, ai_bridge, assets, chunk_transfer, composition_library, core_lifecycle,
+    eden_attributes, editor, external_tools, lobby_control, menu_navigation, mobility,
+    session_control, settings_control, terrain, ui_automation, vision,
 };
 use serde_json::Value;
 use std::sync::Arc;
 use tbd_protocol::wire::subsystem_namespaces::{
     RESERVED_AI_SUBSYSTEMS, SUBSYSTEM_AGENTS, SUBSYSTEM_AI_BRIDGE, SUBSYSTEM_ASSETS,
-    SUBSYSTEM_CHUNK, SUBSYSTEM_CORE, SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_EXT,
-    SUBSYSTEM_LOBBY, SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION, SUBSYSTEM_TERRAIN, SUBSYSTEM_UI,
-    SUBSYSTEM_VISION,
+    SUBSYSTEM_ATTRIBUTES, SUBSYSTEM_CHUNK, SUBSYSTEM_CORE, SUBSYSTEM_DB, SUBSYSTEM_EDITOR,
+    SUBSYSTEM_EXT, SUBSYSTEM_LOBBY, SUBSYSTEM_MENU, SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION,
+    SUBSYSTEM_SETTINGS, SUBSYSTEM_TERRAIN, SUBSYSTEM_UI, SUBSYSTEM_VISION,
 };
 use tbd_protocol::{ErrorCode, ProtocolError, RequestEnvelope};
 use tbd_storage::DbConfig;
@@ -189,6 +190,15 @@ pub fn dispatch_direct(
         }
         SUBSYSTEM_LOBBY if resources.ai_suite_enabled => {
             lobby_control::dispatch(resources, action, params)
+        }
+        SUBSYSTEM_MENU if resources.ai_suite_enabled => {
+            menu_navigation::dispatch(resources, action, params)
+        }
+        SUBSYSTEM_SETTINGS if resources.ai_suite_enabled => {
+            settings_control::dispatch(resources, action, params)
+        }
+        SUBSYSTEM_ATTRIBUTES if resources.ai_suite_enabled => {
+            eden_attributes::dispatch(resources, action, params)
         }
         SUBSYSTEM_AGENTS if resources.ai_suite_enabled => {
             agent_sessions::dispatch(resources, action, params)

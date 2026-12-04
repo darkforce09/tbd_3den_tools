@@ -26,6 +26,12 @@ pub const SUBSYSTEM_SESSION: &str = "session";
 pub const SUBSYSTEM_UI: &str = "ui";
 /// Deterministic multiplayer lobby inspection, slotting, and continue namespace (`lobby.*`).
 pub const SUBSYSTEM_LOBBY: &str = "lobby";
+/// Deterministic main menu, server browser, and pause menu namespace (`menu.*`).
+pub const SUBSYSTEM_MENU: &str = "menu";
+/// Video, audio, game, key binding, and CBA Addon Options namespace (`settings.*`).
+pub const SUBSYSTEM_SETTINGS: &str = "settings";
+/// Structured `Cfg3DEN` mission and entity attribute namespace (`attributes.*`).
+pub const SUBSYSTEM_ATTRIBUTES: &str = "attributes";
 /// External mod AI tools registered through `CfgTBDTools` or the runtime SDK (`ext.*`).
 pub const SUBSYSTEM_EXT: &str = "ext";
 
@@ -42,5 +48,8 @@ pub const RESERVED_AI_SUBSYSTEMS: &[&str] = &[
     SUBSYSTEM_SESSION,
     SUBSYSTEM_UI,
     SUBSYSTEM_LOBBY,
+    SUBSYSTEM_MENU,
+    SUBSYSTEM_SETTINGS,
+    SUBSYSTEM_ATTRIBUTES,
     SUBSYSTEM_EXT,
 ];

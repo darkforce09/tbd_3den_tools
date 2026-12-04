@@ -1,0 +1,33 @@
+#include "\z\tbd_3den_tools\addons\ai_bridge\script_component.hpp"
+/*
+    File: fnc_registerRpcMethods.sqf
+    Author: Darkforce
+    Description:
+        Registers the Rust -> SQF RPC method table (method name -> function name).
+        Every target is called as [_params] with the request DTO HashMap. The
+        method set must equal the call_sqf(...) names in crates/tbd_runtime
+        (verified by cargo xtask check laws).
+    Parameter(s): None
+    Returns: None
+*/
+
+STATE set ["rpcMethods", createHashMapFromArray [
+    ["collect_world_init", QFUNC(collectWorldInit)],
+    ["scan_tiles",         QFUNC(scanTerrainTiles)],
+    ["check_los",          QFUNC(checkLosRays)],
+    ["get_context",        QFUNC(pushContext)],
+    ["set_focus_zone",     QFUNC(rpcSetFocusZone)],
+    ["inspect_zone",       QFUNC(rpcInspectZone)],
+    ["draw_overlay",       QFUNC(drawOverlay)],
+    ["clear_overlay",      QFUNC(rpcClearOverlay)],
+    ["apply_ops",          QFUNC(applyOps)],
+    ["vehicle_spec",       QFUNC(inspectVehicleClass)],
+    ["search_assets",      QFUNC(searchAssets)],
+    ["swt_tables",         QFUNC(collectMarkerTables)],
+    ["copy_clipboard",     QFUNC(rpcCopyClipboard)],
+    ["focus_camera",       QFUNC(focusCamera)],
+    ["entity_info",        QFUNC(entityInfo)],
+    ["discover_forces",    QFUNC(discoverForces)],
+    ["discover_orbat",     QFUNC(discoverOrbat)],
+    ["session_control",    QFUNC(sessionControl)]
+]];

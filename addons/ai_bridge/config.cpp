@@ -22,8 +22,8 @@ class Cfg3DEN {
             onTerrainNew = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
             onMissionNew = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
             onMissionLoad = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
-            onSelectionChange = QUOTE([false] call (uiNamespace getVariable 'FUNC(pushContext)'));
-            onWidgetArea = QUOTE([false] call (uiNamespace getVariable 'FUNC(pushContext)'));
+            onSelectionChange = QUOTE(call (uiNamespace getVariable 'FUNC(pushContext)'));
+            onWidgetArea = QUOTE(call (uiNamespace getVariable 'FUNC(pushContext)'));
             onMissionSave = QUOTE(call (uiNamespace getVariable 'FUNC(stashOverlayForPlay)'));
             onMissionPreview = QUOTE(call (uiNamespace getVariable 'FUNC(stashOverlayForPlay)'));
             onMissionPreviewEnd = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'); call (uiNamespace getVariable 'FUNC(restoreStashedOverlay)'));

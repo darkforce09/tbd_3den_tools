@@ -2,6 +2,8 @@
 
 #include "XEH_PREP.hpp"
 
+call FUNC(initState);
+
 // Start loopback listener on default port 19833 at main menu load; XEH_preInit
 // applies any user-customized CBA Addon Options once settings initialize.
 private _defaultCfg = createHashMapFromArray [

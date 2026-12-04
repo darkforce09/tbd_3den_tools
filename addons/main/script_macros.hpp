@@ -22,8 +22,10 @@
 // uiNamespace so it survives 3DEN mission reloads and empty-scenario mission namespaces.
 #define STATE (uiNamespace getVariable QGVAR(state))
 
-// A memo cache (HashMap or Array) pre-created in the component's state; always mutated in place.
+// A memo cache (HashMap or Array) pre-created in the component's state. Read with CACHE and
+// mutate in place, or replace wholesale with CACHE_SET; these are the only state writes queries may do.
 #define CACHE(name) ((STATE get "caches") get name)
+#define CACHE_SET(name,value) ((STATE get "caches") set [name, value])
 
 // Rounds value to 1/factor without a function call (safe in hot loops). Arguments must not contain commas.
 #define ROUND_TO(value,factor) ((round ((value) * (factor))) / (factor))

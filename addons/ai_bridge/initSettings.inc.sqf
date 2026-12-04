@@ -37,3 +37,13 @@
     0,
     { call FUNC(configureBridge) }
 ] call CBA_fnc_addSetting;
+
+[
+    QGVAR(allowSqfEval),
+    "CHECKBOX",
+    [LSTRING(Setting_AllowSqfEval_Name), LSTRING(Setting_AllowSqfEval_Tip)],
+    ["TBD 3den Tools", LSTRING(Setting_Category)],
+    true,
+    0,
+    {}
+] call CBA_fnc_addSetting;

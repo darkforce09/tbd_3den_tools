@@ -26,7 +26,4 @@ if (isNil { missionNamespace getVariable QFUNC(runSystems) }) then {
 
 call FUNC(initState);
 call FUNC(registerCallbackHandler);
-
-if (is3DEN) then {
-    call FUNC(attachFrameHooks);
-};
+call FUNC(attachFrameHooks);

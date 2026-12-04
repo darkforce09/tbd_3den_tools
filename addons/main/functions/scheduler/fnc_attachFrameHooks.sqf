@@ -12,8 +12,6 @@
     Returns: None
 */
 
-if (!is3DEN) exitWith {};
-
 private _fnc_attachMissionHooks = {
     {
         removeMissionEventHandler _x;
@@ -21,9 +19,7 @@ private _fnc_attachMissionHooks = {
 
     missionNamespace setVariable [QGVAR(frameHooks), [
         ["EachFrame", addMissionEventHandler ["EachFrame", {
-            if (is3DEN) then {
-                call FUNC(runSystems);
-            };
+            call FUNC(runSystems);
         }]],
         ["Draw3D", addMissionEventHandler ["Draw3D", {
             if (is3DEN) then {
@@ -34,6 +30,8 @@ private _fnc_attachMissionHooks = {
 };
 
 call _fnc_attachMissionHooks;
+
+if (!is3DEN) exitWith {};
 
 [_fnc_attachMissionHooks] spawn {
     params ["_reattachMissionHooks"];

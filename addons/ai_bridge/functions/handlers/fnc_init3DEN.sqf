@@ -13,14 +13,7 @@
     Returns: None
 */
 
-call (uiNamespace getVariable QEFUNC(main,init3DEN));
-
-call FUNC(initState);
-call FUNC(registerRpcMethods);
-["ai_bridge.wakeup", QUOTE(ADDON), QFUNC(drainPendingRpc)] call EFUNC(main,subscribe);
-["main.editorDisplayReady", QUOTE(ADDON), QFUNC(bindEditorInput)] call EFUNC(main,subscribe);
-
-call FUNC(configureBridge);
+call FUNC(initBridge);
 
 if (!is3DEN) exitWith {};
 
@@ -29,9 +22,7 @@ if (!is3DEN) exitWith {};
 } forEach [
     ["ai_bridge.context_menu_capture", QFUNC(tickContextMenuCapture), 0],
     ["ai_bridge.probe_drag", QFUNC(tickProbeDrag), 0],
-    ["ai_bridge.world_init_sync", QFUNC(tickWorldInitSync), 0.015],
-    ["ai_bridge.rpc_drain", QFUNC(drainPendingRpc), 0.015],
-    ["ai_bridge.context_refresh", QFUNC(pushContext), 0.8]
+    ["ai_bridge.world_init_sync", QFUNC(tickWorldInitSync), 0.015]
 ];
 
 {

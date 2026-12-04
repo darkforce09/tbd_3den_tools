@@ -5,16 +5,19 @@
 
 use crate::dispatch::runtime_router::dispatch_direct;
 use crate::resources::WorldResources;
+use crate::resources::env_config::bridge_port_override;
 use crate::transport::http_wire_codec::{
     read_http_request, write_http_empty, write_http_json, write_http_sse_message,
 };
 use crate::transport::mcp_jsonrpc_adapter::handle_mcp_jsonrpc;
 use parking_lot::Mutex;
 use serde_json::{Value, json};
+use std::io::ErrorKind;
 use std::net::{IpAddr, Ipv4Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 use tbd_protocol::messages::agent_sessions::AgentEventsPollRequest;
+use tbd_protocol::messages::ai_bridge::DEFAULT_INSTANCE_PORT_SPAN;
 use tbd_protocol::{
     ErrorCode, ProtocolError, RequestEnvelope, ResponseEnvelope, build_openai_tools_json,
     build_openapi_spec_json, resolve_tool_or_method,
@@ -54,12 +57,20 @@ impl LoopbackHttpServer {
     /// Starts, rebinds, or stops the loopback HTTP listener on `127.0.0.1:<port>`.
     ///
     /// Passing `port = 0` binds an OS-assigned ephemeral loopback port and returns it.
+    /// When `auto_port_fallback` is `true` and `port` is already in use by another Arma 3
+    /// instance, probes consecutive ports `port..port+16` and binds the first free port.
     pub fn configure(
         &self,
         resources: &Arc<WorldResources>,
         enabled: bool,
-        port: u16,
+        requested_port: u16,
+        auto_port_fallback: bool,
     ) -> Result<Option<u16>, ProtocolError> {
+        let port = if requested_port == 0 {
+            0
+        } else {
+            bridge_port_override().unwrap_or(requested_port)
+        };
         let mut slot = self.slot.lock();
         if !enabled {
             let old_port = slot.bound_port.take();
@@ -71,8 +82,14 @@ impl LoopbackHttpServer {
             return Ok(None);
         }
 
-        if port != 0 && slot.bound_port == Some(port) {
-            return Ok(Some(port));
+        if port != 0
+            && let Some(bound) = slot.bound_port
+            && (bound == port
+                || (auto_port_fallback
+                    && bound >= port
+                    && bound < port.saturating_add(DEFAULT_INSTANCE_PORT_SPAN)))
+        {
+            return Ok(Some(bound));
         }
 
         let old_port = slot.bound_port.take();
@@ -82,13 +99,7 @@ impl LoopbackHttpServer {
             wake_listener(p);
         }
 
-        let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
-        let listener = TcpListener::bind(addr).map_err(|e| {
-            ProtocolError::new(
-                ErrorCode::InternalError,
-                format!("failed to bind loopback bridge on 127.0.0.1:{port}: {e}"),
-            )
-        })?;
+        let listener = bind_loopback_listener(port, auto_port_fallback)?;
         let actual_port = listener
             .local_addr()
             .map_err(|e| ProtocolError::new(ErrorCode::InternalError, e.to_string()))?
@@ -124,6 +135,50 @@ impl LoopbackHttpServer {
     fn current_generation(&self) -> u64 {
         self.slot.lock().generation
     }
+}
+
+fn bind_loopback_listener(
+    port: u16,
+    auto_port_fallback: bool,
+) -> Result<TcpListener, ProtocolError> {
+    if port == 0 || !auto_port_fallback {
+        let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
+        return TcpListener::bind(addr).map_err(|e| {
+            ProtocolError::new(
+                ErrorCode::InternalError,
+                format!("failed to bind loopback bridge on 127.0.0.1:{port}: {e}"),
+            )
+        });
+    }
+
+    let mut last_err = None;
+    for offset in 0..DEFAULT_INSTANCE_PORT_SPAN {
+        let Some(candidate) = port.checked_add(offset) else {
+            break;
+        };
+        let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), candidate);
+        match TcpListener::bind(addr) {
+            Ok(listener) => return Ok(listener),
+            Err(err) if err.kind() == ErrorKind::AddrInUse => {
+                last_err = Some(err);
+            }
+            Err(err) => {
+                return Err(ProtocolError::new(
+                    ErrorCode::InternalError,
+                    format!("failed to bind loopback bridge on 127.0.0.1:{candidate}: {err}"),
+                ));
+            }
+        }
+    }
+
+    let end = port.saturating_add(DEFAULT_INSTANCE_PORT_SPAN - 1);
+    let reason = last_err
+        .map(|e| e.to_string())
+        .unwrap_or_else(|| "no ports available".to_string());
+    Err(ProtocolError::new(
+        ErrorCode::InternalError,
+        format!("failed to bind loopback bridge on 127.0.0.1:{port}..={end}: {reason}"),
+    ))
 }
 
 fn wake_listener(port: u16) {

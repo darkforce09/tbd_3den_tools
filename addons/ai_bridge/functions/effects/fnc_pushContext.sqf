@@ -11,11 +11,24 @@
         HashMap: EditorContextSnapshot structure
 */
 
-private _selection = call FUNC(collectSelection);
+disableSerialization;
+
+private _selection = if (is3DEN) then {
+    call FUNC(collectSelection)
+} else {
+    createHashMapFromArray [
+        ["counts", createHashMapFromArray [["objects", 0], ["groups", 0], ["triggers", 0], ["markers", 0]]],
+        ["entities", createHashMapFromArray [["objects", []], ["groups", []], ["triggers", []], ["markers", []]]]
+    ]
+};
 
 private _focusZone = STATE get "focusZone";
 private _effectiveZone = if (isNil "_focusZone") then {
-    [_selection get "entities"] call FUNC(deriveEffectiveZone)
+    if (is3DEN) then {
+        [_selection get "entities"] call FUNC(deriveEffectiveZone)
+    } else {
+        createHashMap
+    }
 } else {
     _focusZone
 };
@@ -24,14 +37,41 @@ if ((_effectiveZone getOrDefault ["source", ""]) == "selection_bbox") then {
     _center set [2, getTerrainHeightASL [_center select 0, _center select 1]];
 };
 
+private _camera = if (is3DEN) then {
+    call FUNC(collectCameraSnapshot)
+} else {
+    createHashMapFromArray [
+        ["pos_xy_asl", [0, 0, 0]],
+        ["alt_atl_m", 0],
+        ["dir_vec", [0, 1, 0]],
+        ["look_target_xy_asl", [0, 0, 0]],
+        ["map_center_xy_asl", [0, 0, 0]],
+        ["map_open", false]
+    ]
+};
+
+private _displayIdds = [];
+{
+    if (!isNull _x) then {
+        _displayIdds pushBack (ctrlIDD _x);
+    };
+} forEach allDisplays;
+
 private _ctx = createHashMapFromArray [
     ["is_3den", is3DEN],
     ["is_preview", is3DENPreview],
+    ["is_server", isServer],
+    ["is_dedicated", isDedicated],
+    ["is_multiplayer", isMultiplayer],
+    ["has_interface", hasInterface],
+    ["client_owner", clientOwner],
+    ["mission_time", ROUND_TO(time,100)],
+    ["active_display_idds", _displayIdds],
     ["world_name", worldName],
     ["world_size_m", worldSize],
     ["mission_name", missionName],
     ["tick_time", ROUND_TO(diag_tickTime,100)],
-    ["camera", call FUNC(collectCameraSnapshot)],
+    ["camera", _camera],
     ["selected_counts", _selection get "counts"],
     ["selected", _selection get "entities"]
 ];

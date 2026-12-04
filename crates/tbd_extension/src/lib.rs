@@ -15,6 +15,8 @@ use std::sync::{Arc, OnceLock};
 use tbd_protocol::{ErrorCode, ResponseEnvelope, truncate_utf8_prefix};
 use tbd_runtime::{DbConfig, EngineCallbackSink, Runtime};
 
+mod win32_window_input;
+
 #[cfg(test)]
 mod tests;
 
@@ -44,7 +46,13 @@ impl EngineCallbackSink for CCallbackSink {
 
 pub(crate) fn runtime() -> &'static Runtime {
     static RUNTIME: OnceLock<Runtime> = OnceLock::new();
-    RUNTIME.get_or_init(|| Runtime::new(DbConfig::default()))
+    RUNTIME.get_or_init(|| {
+        let rt = Runtime::new(DbConfig::default());
+        rt.resources()
+            .window_input
+            .register(Arc::new(win32_window_input::Win32WindowInputSink));
+        rt
+    })
 }
 
 /// Writes `text` as a NUL-terminated UTF-8 string into `output` without overflowing

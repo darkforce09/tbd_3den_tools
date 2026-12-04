@@ -28,6 +28,42 @@ pub struct VisionCaptureInfoResponse {
     pub focus_zone: Option<FocusZone>,
 }
 
+/// Request parameters for `vision.screenshot`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct VisionScreenshotRequest {
+    /// Optional output `.png` file path (defaults to `<root_dir>/captures/screenshot_<instance_id>_<ts>.png`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output_path: Option<String>,
+    /// Optional maximum output width in pixels (`0` or omitted keeps native resolution; e.g. `1280` downscales cleanly).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_width: Option<u32>,
+    /// When `true`, also return the encoded PNG as base64 in `image_base64` (and as an MCP image content block).
+    #[serde(default)]
+    pub include_base64: bool,
+}
+
+/// Captured Arma 3 window screenshot returned by `vision.screenshot`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct VisionScreenshotResponse {
+    /// `true` when the screenshot was captured and written successfully.
+    pub ok: bool,
+    /// Saved `.png` file path on disk.
+    pub path: String,
+    /// Captured image width in pixels.
+    pub width: u32,
+    /// Captured image height in pixels.
+    pub height: u32,
+    /// Encoded PNG size in bytes.
+    pub bytes_len: usize,
+    /// MIME type (`"image/png"`).
+    pub mime_type: String,
+    /// Optional base64-encoded PNG payload when `include_base64 == true`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_base64: Option<String>,
+    /// Diagnostic status message.
+    pub message: String,
+}
+
 fn default_alt() -> f64 {
     180.0
 }

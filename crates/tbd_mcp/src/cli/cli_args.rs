@@ -14,6 +14,7 @@ pub(crate) struct CliConfig {
 pub(crate) enum Subcommand {
     StdioMcp,
     Status,
+    Instances,
     Tools { openai: bool, openapi: bool },
     Call { method: String, params: Value },
     WaitEvents { after_seq: u64, timeout_ms: u64 },
@@ -84,6 +85,7 @@ pub(crate) fn parse_cli_args(args: &[String]) -> Result<CliConfig> {
     let command = match positional.first().map(String::as_str) {
         None | Some("stdio") | Some("mcp") => Subcommand::StdioMcp,
         Some("status") => Subcommand::Status,
+        Some("instances") => Subcommand::Instances,
         Some("tools") => Subcommand::Tools { openai, openapi },
         Some("call") => {
             let method = positional.get(1).cloned().ok_or_else(|| {

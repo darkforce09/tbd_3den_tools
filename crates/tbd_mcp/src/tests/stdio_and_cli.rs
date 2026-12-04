@@ -60,4 +60,38 @@ fn cli_args_parse_port_and_call_subcommand() {
     ];
     let cfg = parse_cli_args(&args).unwrap();
     assert_eq!(cfg.port, 20001);
+
+    let inst_args = vec!["instances".into()];
+    let inst_cfg = parse_cli_args(&inst_args).unwrap();
+    assert!(matches!(
+        inst_cfg.command,
+        crate::cli::cli_args::Subcommand::Instances
+    ));
+}
+
+#[test]
+fn stdio_tools_expose_target_port_and_list_instances_offline() {
+    let input = concat!(
+        r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#,
+        "\n",
+        r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"session_list_instances","arguments":{"start_port":1,"count":1}}}"#,
+        "\n"
+    );
+    let mut reader = Cursor::new(input.as_bytes().to_vec());
+    let mut output = Vec::new();
+    run_stdio_mcp_loop(&mut reader, &mut output, 1).unwrap();
+
+    let lines: Vec<Value> = String::from_utf8(output)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let tools = lines[0]["result"]["tools"].as_array().unwrap();
+    let eval_tool = tools
+        .iter()
+        .find(|t| t["name"] == "session_eval_sqf")
+        .expect("session_eval_sqf must be listed");
+    assert!(eval_tool["inputSchema"]["properties"]["target_port"].is_object());
+    assert_eq!(lines[1]["result"]["isError"], false);
+    assert!(lines[1]["result"]["structuredContent"]["instances"].is_array());
 }

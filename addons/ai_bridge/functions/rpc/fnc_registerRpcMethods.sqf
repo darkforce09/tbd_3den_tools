@@ -29,5 +29,9 @@ STATE set ["rpcMethods", createHashMapFromArray [
     ["entity_info",        QFUNC(entityInfo)],
     ["discover_forces",    QFUNC(discoverForces)],
     ["discover_orbat",     QFUNC(discoverOrbat)],
-    ["session_control",    QFUNC(sessionControl)]
+    ["session_control",    QFUNC(sessionControl)],
+    ["eval_sqf",           QFUNC(evalSqf)],
+    ["list_displays",      QFUNC(listDisplays)],
+    ["inspect_display",    QFUNC(inspectDisplay)],
+    ["ui_interact",        QFUNC(uiInteract)]
 ]];

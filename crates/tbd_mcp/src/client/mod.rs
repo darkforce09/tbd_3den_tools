@@ -2,4 +2,6 @@
 
 pub(crate) mod loopback_http_client;
 
-pub(crate) use loopback_http_client::{loopback_get_json, loopback_rpc};
+pub(crate) use loopback_http_client::{
+    discover_loopback_instances, loopback_get_json, loopback_rpc,
+};

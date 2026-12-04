@@ -22,7 +22,12 @@ pub fn dispatch(
         "configure" => {
             let req: BridgeConfigureRequest = parse_params("ai_bridge.configure", params)?;
             let (enabled, port) = resources.bridge_rpc.update_config(&req)?;
-            let _ = resources.http_server.configure(resources, enabled, port)?;
+            let _ = resources.http_server.configure(
+                resources,
+                enabled,
+                port,
+                req.auto_port_fallback,
+            )?;
             dispatch(resources, "status", json!({}))
         }
         "status" => {

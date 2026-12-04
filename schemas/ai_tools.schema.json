@@ -2738,7 +2738,39 @@
     "rpc_method": "vision.capture_info"
   },
   {
-    "description": "Inspect the current Arma 3 / 3DEN / Preview session lifecycle state and overlay safeguard status.",
+    "description": "Capture a live PNG screenshot of this Arma 3 window (including menus, MP lobby, 3DEN, live mission, and script error popups) to disk and optionally as base64/MCP image.",
+    "input_schema": {
+      "description": "Request parameters for `vision.screenshot`.",
+      "properties": {
+        "include_base64": {
+          "default": false,
+          "description": "When `true`, also return the encoded PNG as base64 in `image_base64` (and as an MCP image content block).",
+          "type": "boolean"
+        },
+        "max_width": {
+          "description": "Optional maximum output width in pixels (`0` or omitted keeps native resolution; e.g. `1280` downscales cleanly).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "output_path": {
+          "description": "Optional output `.png` file path (defaults to `<root_dir>/captures/screenshot_<instance_id>_<ts>.png`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "vision_screenshot",
+    "rpc_method": "vision.screenshot"
+  },
+  {
+    "description": "Inspect the current Arma 3 / 3DEN / MP Lobby / Live Mission session lifecycle state, network role, open displays, and RPT path.",
     "input_schema": {
       "description": "Request parameters for `session.status`.",
       "properties": {},
@@ -2748,7 +2780,7 @@
     "rpc_method": "session.status"
   },
   {
-    "description": "Trigger high-level 3DEN session actions (such as saving the mission cleanly or starting scenario preview).",
+    "description": "Trigger high-level Arma 3 session actions (save mission, start SP preview, start hosted MP preview, or end mission).",
     "input_schema": {
       "description": "Request parameters for `session.control`.",
       "properties": {
@@ -2765,9 +2797,23 @@
                   "type": "string"
                 },
                 {
-                  "description": "Launches scenario preview from 3DEN (`do3DENAction \"MissionPreview\"`).",
+                  "description": "Launches singleplayer scenario preview from 3DEN (`do3DENAction \"MissionPreview\"`).",
                   "enum": [
                     "start_preview"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Launches multiplayer hosted scenario preview from 3DEN (`do3DENAction \"MissionPreviewMP\"`).",
+                  "enum": [
+                    "start_mp_preview"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Ends the currently running mission (`endMission \"END1\"`).",
+                  "enum": [
+                    "end_mission"
                   ],
                   "type": "string"
                 }
@@ -2784,5 +2830,309 @@
     },
     "name": "session_control",
     "rpc_method": "session.control"
+  },
+  {
+    "description": "Compile and execute SQF code in the live Arma 3 instance with Debug Console semantics ('local', 'server', or 'global') and return the structured JSON value or exception.",
+    "input_schema": {
+      "description": "Request parameters for `session.eval_sqf`.",
+      "properties": {
+        "code": {
+          "description": "SQF code string to compile and execute.",
+          "type": "string"
+        },
+        "target": {
+          "allOf": [
+            {
+              "description": "Execution scope mirroring Arma 3 Debug Console buttons (`LOCAL EXEC`, `SERVER EXEC`, `GLOBAL EXEC`).",
+              "oneOf": [
+                {
+                  "description": "Execute locally on the targeted Arma 3 instance (`call compile code`) and return the value.",
+                  "enum": [
+                    "local"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Execute on the server (locally when `isServer`, or via `remoteExecCall` to server target `2`).",
+                  "enum": [
+                    "server"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Execute globally on every connected machine (`remoteExecCall` target `0`).",
+                  "enum": [
+                    "global"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "default": "local",
+          "description": "Execution target (`\"local\"`, `\"server\"`, or `\"global\"`; default `\"local\"`)."
+        },
+        "timeout_ms": {
+          "default": 10000,
+          "description": "Maximum milliseconds to wait for the SQF main thread to complete (`500..=30000`, default `10000`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "type": "object"
+    },
+    "name": "session_eval_sqf",
+    "rpc_method": "session.eval_sqf"
+  },
+  {
+    "description": "Read, incrementally tail (via since_offset), or filter this Arma 3 instance's .rpt log file and detect script errors.",
+    "input_schema": {
+      "description": "Request parameters for `session.read_rpt`.",
+      "properties": {
+        "contains": {
+          "description": "Optional case-sensitive substring filter (for example `\"[OFCRA]\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errors_only": {
+          "default": false,
+          "description": "When `true`, return only lines matching Arma 3 script errors or `[ERROR]` markers.",
+          "type": "boolean"
+        },
+        "since_offset": {
+          "description": "Optional byte offset to read incrementally from (use `next_offset` from a previous call).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tail_lines": {
+          "description": "Maximum trailing lines to return when `since_offset` is omitted (default `200`, max `2000`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "session_read_rpt",
+    "rpc_method": "session.read_rpt"
+  },
+  {
+    "description": "Discover all running Arma 3 instances hosting the TBD loopback bridge across consecutive ports (19833..19848) with their port, PID, mode, mission, and network role.",
+    "input_schema": {
+      "description": "Request parameters for `session.list_instances`.",
+      "properties": {
+        "count": {
+          "default": 16,
+          "description": "Number of consecutive loopback ports to probe (`1..=64`, default `16`).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "start_port": {
+          "default": 19833,
+          "description": "First loopback port to probe (default `19833`).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "name": "session_list_instances",
+    "rpc_method": "session.list_instances"
+  },
+  {
+    "description": "List all currently open Arma 3 UI displays (Main Menu, 3DEN, Host Settings, MP Lobby, Briefing, Live Mission, error popups) with their numeric IDDs and control counts.",
+    "input_schema": {
+      "description": "Request parameters for `ui.list_displays`.",
+      "properties": {},
+      "type": "object"
+    },
+    "name": "ui_list_displays",
+    "rpc_method": "ui.list_displays"
+  },
+  {
+    "description": "Inspect controls inside an open Arma 3 display by IDD (IDC, class name, type, text, tooltip, shown/enabled state, position, and listbox/treeview state).",
+    "input_schema": {
+      "description": "Request parameters for `ui.inspect_display`.",
+      "properties": {
+        "idd": {
+          "description": "Numeric display IDD to inspect (for example `52` for MP Setup, `132` for Host Settings, `313` for 3DEN).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "include_list_items": {
+          "default": false,
+          "description": "When `true`, include listbox/combobox items for controls that have list entries (capped to 64 items per control).",
+          "type": "boolean"
+        },
+        "only_shown": {
+          "default": true,
+          "description": "When `true` (default), return only controls where `ctrlShown` is true.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "idd"
+      ],
+      "type": "object"
+    },
+    "name": "ui_inspect_display",
+    "rpc_method": "ui.inspect_display"
+  },
+  {
+    "description": "Interact with an open Arma 3 UI display or control (activate button, set text, select listbox/treeview row, toggle checkbox, focus control, or close display).",
+    "input_schema": {
+      "description": "Request parameters for `ui.interact`.",
+      "properties": {
+        "action": {
+          "allOf": [
+            {
+              "description": "UI interaction operation for `ui.interact`.",
+              "oneOf": [
+                {
+                  "description": "Trigger a button or activatable control (`ctrlActivate`).",
+                  "enum": [
+                    "activate"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Set text on an edit box or text control (`ctrlSetText`).",
+                  "enum": [
+                    "set_text"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Select a listbox row by zero-based `index` (`lbSetCurSel`).",
+                  "enum": [
+                    "lb_set_cur_sel"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Select a treeview item by `tree_path` (`tvSetCurSel`).",
+                  "enum": [
+                    "tv_set_cur_sel"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Toggle a checkbox state (`cbSetChecked` via `index != 0`).",
+                  "enum": [
+                    "cb_set_checked"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Move UI focus to a control (`ctrlSetFocus`).",
+                  "enum": [
+                    "set_focus"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Close the display with `exit_code` (`closeDisplay`, default `2`).",
+                  "enum": [
+                    "close_display"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Post a native keyboard press to this Arma 3 window (focuses `idc` first when provided).",
+                  "enum": [
+                    "send_key"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Post a native double-click onto control `idc` (or listbox row `index` inside `idc`).",
+                  "enum": [
+                    "double_click"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "description": "Interaction to perform on the display or control."
+        },
+        "exit_code": {
+          "description": "Exit code argument for `close_display` (default `2`).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "idc": {
+          "description": "Target control IDC (`displayCtrl idc`); required for all actions except `close_display` and `send_key`.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "idd": {
+          "description": "Target display IDD (`findDisplay idd`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "index": {
+          "description": "Index/boolean argument for `lb_set_cur_sel`, `cb_set_checked`, or listbox row `double_click`.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "key": {
+          "description": "Key name (`\"enter\"`, `\"escape\"`, `\"space\"`, `\"tab\"`, `\"up\"`, `\"down\"`, `\"left\"`, `\"right\"`) or numeric VK code for `send_key`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "description": "Text argument for `set_text`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tree_path": {
+          "description": "Path argument for `tv_set_cur_sel` (for example `[0, 1]`).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "action",
+        "idd"
+      ],
+      "type": "object"
+    },
+    "name": "ui_interact",
+    "rpc_method": "ui.interact"
   }
 ]

@@ -2,4 +2,7 @@
 
 pub mod viewport_capture;
 
-pub use viewport_capture::{VisionCaptureInfoRequest, VisionCaptureInfoResponse};
+pub use viewport_capture::{
+    VisionCaptureInfoRequest, VisionCaptureInfoResponse, VisionScreenshotRequest,
+    VisionScreenshotResponse,
+};

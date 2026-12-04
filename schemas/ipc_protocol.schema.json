@@ -614,10 +614,22 @@
     "BridgeConfigureRequest": {
       "description": "Request parameters for `ai_bridge.configure` invoked from SQF CBA Settings on startup.",
       "properties": {
+        "auto_port_fallback": {
+          "default": true,
+          "description": "When `true` (default), automatically bind the next free port in `port..=port+15` if `port` is in use.",
+          "type": "boolean"
+        },
         "enabled": {
           "default": true,
           "description": "Whether the loopback HTTP/MCP bridge server is enabled.",
           "type": "boolean"
+        },
+        "instance_id": {
+          "description": "Optional process-unique instance identifier written to the RPT log for exact `.rpt` matching.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "port": {
           "default": 19833,
@@ -718,20 +730,50 @@
     "BridgeStatusResponse": {
       "description": "Health and connectivity snapshot returned by `ai_bridge.status` and `GET /status`.",
       "properties": {
+        "active_display_idds": {
+          "default": [],
+          "description": "Currently open display IDDs reported by `allDisplays`.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "client_owner": {
+          "default": 0,
+          "description": "Engine `clientOwner` network ID (`2` on hosted server, `> 2` on MP clients, `0` outside MP).",
+          "format": "int64",
+          "type": "integer"
+        },
         "eden_live": {
-          "description": "`true` when 3DEN has polled or pushed live state within the last 3 seconds.",
+          "description": "`true` when SQF has polled or pushed live state within the last 3.5 seconds.",
           "type": "boolean"
         },
         "extension_version": {
           "description": "Semantic version of `tbd_3den_tools_x64.dll`.",
           "type": "string"
         },
+        "instance_id": {
+          "default": "",
+          "description": "Process-unique instance identifier assigned by SQF/runtime.",
+          "type": "string"
+        },
         "is_3den": {
           "description": "`true` when Arma 3 reports `is3DEN`.",
           "type": "boolean"
         },
+        "is_multiplayer": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `isMultiplayer`.",
+          "type": "boolean"
+        },
         "is_preview": {
           "description": "`true` when Arma 3 reports `is3DENPreview`.",
+          "type": "boolean"
+        },
+        "is_server": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `isServer`.",
           "type": "boolean"
         },
         "last_poll_age_ms": {
@@ -747,9 +789,25 @@
           "description": "Active `missionName`.",
           "type": "string"
         },
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SessionMode"
+            }
+          ],
+          "default": "disconnected",
+          "description": "High-level Arma 3 lifecycle mode (`main_menu`, `eden_editor`, `mp_lobby`, `briefing`, `live_mission`, etc.)."
+        },
         "ok": {
           "description": "Always `true` when the status query succeeded.",
           "type": "boolean"
+        },
+        "pid": {
+          "default": 0,
+          "description": "Operating system process ID of the hosting Arma 3 process.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
         },
         "poll_count": {
           "description": "Total number of SQF frame/callback polls observed in this session.",
@@ -1239,6 +1297,83 @@
       ],
       "type": "object"
     },
+    "ControlSummary": {
+      "description": "Summary of one UI control inside an Arma 3 `Display`.",
+      "properties": {
+        "class_name": {
+          "default": "",
+          "description": "Config class name (`ctrlClassName`).",
+          "type": "string"
+        },
+        "ctrl_type": {
+          "description": "Engine control type integer (`ctrlType`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "enabled": {
+          "description": "`true` when `ctrlEnabled` is true.",
+          "type": "boolean"
+        },
+        "idc": {
+          "description": "Numeric control IDC (`ctrlIDC`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "lb_cur_sel": {
+          "description": "Selected listbox/combobox index (`lbCurSel`), if applicable (`-1` if unselected).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lb_items": {
+          "description": "Listbox/combobox item texts when `include_list_items == true`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "position": {
+          "default": [],
+          "description": "Screen rectangle `[x, y, w, h]` (`ctrlPosition`).",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "shown": {
+          "description": "`true` when `ctrlShown` is true.",
+          "type": "boolean"
+        },
+        "text": {
+          "default": "",
+          "description": "Current control text (`ctrlText`).",
+          "type": "string"
+        },
+        "tooltip": {
+          "default": "",
+          "description": "Current control tooltip (`ctrlTooltip`), if any.",
+          "type": "string"
+        },
+        "tv_cur_sel": {
+          "description": "Selected treeview path (`tvCurSel`), if applicable.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ctrl_type",
+        "enabled",
+        "idc",
+        "shown"
+      ],
+      "type": "object"
+    },
     "CorePingResponse": {
       "description": "Response payload for `core.ping` and `core.version`.",
       "properties": {
@@ -1501,6 +1636,37 @@
       ],
       "type": "object"
     },
+    "DisplaySummary": {
+      "description": "Summary of one currently open Arma 3 `Display`.",
+      "properties": {
+        "control_count": {
+          "description": "Total control count on this display (`count allControls _display`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "display_str": {
+          "description": "Engine string representation (`str _display`, for example `\"Display #52\"`).",
+          "type": "string"
+        },
+        "idd": {
+          "description": "Numeric display IDD (`ctrlIDD`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "title_hint": {
+          "default": "",
+          "description": "Heuristic title or first visible non-empty text control on the display.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "control_count",
+        "display_str",
+        "idd"
+      ],
+      "type": "object"
+    },
     "DrawOverlayRequest": {
       "description": "Request parameters for `editor.draw_overlay`.",
       "properties": {
@@ -1569,6 +1735,15 @@
     "EditorContextSnapshot": {
       "description": "Complete live 3DEN editor context returned by `editor.get_context`.",
       "properties": {
+        "active_display_idds": {
+          "default": [],
+          "description": "Currently open display IDDs (`allDisplays apply { ctrlIDD _x }`).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
         "active_los_probe": {
           "anyOf": [
             {
@@ -1599,6 +1774,12 @@
           ],
           "description": "3D camera and 2D map viewport positions."
         },
+        "client_owner": {
+          "default": 0,
+          "description": "Engine `clientOwner` network ID (`2` on hosted server, `> 2` on MP clients, `0` outside MP).",
+          "format": "int64",
+          "type": "integer"
+        },
         "effective_zone": {
           "anyOf": [
             {
@@ -1621,17 +1802,43 @@
           ],
           "description": "Explicit user/AI focus zone, if set."
         },
+        "has_interface": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `hasInterface`.",
+          "type": "boolean"
+        },
         "is_3den": {
           "description": "`true` when Arma 3 is currently inside the 3DEN editor.",
+          "type": "boolean"
+        },
+        "is_dedicated": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `isDedicated`.",
+          "type": "boolean"
+        },
+        "is_multiplayer": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `isMultiplayer`.",
           "type": "boolean"
         },
         "is_preview": {
           "description": "`true` when previewing the mission from 3DEN (`is3DENPreview`).",
           "type": "boolean"
         },
+        "is_server": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `isServer`.",
+          "type": "boolean"
+        },
         "mission_name": {
           "description": "Current `missionName`.",
           "type": "string"
+        },
+        "mission_time": {
+          "default": 0.0,
+          "description": "Current mission simulation time (`time`).",
+          "format": "double",
+          "type": "number"
         },
         "selected": {
           "allOf": [
@@ -2055,6 +2262,114 @@
         "message"
       ],
       "type": "object"
+    },
+    "EvalSqfRequest": {
+      "description": "Request parameters for `session.eval_sqf`.",
+      "properties": {
+        "code": {
+          "description": "SQF code string to compile and execute.",
+          "type": "string"
+        },
+        "target": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvalSqfTarget"
+            }
+          ],
+          "default": "local",
+          "description": "Execution target (`\"local\"`, `\"server\"`, or `\"global\"`; default `\"local\"`)."
+        },
+        "timeout_ms": {
+          "default": 10000,
+          "description": "Maximum milliseconds to wait for the SQF main thread to complete (`500..=30000`, default `10000`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "type": "object"
+    },
+    "EvalSqfResponse": {
+      "description": "Response payload for `session.eval_sqf`.",
+      "properties": {
+        "error": {
+          "description": "Exception or rejection message when `ok == false`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "has_value": {
+          "default": false,
+          "description": "`true` when the evaluated expression produced a non-`nil` return value.",
+          "type": "boolean"
+        },
+        "ok": {
+          "description": "`true` when SQF compilation and execution succeeded without throwing an exception.",
+          "type": "boolean"
+        },
+        "remote_dispatched": {
+          "default": false,
+          "description": "`true` when execution was dispatched asynchronously via `remoteExecCall`.",
+          "type": "boolean"
+        },
+        "target": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvalSqfTarget"
+            }
+          ],
+          "description": "Effective target scope that was executed."
+        },
+        "value": {
+          "default": null,
+          "description": "Structured JSON representation of the return value (or `null` when `nil` / remote-dispatched)."
+        },
+        "value_str": {
+          "default": "",
+          "description": "SQF `str` representation of the return value (or `\"<nil>\"`).",
+          "type": "string"
+        },
+        "value_type": {
+          "default": "",
+          "description": "SQF `typeName` of the return value (or `\"NOTHING\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ok",
+        "target"
+      ],
+      "type": "object"
+    },
+    "EvalSqfTarget": {
+      "description": "Execution scope mirroring Arma 3 Debug Console buttons (`LOCAL EXEC`, `SERVER EXEC`, `GLOBAL EXEC`).",
+      "oneOf": [
+        {
+          "description": "Execute locally on the targeted Arma 3 instance (`call compile code`) and return the value.",
+          "enum": [
+            "local"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Execute on the server (locally when `isServer`, or via `remoteExecCall` to server target `2`).",
+          "enum": [
+            "server"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Execute globally on every connected machine (`remoteExecCall` target `0`).",
+          "enum": [
+            "global"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "EventsWaitRequest": {
       "description": "Long-poll query parameters for `GET /events/wait` and `ai_bridge.wait_events`.",
@@ -2857,6 +3172,57 @@
       ],
       "type": "object"
     },
+    "InspectDisplayRequest": {
+      "description": "Request parameters for `ui.inspect_display`.",
+      "properties": {
+        "idd": {
+          "description": "Numeric display IDD to inspect (for example `52` for MP Setup, `132` for Host Settings, `313` for 3DEN).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "include_list_items": {
+          "default": false,
+          "description": "When `true`, include listbox/combobox items for controls that have list entries (capped to 64 items per control).",
+          "type": "boolean"
+        },
+        "only_shown": {
+          "default": true,
+          "description": "When `true` (default), return only controls where `ctrlShown` is true.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "idd"
+      ],
+      "type": "object"
+    },
+    "InspectDisplayResponse": {
+      "description": "Response payload for `ui.inspect_display`.",
+      "properties": {
+        "controls": {
+          "description": "Controls on the display matching the filter.",
+          "items": {
+            "$ref": "#/definitions/ControlSummary"
+          },
+          "type": "array"
+        },
+        "found": {
+          "description": "`true` if `findDisplay idd` resolved to a non-null display.",
+          "type": "boolean"
+        },
+        "idd": {
+          "description": "Inspected display IDD.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "controls",
+        "found",
+        "idd"
+      ],
+      "type": "object"
+    },
     "InspectZoneRequest": {
       "description": "Request parameters for `editor.inspect_zone`.",
       "properties": {
@@ -3048,6 +3414,77 @@
       ],
       "type": "object"
     },
+    "InstanceSummary": {
+      "description": "Summary of one live Arma 3 instance discovered on loopback.",
+      "properties": {
+        "active_display_idds": {
+          "default": [],
+          "description": "Currently open display IDDs on this instance.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "client_owner": {
+          "description": "Engine `clientOwner` network ID (`2` on hosted server, `> 2` on MP clients).",
+          "format": "int64",
+          "type": "integer"
+        },
+        "instance_id": {
+          "description": "Process-unique instance identifier written to its `.rpt` log.",
+          "type": "string"
+        },
+        "is_multiplayer": {
+          "description": "`true` when `isMultiplayer` is set on this instance.",
+          "type": "boolean"
+        },
+        "is_server": {
+          "description": "`true` when `isServer` is set on this instance.",
+          "type": "boolean"
+        },
+        "mission_name": {
+          "description": "Active `missionName`.",
+          "type": "string"
+        },
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SessionMode"
+            }
+          ],
+          "description": "Current lifecycle mode (`main_menu`, `eden_editor`, `mp_lobby`, `briefing`, `live_mission`, etc.)."
+        },
+        "pid": {
+          "description": "Operating system process ID of the Arma 3 instance.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "port": {
+          "description": "Loopback TCP port (`127.0.0.1:<port>`).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "world_name": {
+          "description": "Active `worldName`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "client_owner",
+        "instance_id",
+        "is_multiplayer",
+        "is_server",
+        "mission_name",
+        "mode",
+        "pid",
+        "port",
+        "world_name"
+      ],
+      "type": "object"
+    },
     "LandingZoneCandidate": {
       "description": "Candidate helicopter landing zone or ground dismount rally point.",
       "properties": {
@@ -3204,6 +3641,62 @@
       "required": [
         "sessions",
         "total_matched"
+      ],
+      "type": "object"
+    },
+    "ListDisplaysRequest": {
+      "description": "Request parameters for `ui.list_displays`.",
+      "type": "object"
+    },
+    "ListDisplaysResponse": {
+      "description": "Response payload for `ui.list_displays`.",
+      "properties": {
+        "displays": {
+          "description": "All currently open displays returned by `allDisplays`.",
+          "items": {
+            "$ref": "#/definitions/DisplaySummary"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "displays"
+      ],
+      "type": "object"
+    },
+    "ListInstancesRequest": {
+      "description": "Request parameters for `session.list_instances`.",
+      "properties": {
+        "count": {
+          "default": 16,
+          "description": "Number of consecutive loopback ports to probe (`1..=64`, default `16`).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "start_port": {
+          "default": 19833,
+          "description": "First loopback port to probe (default `19833`).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListInstancesResponse": {
+      "description": "Response payload for `session.list_instances`.",
+      "properties": {
+        "instances": {
+          "description": "Live Arma 3 instances responding on loopback, sorted by `port`.",
+          "items": {
+            "$ref": "#/definitions/InstanceSummary"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "instances"
       ],
       "type": "object"
     },
@@ -4451,6 +4944,92 @@
       ],
       "type": "object"
     },
+    "ReadRptRequest": {
+      "description": "Request parameters for `session.read_rpt`.",
+      "properties": {
+        "contains": {
+          "description": "Optional case-sensitive substring filter (for example `\"[OFCRA]\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errors_only": {
+          "default": false,
+          "description": "When `true`, return only lines matching Arma 3 script errors or `[ERROR]` markers.",
+          "type": "boolean"
+        },
+        "since_offset": {
+          "description": "Optional byte offset to read incrementally from (use `next_offset` from a previous call).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tail_lines": {
+          "description": "Maximum trailing lines to return when `since_offset` is omitted (default `200`, max `2000`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ReadRptResponse": {
+      "description": "Response payload for `session.read_rpt`.",
+      "properties": {
+        "file_size": {
+          "description": "Total file size in bytes at the time of the read.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lines": {
+          "description": "Matched `.rpt` log lines (stripped of trailing CR/LF).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_offset": {
+          "description": "Byte offset at the end of the read, suitable for passing as `since_offset` on the next poll.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rpt_path": {
+          "description": "Filesystem path of the matched `.rpt` log file for this Arma 3 instance.",
+          "type": "string"
+        },
+        "script_errors": {
+          "description": "Script-error lines detected within the scanned window (`Error in expression`, `Error `, `[ERROR]`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "total_matched_lines": {
+          "description": "Number of lines in `lines`.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file_size",
+        "lines",
+        "next_offset",
+        "rpt_path",
+        "script_errors",
+        "total_matched_lines"
+      ],
+      "type": "object"
+    },
     "RequestEnvelope": {
       "description": "Inbound RPC envelope when invoking the extension via single-string JSON mode.",
       "properties": {
@@ -4878,9 +5457,23 @@
           "type": "string"
         },
         {
-          "description": "Launches scenario preview from 3DEN (`do3DENAction \"MissionPreview\"`).",
+          "description": "Launches singleplayer scenario preview from 3DEN (`do3DENAction \"MissionPreview\"`).",
           "enum": [
             "start_preview"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Launches multiplayer hosted scenario preview from 3DEN (`do3DENAction \"MissionPreviewMP\"`).",
+          "enum": [
+            "start_mp_preview"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Ends the currently running mission (`endMission \"END1\"`).",
+          "enum": [
+            "end_mission"
           ],
           "type": "string"
         }
@@ -4965,6 +5558,20 @@
           "type": "string"
         },
         {
+          "description": "Inside MP host settings (`IDD 132`) or MP role assignment lobby (`IDD 52`).",
+          "enum": [
+            "mp_lobby"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Inside SP or MP briefing screen (`IDD 37` / `IDD 53` / server get-ready).",
+          "enum": [
+            "briefing"
+          ],
+          "type": "string"
+        },
+        {
           "description": "Running a live scenario preview launched from 3DEN (`is3DENPreview`).",
           "enum": [
             "mission_preview"
@@ -4972,7 +5579,7 @@
           "type": "string"
         },
         {
-          "description": "Running a standalone SP/MP mission session.",
+          "description": "Running a standalone SP/MP mission session (`IDD 46`).",
           "enum": [
             "live_mission"
           ],
@@ -5013,8 +5620,48 @@
     "SessionStatusResponse": {
       "description": "Response payload for `session.status`.",
       "properties": {
+        "active_display_idds": {
+          "default": [],
+          "description": "Currently open display IDDs (`allDisplays apply { ctrlIDD _x }`).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
         "callback_registered": {
           "description": "`true` when `ExtensionCallback` (`RVExtensionRegisterCallback`) is registered by the engine.",
+          "type": "boolean"
+        },
+        "client_owner": {
+          "default": 0,
+          "description": "Engine `clientOwner` network ID (`2` on hosted server, `> 2` on MP clients, `0` outside MP).",
+          "format": "int64",
+          "type": "integer"
+        },
+        "has_interface": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `hasInterface`.",
+          "type": "boolean"
+        },
+        "instance_id": {
+          "default": "",
+          "description": "Process-unique instance identifier assigned to this Arma 3 instance.",
+          "type": "string"
+        },
+        "is_dedicated": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `isDedicated`.",
+          "type": "boolean"
+        },
+        "is_multiplayer": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `isMultiplayer`.",
+          "type": "boolean"
+        },
+        "is_server": {
+          "default": false,
+          "description": "`true` when Arma 3 reports `isServer`.",
           "type": "boolean"
         },
         "mission_name": {
@@ -5032,6 +5679,27 @@
         "overlay_play_safeguard_active": {
           "description": "`true` when temporary `[TBD AI Overlay]` markers are automatically stashed/cleaned on play/export.",
           "type": "boolean"
+        },
+        "pid": {
+          "default": 0,
+          "description": "Operating system process ID of the hosting Arma 3 process.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "port": {
+          "default": 0,
+          "description": "Active loopback HTTP/MCP port bound by this instance.",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rpt_path": {
+          "description": "Resolved `.rpt` file path for this instance, if discovered.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "world_name": {
           "description": "Active `worldName`.",
@@ -5987,6 +6655,164 @@
       ],
       "type": "object"
     },
+    "UiInteractAction": {
+      "description": "UI interaction operation for `ui.interact`.",
+      "oneOf": [
+        {
+          "description": "Trigger a button or activatable control (`ctrlActivate`).",
+          "enum": [
+            "activate"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Set text on an edit box or text control (`ctrlSetText`).",
+          "enum": [
+            "set_text"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Select a listbox row by zero-based `index` (`lbSetCurSel`).",
+          "enum": [
+            "lb_set_cur_sel"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Select a treeview item by `tree_path` (`tvSetCurSel`).",
+          "enum": [
+            "tv_set_cur_sel"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Toggle a checkbox state (`cbSetChecked` via `index != 0`).",
+          "enum": [
+            "cb_set_checked"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Move UI focus to a control (`ctrlSetFocus`).",
+          "enum": [
+            "set_focus"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Close the display with `exit_code` (`closeDisplay`, default `2`).",
+          "enum": [
+            "close_display"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Post a native keyboard press to this Arma 3 window (focuses `idc` first when provided).",
+          "enum": [
+            "send_key"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Post a native double-click onto control `idc` (or listbox row `index` inside `idc`).",
+          "enum": [
+            "double_click"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "UiInteractRequest": {
+      "description": "Request parameters for `ui.interact`.",
+      "properties": {
+        "action": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/UiInteractAction"
+            }
+          ],
+          "description": "Interaction to perform on the display or control."
+        },
+        "exit_code": {
+          "description": "Exit code argument for `close_display` (default `2`).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "idc": {
+          "description": "Target control IDC (`displayCtrl idc`); required for all actions except `close_display` and `send_key`.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "idd": {
+          "description": "Target display IDD (`findDisplay idd`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "index": {
+          "description": "Index/boolean argument for `lb_set_cur_sel`, `cb_set_checked`, or listbox row `double_click`.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "key": {
+          "description": "Key name (`\"enter\"`, `\"escape\"`, `\"space\"`, `\"tab\"`, `\"up\"`, `\"down\"`, `\"left\"`, `\"right\"`) or numeric VK code for `send_key`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "description": "Text argument for `set_text`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tree_path": {
+          "description": "Path argument for `tv_set_cur_sel` (for example `[0, 1]`).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "action",
+        "idd"
+      ],
+      "type": "object"
+    },
+    "UiInteractResponse": {
+      "description": "Response payload for `ui.interact`.",
+      "properties": {
+        "message": {
+          "description": "Diagnostic summary of the action performed or why it failed.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when the display/control was found and the interaction executed.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "message",
+        "ok"
+      ],
+      "type": "object"
+    },
     "UploadTilesRequest": {
       "description": "Batch upload request for `terrain.upload_tiles`.",
       "properties": {
@@ -6365,6 +7191,89 @@
       },
       "required": [
         "viewport_ready"
+      ],
+      "type": "object"
+    },
+    "VisionScreenshotRequest": {
+      "description": "Request parameters for `vision.screenshot`.",
+      "properties": {
+        "include_base64": {
+          "default": false,
+          "description": "When `true`, also return the encoded PNG as base64 in `image_base64` (and as an MCP image content block).",
+          "type": "boolean"
+        },
+        "max_width": {
+          "description": "Optional maximum output width in pixels (`0` or omitted keeps native resolution; e.g. `1280` downscales cleanly).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "output_path": {
+          "description": "Optional output `.png` file path (defaults to `<root_dir>/captures/screenshot_<instance_id>_<ts>.png`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "VisionScreenshotResponse": {
+      "description": "Captured Arma 3 window screenshot returned by `vision.screenshot`.",
+      "properties": {
+        "bytes_len": {
+          "description": "Encoded PNG size in bytes.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "height": {
+          "description": "Captured image height in pixels.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "image_base64": {
+          "description": "Optional base64-encoded PNG payload when `include_base64 == true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "description": "Diagnostic status message.",
+          "type": "string"
+        },
+        "mime_type": {
+          "description": "MIME type (`\"image/png\"`).",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when the screenshot was captured and written successfully.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "Saved `.png` file path on disk.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Captured image width in pixels.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bytes_len",
+        "height",
+        "message",
+        "mime_type",
+        "ok",
+        "path",
+        "width"
       ],
       "type": "object"
     },
@@ -6812,6 +7721,22 @@
       ],
       "description": "`editor.get_context` response payload."
     },
+    "eval_sqf_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvalSqfRequest"
+        }
+      ],
+      "description": "`session.eval_sqf` request parameters."
+    },
+    "eval_sqf_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvalSqfResponse"
+        }
+      ],
+      "description": "`session.eval_sqf` response payload."
+    },
     "events_wait_request": {
       "allOf": [
         {
@@ -6924,6 +7849,22 @@
       ],
       "description": "`terrain.import_wrp` response payload."
     },
+    "inspect_display_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/InspectDisplayRequest"
+        }
+      ],
+      "description": "`ui.inspect_display` request parameters."
+    },
+    "inspect_display_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/InspectDisplayResponse"
+        }
+      ],
+      "description": "`ui.inspect_display` response payload."
+    },
     "inspect_zone_request": {
       "allOf": [
         {
@@ -6972,6 +7913,38 @@
       ],
       "description": "`agents.list_sessions` response payload."
     },
+    "list_displays_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ListDisplaysRequest"
+        }
+      ],
+      "description": "`ui.list_displays` request parameters."
+    },
+    "list_displays_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ListDisplaysResponse"
+        }
+      ],
+      "description": "`ui.list_displays` response payload."
+    },
+    "list_instances_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ListInstancesRequest"
+        }
+      ],
+      "description": "`session.list_instances` request parameters."
+    },
+    "list_instances_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ListInstancesResponse"
+        }
+      ],
+      "description": "`session.list_instances` response payload."
+    },
     "map_digest_request": {
       "allOf": [
         {
@@ -7003,6 +7976,22 @@
         }
       ],
       "description": "`mobility.race_matrix` response payload."
+    },
+    "read_rpt_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReadRptRequest"
+        }
+      ],
+      "description": "`session.read_rpt` request parameters."
+    },
+    "read_rpt_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReadRptResponse"
+        }
+      ],
+      "description": "`session.read_rpt` response payload."
     },
     "request_envelope": {
       "allOf": [
@@ -7172,6 +8161,22 @@
       ],
       "description": "`agents.stop_session` response payload."
     },
+    "ui_interact_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/UiInteractRequest"
+        }
+      ],
+      "description": "`ui.interact` request parameters."
+    },
+    "ui_interact_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/UiInteractResponse"
+        }
+      ],
+      "description": "`ui.interact` response payload."
+    },
     "upload_tiles_request": {
       "allOf": [
         {
@@ -7236,6 +8241,22 @@
       ],
       "description": "`vision.capture_info` response payload."
     },
+    "vision_screenshot_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/VisionScreenshotRequest"
+        }
+      ],
+      "description": "`vision.screenshot` request parameters."
+    },
+    "vision_screenshot_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/VisionScreenshotResponse"
+        }
+      ],
+      "description": "`vision.screenshot` response payload."
+    },
     "world_init_payload": {
       "allOf": [
         {
@@ -7290,6 +8311,8 @@
     "draw_overlay_request",
     "draw_overlay_response",
     "editor_context_snapshot",
+    "eval_sqf_request",
+    "eval_sqf_response",
     "events_wait_request",
     "events_wait_response",
     "export_swt_request",
@@ -7304,16 +8327,24 @@
     "get_session_transcript_response",
     "import_wrp_request",
     "import_wrp_response",
+    "inspect_display_request",
+    "inspect_display_response",
     "inspect_zone_request",
     "inspect_zone_response",
     "list_agent_providers_request",
     "list_agent_providers_response",
     "list_agent_sessions_request",
     "list_agent_sessions_response",
+    "list_displays_request",
+    "list_displays_response",
+    "list_instances_request",
+    "list_instances_response",
     "map_digest_request",
     "map_digest_response",
     "race_matrix_request",
     "race_matrix_response",
+    "read_rpt_request",
+    "read_rpt_response",
     "request_envelope",
     "respond_elicitation_request",
     "respond_permission_request",
@@ -7335,6 +8366,8 @@
     "start_agent_session_response",
     "stop_agent_session_request",
     "stop_agent_session_response",
+    "ui_interact_request",
+    "ui_interact_response",
     "upload_tiles_request",
     "upload_tiles_response",
     "vehicle_spec_request",
@@ -7343,6 +8376,8 @@
     "viewshed_response",
     "vision_capture_info_request",
     "vision_capture_info_response",
+    "vision_screenshot_request",
+    "vision_screenshot_response",
     "world_init_payload",
     "world_init_response"
   ],

@@ -32,6 +32,9 @@ Zero-Python, map-agnostic, modset-agnostic tactical planning engine hosted direc
 *   **Non-Destructive Overlays & Sweet Markers (`swt_markers_a3`) Compiler**:
     *   Projects markers, comments, and `POLYLINE` routes onto `[TBD AI Overlay]` inside `collect3DENHistory` (`Ctrl+Z` safe), automatically stashing and stripping temporary AI overlays before scenario preview or mission save so they never bake into exported `.pbo` missions.
     *   Compiles Ramer-Douglas-Peucker simplified routes, 2D collision-free tactical cards, and ORBAT sidebars (`<= 500` items, `;`-sanitized) straight to `copyToClipboard` (`editor.export_swt`).
+*   **Live Game, Multi-Instance & Playtesting Automation**:
+    *   Stays active across Main Menu, Eden Editor, Host Settings, MP Role Assignment Lobby, Briefing, and Live Missions, with automatic loopback port fallback (`19833..=19848`) so multiple Arma 3 instances (e.g. hosted MP server + client) run simultaneously.
+    *   Discover instances via `session_list_instances` or `tbd_mcp instances`, route any MCP tool call to a specific instance with `target_port` (or `--port`), evaluate `local`/`server`/`global` SQF (`session_eval_sqf`, controlled by the **Allow SQF Evaluation over Loopback Bridge** CBA setting), inspect/drive UI displays (`ui_list_displays`, `ui_inspect_display`, `ui_interact`, plus `session_control` `start_mp_preview` / `end_mission`), capture live window screenshots (`vision_screenshot`), and tail/filter per-instance `.rpt` logs with script-error detection (`session_read_rpt`).
 
 ### Development Utilities
 *   **Clipboard Export**: Exports standalone SQF spawn scripts or raw object arrays to the clipboard.
@@ -63,7 +66,7 @@ Modular CBA/XEH SQF addons live under `addons/` (`main`, `cso`, `library`, `ai_b
 
 ### Complete Windows Build
 
-Install [Rust](https://rustup.rs/) with the 64-bit Windows MSVC toolchain and Visual Studio C++ Build Tools, plus [HEMTT](https://hemtt.dev/) (**1.23.1**) on `PATH`. From the repository root:
+Install [Rust](https://rustup.rs/) with the 64-bit Windows MSVC toolchain and Visual Studio C++ Build Tools, plus [HEMTT](https://hemtt.dev/) (**1.24.0**) on `PATH`. From the repository root:
 
 ```bat
 build.bat
@@ -73,7 +76,7 @@ The script compiles `tbd_3den_tools_x64.dll` and `tbd_mcp.exe`, stages them at t
 
 ### Linux Cross-Compilation
 
-Install Rust, HEMTT (**1.23.1**), and a MinGW-w64 C toolchain providing `x86_64-w64-mingw32-gcc` and `x86_64-w64-mingw32-ar` on `PATH`. From the repository root:
+Install Rust, HEMTT (**1.24.0**), and a MinGW-w64 C toolchain providing `x86_64-w64-mingw32-gcc` and `x86_64-w64-mingw32-ar` on `PATH`. From the repository root:
 
 ```sh
 ./build.sh
@@ -103,7 +106,18 @@ If you modify IPC protocol or AI tool types in `crates/tbd_protocol`, regenerate
 UPDATE_SCHEMA=1 cargo test -p tbd_protocol --locked
 ```
 
-The CI workflow (`.github/workflows/ci.yml`) runs Rust formatting, `cargo xtask check laws` (Rust crate boundaries, SQF addon layering, and SQF <-> Rust RPC contract parity), Clippy, unit/migration/schema/mobility/bridge tests, `hemtt check` (`1.23.1`), and `./build.sh` on Linux, and builds and uploads the `@tbd_3den_tools` Windows mod artifact (`tbd_3den_tools`) on Windows.
+The CI workflow (`.github/workflows/ci.yml`) runs Rust formatting, `cargo xtask check laws` (Rust crate boundaries, SQF addon layering, and SQF <-> Rust RPC contract parity), Clippy, unit/migration/schema/mobility/bridge tests, `hemtt check` (`1.24.0`), and `./build.sh` on Linux, and builds and uploads the `@tbd_3den_tools` Windows mod artifact (`tbd_3den_tools`) on Windows.
+
+### Steam Workshop Publishing
+
+Workshop metadata is configured in `.hemtt/publish.toml`, with the Workshop description in `DESCRIPTION.md`, release notes in `CHANGELOG.md` (matching the version in `.hemtt/project.toml`), and the Workshop item ID in `meta.cpp`.
+
+Build and stage the Windows binaries first (`./build.sh` or `build.bat`), then preview or publish with HEMTT (`1.24.0`):
+
+```sh
+hemtt publish --dry-run    # Validate metadata, description, changelog, and release build without uploading
+hemtt publish              # Build a signed release and upload to Steam Workshop (requires Steam running)
+```
 
 ## Installation
 

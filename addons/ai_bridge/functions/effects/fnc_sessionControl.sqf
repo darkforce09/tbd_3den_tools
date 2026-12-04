@@ -22,4 +22,11 @@ if (_act == "start_preview") then {
     call FUNC(stashOverlayForPlay);
     do3DENAction "MissionPreview";
 };
+if (_act == "start_mp_preview") then {
+    call FUNC(stashOverlayForPlay);
+    do3DENAction "MissionPreviewMP";
+};
+if (_act == "end_mission") then {
+    endMission "END1";
+};
 createHashMapFromArray [["ok", true]]

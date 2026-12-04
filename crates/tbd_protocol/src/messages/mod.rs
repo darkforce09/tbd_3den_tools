@@ -8,4 +8,5 @@ pub mod editor;
 pub mod mobility;
 pub mod session_control;
 pub mod terrain;
+pub mod ui;
 pub mod vision;

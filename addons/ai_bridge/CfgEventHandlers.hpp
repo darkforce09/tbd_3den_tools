@@ -15,3 +15,36 @@ class Extended_PostInit_EventHandlers {
         init = QUOTE(call COMPILE_SCRIPT(XEH_postInit));
     };
 };
+
+class Extended_DisplayLoad_EventHandlers {
+    class RscDisplayMain {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class Display3DEN {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayHostSettings {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayMultiplayerSetup {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayServerGetReady {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayClientGetReady {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayGetReady {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayMission {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayInterrupt {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+    class RscDisplayMPInterrupt {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'FUNC(attachDisplayBridge)'));
+    };
+};

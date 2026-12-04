@@ -36,6 +36,44 @@ pub fn load_agent_launch_env(root_dir: &Path) -> LaunchEnvironment {
     }
 }
 
+/// Optional explicit loopback port override from `TBD_AI_BRIDGE_PORT` or `-tbdPort=<N>` CLI arg.
+pub fn bridge_port_override() -> Option<u16> {
+    if let Ok(raw) = std::env::var("TBD_AI_BRIDGE_PORT")
+        && let Ok(port) = raw.trim().parse::<u16>()
+        && port >= 1024
+    {
+        return Some(port);
+    }
+    for arg in std::env::args() {
+        let lower = arg.to_ascii_lowercase();
+        if let Some(rest) = lower.strip_prefix("-tbdport=")
+            && let Ok(port) = rest.trim().parse::<u16>()
+            && port >= 1024
+        {
+            return Some(port);
+        }
+    }
+    None
+}
+
+/// Resolves the directory containing Arma 3 `.rpt` log files (`TBD_ARMA3_RPT_DIR` override
+/// or `%LOCALAPPDATA%\Arma 3` on Windows/Proton).
+pub fn arma3_rpt_dir() -> Option<PathBuf> {
+    if let Some(explicit) = std::env::var_os("TBD_ARMA3_RPT_DIR") {
+        let p = PathBuf::from(explicit);
+        if !p.as_os_str().is_empty() {
+            return Some(p);
+        }
+    }
+    if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA") {
+        let p = PathBuf::from(local_app_data).join("Arma 3");
+        if p.is_dir() {
+            return Some(p);
+        }
+    }
+    None
+}
+
 fn resolve_tbd_mcp_exe(root_dir: &Path) -> Option<PathBuf> {
     if let Some(explicit) = std::env::var_os("TBD_MCP_EXE") {
         let p = PathBuf::from(explicit);

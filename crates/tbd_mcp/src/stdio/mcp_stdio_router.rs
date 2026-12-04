@@ -1,10 +1,12 @@
 //! `stdio` MCP JSON-RPC 2.0 loop serving `initialize`, `ping`, `tools/list`, `resources/*`,
 //! and forwarding `tools/call` to the live loopback bridge.
 
-use crate::client::loopback_rpc;
+use crate::client::{discover_loopback_instances, loopback_rpc};
 use crate::stdio::stdio_framing::{read_next_stdio_frame, write_stdio_frame};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
+use tbd_protocol::messages::ai_bridge::DEFAULT_INSTANCE_PORT_SPAN;
+use tbd_protocol::messages::session_control::ListInstancesRequest;
 use tbd_protocol::{build_mcp_tools_json, resolve_tool_or_method};
 
 /// Runs the blocking `stdio` MCP JSON-RPC loop until stdin closes.
@@ -86,7 +88,7 @@ fn process_mcp_message(raw_json: &[u8], port: u16) -> Option<Value> {
         "tools/list" => Some(json!({
             "jsonrpc": "2.0",
             "id": id,
-            "result": { "tools": build_mcp_tools_json() }
+            "result": { "tools": build_mcp_tools_with_target_port() }
         })),
         "resources/list" => Some(json!({
             "jsonrpc": "2.0",
@@ -150,11 +152,32 @@ fn process_mcp_message(raw_json: &[u8], port: u16) -> Option<Value> {
                     "error": { "code": -32602, "message": "Missing params.name" }
                 }));
             };
-            let args = params
+            let mut args = params
                 .get("arguments")
                 .cloned()
                 .unwrap_or_else(|| json!({}));
             let canonical = resolve_tool_or_method(name);
+            if canonical == "session.list_instances" {
+                let req: ListInstancesRequest =
+                    serde_json::from_value(args).unwrap_or(ListInstancesRequest {
+                        start_port: port,
+                        count: DEFAULT_INSTANCE_PORT_SPAN,
+                    });
+                let resp = discover_loopback_instances(req.start_port, req.count);
+                let data = serde_json::to_value(&resp).unwrap_or(Value::Null);
+                let text = serde_json::to_string_pretty(&data).unwrap_or_default();
+                return Some(json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "result": {
+                        "content": [{ "type": "text", "text": text }],
+                        "structuredContent": data,
+                        "isError": false
+                    }
+                }));
+            }
+
+            let dest_port = extract_target_port(&mut args).unwrap_or(port);
             let timeout_ms = if canonical == "ai_bridge.wait_events"
                 || canonical == "agents.poll_events"
                 || canonical == "agents.wait_events"
@@ -164,15 +187,26 @@ fn process_mcp_message(raw_json: &[u8], port: u16) -> Option<Value> {
                 25_000
             };
 
-            match loopback_rpc(port, &canonical, args, timeout_ms) {
+            match loopback_rpc(dest_port, &canonical, args, timeout_ms) {
                 Ok(env) if env.ok => {
                     let data = env.data.unwrap_or(Value::Null);
+                    let mut content = Vec::new();
+                    if canonical == "vision.screenshot"
+                        && let Some(b64) = data.get("image_base64").and_then(Value::as_str)
+                    {
+                        content.push(json!({
+                            "type": "image",
+                            "data": b64,
+                            "mimeType": "image/png"
+                        }));
+                    }
                     let text = serde_json::to_string_pretty(&data).unwrap_or_default();
+                    content.push(json!({ "type": "text", "text": text }));
                     Some(json!({
                         "jsonrpc": "2.0",
                         "id": id,
                         "result": {
-                            "content": [{ "type": "text", "text": text }],
+                            "content": content,
                             "structuredContent": data,
                             "isError": false
                         }
@@ -192,9 +226,9 @@ fn process_mcp_message(raw_json: &[u8], port: u16) -> Option<Value> {
                 Err(conn_err) => {
                     let diag = json!({
                         "code": "arma3_bridge_unreachable",
-                        "port": port,
+                        "port": dest_port,
                         "message": format!(
-                            "Could not reach Arma 3 (@tbd_3den_tools) on 127.0.0.1:{port} ({conn_err}). Launch Arma 3 with @CBA_A3 + @tbd_3den_tools and open Eden Editor."
+                            "Could not reach Arma 3 (@tbd_3den_tools) on 127.0.0.1:{dest_port} ({conn_err}). Launch Arma 3 with @CBA_A3 + @tbd_3den_tools or call session_list_instances to discover active ports."
                         )
                     });
                     let text = serde_json::to_string_pretty(&diag).unwrap_or_default();
@@ -215,4 +249,39 @@ fn process_mcp_message(raw_json: &[u8], port: u16) -> Option<Value> {
             "error": { "code": -32601, "message": format!("Method not found: {other}") }
         })),
     }
+}
+
+fn build_mcp_tools_with_target_port() -> Value {
+    let mut tools = build_mcp_tools_json();
+    if let Some(arr) = tools.as_array_mut() {
+        for tool in arr {
+            let is_discovery =
+                tool.get("name").and_then(Value::as_str) == Some("session_list_instances");
+            if is_discovery {
+                continue;
+            }
+            if let Some(props) = tool
+                .get_mut("inputSchema")
+                .and_then(|s| s.get_mut("properties"))
+                .and_then(Value::as_object_mut)
+            {
+                props.entry("target_port".to_string()).or_insert_with(|| {
+                    json!({
+                        "type": "integer",
+                        "minimum": 1024,
+                        "maximum": 65535,
+                        "description": "Optional loopback bridge port of a specific Arma 3 instance (from session_list_instances)."
+                    })
+                });
+            }
+        }
+    }
+    tools
+}
+
+fn extract_target_port(args: &mut Value) -> Option<u16> {
+    let obj = args.as_object_mut()?;
+    let raw = obj.remove("target_port")?;
+    let port_u64 = raw.as_u64()?;
+    u16::try_from(port_u64).ok().filter(|&p| p >= 1024)
 }

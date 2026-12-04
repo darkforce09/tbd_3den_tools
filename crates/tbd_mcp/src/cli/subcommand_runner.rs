@@ -1,10 +1,11 @@
 //! Executes parsed `tbd_mcp` CLI subcommands (`stdio`, `status`, `tools`, `call`, `wait-events`, `help`).
 
 use crate::cli::cli_args::{CliConfig, Subcommand};
-use crate::client::{loopback_get_json, loopback_rpc};
+use crate::client::{discover_loopback_instances, loopback_get_json, loopback_rpc};
 use crate::stdio::run_stdio_mcp_loop;
 use serde_json::json;
 use std::io::{self, BufReader, Write};
+use tbd_protocol::messages::ai_bridge::DEFAULT_INSTANCE_PORT_SPAN;
 use tbd_protocol::{
     build_mcp_tools_json, build_openai_tools_json, build_openapi_spec_json, resolve_tool_or_method,
 };
@@ -47,6 +48,15 @@ pub(crate) fn run_subcommand(cfg: CliConfig) -> Result<(), i32> {
                 Err(1)
             }
         },
+        Subcommand::Instances => {
+            let resp = discover_loopback_instances(cfg.port, DEFAULT_INSTANCE_PORT_SPAN);
+            let _ = writeln!(
+                io::stdout().lock(),
+                "{}",
+                serde_json::to_string_pretty(&resp).unwrap_or_default()
+            );
+            Ok(())
+        }
         Subcommand::Tools { openai, openapi } => {
             let doc = if openapi {
                 build_openapi_spec_json(cfg.port)
@@ -111,7 +121,8 @@ fn print_usage() {
         "tbd_mcp {} — TBD 3den Tools Universal MCP Server & CLI\n\n\
          USAGE:\n  \
            tbd_mcp [stdio] [--port 19833]                  Run MCP JSON-RPC 2.0 server over stdin/stdout\n  \
-           tbd_mcp status [--port 19833]                   Query live Arma 3 3DEN AI Bridge status\n  \
+           tbd_mcp status [--port 19833]                   Query live Arma 3 AI Bridge status\n  \
+           tbd_mcp instances [--port 19833]                Discover all running Arma 3 bridge instances (19833..19848)\n  \
            tbd_mcp tools [--openai | --openapi]            Dump MCP, OpenAI, or OpenAPI 3.1 tool schemas\n  \
            tbd_mcp call <tool_or_method> [json_params]     Invoke any AI Bridge RPC method from CLI\n  \
            tbd_mcp wait-events [--after N] [--timeout-ms]  Long-poll 3DEN 'Ask AI' prompts",

@@ -17,6 +17,6 @@ pub use dispatch::{DispatchOutcome, Runtime};
 pub use error::{Result, RuntimeError};
 pub use resources::{
     CallbackBridge, EXTENSION_CALLBACK_FUNCTION, EXTENSION_CALLBACK_NAME, EngineCallbackSink,
-    WorldResources,
+    WindowInputBridge, WindowInputSink, WorldResources,
 };
 pub use tbd_storage::DbConfig;

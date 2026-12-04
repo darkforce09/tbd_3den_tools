@@ -25,6 +25,9 @@
         askDialogCursor     (HashMap): Optional cursor snapshot handed from the Ask AI dialog to sendAskEvent
         stashedOverlaySpecs (Array):   Optional overlay stashed across preview/save
         rpcMethods          (HashMap): RPC method -> function name (fnc_registerRpcMethods)
+        instanceId          (String):  Process-unique bridge instance ID written to RPT
+        rptSentinelLogged   (Boolean): Whether the startup RPT instance sentinel has been logged
+        boundUiDisplays     (HashMap): Display IDD -> Display handle with active uiSleep bridge loop
     Cache keys:
         vehicleSpec   (HashMap): Class name -> VehiclePhysicsSpec
         modelBbox     (HashMap): Model path -> bounding data for terrain tile scans
@@ -47,6 +50,9 @@ _state merge [createHashMapFromArray [
     ["lastProbeRayTick", -1],
     ["askDialogPreset", "custom"],
     ["rpcMethods", createHashMap],
+    ["instanceId", ""],
+    ["rptSentinelLogged", false],
+    ["boundUiDisplays", createHashMap],
     ["caches", createHashMapFromArray [
         ["vehicleSpec", createHashMap],
         ["modelBbox", createHashMap],

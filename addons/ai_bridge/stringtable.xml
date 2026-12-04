@@ -79,6 +79,12 @@
         <Key ID="STR_tbd_3den_tools_ai_bridge_Preset_Route">
             <Original>Compute the fastest terrain-and-obstacle physics route (vs road baseline) to this point and draw it in Eden.</Original>
         </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_AllowSqfEval_Name">
+            <Original>Allow SQF Evaluation over Loopback Bridge</Original>
+        </Key>
+        <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_AllowSqfEval_Tip">
+            <Original>Allows local 127.0.0.1 MCP/HTTP clients to run session_eval_sqf (local, server, or global Debug Console execution) for automated playtesting.</Original>
+        </Key>
         <Key ID="STR_tbd_3den_tools_ai_bridge_Setting_AutoClean_Name">
             <Original>Auto-Clean Temporary AI Overlay on Play/Save</Original>
         </Key>

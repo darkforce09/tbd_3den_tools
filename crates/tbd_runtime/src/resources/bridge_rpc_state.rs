@@ -5,6 +5,7 @@ use crate::resources::engine_callbacks::CallbackBridge;
 use parking_lot::{Condvar, Mutex, RwLock};
 use serde_json::{Value, json};
 use std::collections::{HashMap, VecDeque};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tbd_protocol::messages::ai_bridge::{
@@ -13,6 +14,7 @@ use tbd_protocol::messages::ai_bridge::{
 };
 use tbd_protocol::messages::editor::{EditorContextSnapshot, FocusZone};
 use tbd_protocol::messages::mobility::VehiclePhysicsSpec;
+use tbd_protocol::messages::session_control::SessionMode;
 use tbd_protocol::{ErrorCode, PROTOCOL_VERSION, ProtocolError};
 use tbd_sweet_markers::SweetMarkerTables;
 
@@ -27,6 +29,8 @@ struct BridgeInner {
     enabled: bool,
     configured_port: u16,
     bound_port: Option<u16>,
+    instance_id: String,
+    resolved_rpt_path: Option<PathBuf>,
     webhook_url: Option<String>,
     poll_count: u64,
     last_poll: Option<Instant>,
@@ -55,6 +59,8 @@ impl BridgeRpcState {
                 enabled: true,
                 configured_port: DEFAULT_BRIDGE_PORT,
                 bound_port: None,
+                instance_id: format!("pid_{}", std::process::id()),
+                resolved_rpt_path: None,
                 webhook_url: None,
                 poll_count: 0,
                 last_poll: None,
@@ -70,7 +76,7 @@ impl BridgeRpcState {
         }
     }
 
-    /// Updates bridge configuration (`enabled`, `port`, `webhook_url`) and returns `(enabled, port)`.
+    /// Updates bridge configuration (`enabled`, `port`, `webhook_url`, `instance_id`) and returns `(enabled, port)`.
     pub fn update_config(
         &self,
         req: &BridgeConfigureRequest,
@@ -92,12 +98,34 @@ impl BridgeRpcState {
         let mut g = self.inner.lock();
         g.enabled = req.enabled;
         g.configured_port = req.port;
+        if let Some(ref id) = req.instance_id {
+            let trimmed = id.trim();
+            if !trimmed.is_empty() && g.instance_id != trimmed {
+                g.instance_id = trimmed.to_string();
+                g.resolved_rpt_path = None;
+            }
+        }
         g.webhook_url = req
             .webhook_url
             .as_ref()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty());
         Ok((g.enabled, g.configured_port))
+    }
+
+    /// Returns the process-unique instance identifier for this Arma 3 process.
+    pub fn instance_id(&self) -> String {
+        self.inner.lock().instance_id.clone()
+    }
+
+    /// Returns the cached resolved `.rpt` file path for this instance, if discovered.
+    pub fn resolved_rpt_path(&self) -> Option<PathBuf> {
+        self.inner.lock().resolved_rpt_path.clone()
+    }
+
+    /// Caches the resolved `.rpt` file path for this instance.
+    pub fn set_resolved_rpt_path(&self, path: Option<PathBuf>) {
+        self.inner.lock().resolved_rpt_path = path;
     }
 
     /// Returns the currently configured local loopback webhook URL, if any.
@@ -135,32 +163,50 @@ impl BridgeRpcState {
         let g = self.inner.lock();
         let age_ms = g.last_poll.map(|t| t.elapsed().as_millis() as u64);
         let eden_live = age_ms.is_some_and(|ms| ms <= 3500);
-        let (is_3den, is_preview, world_name, world_size_m, mission_name) =
-            if let Some(ref ctx) = g.context {
-                (
-                    ctx.is_3den,
-                    ctx.is_preview,
-                    if ctx.world_name.is_empty() {
-                        terrain_world.to_string()
-                    } else {
-                        ctx.world_name.clone()
-                    },
-                    if ctx.world_size_m > 0.0 {
-                        ctx.world_size_m
-                    } else {
-                        terrain_world_size
-                    },
-                    ctx.mission_name.clone(),
-                )
-            } else {
-                (
-                    false,
-                    false,
-                    terrain_world.to_string(),
-                    terrain_world_size,
-                    String::new(),
-                )
-            };
+        let mode = classify_session_mode(eden_live, g.context.as_ref());
+        let (
+            is_3den,
+            is_preview,
+            is_server,
+            is_multiplayer,
+            client_owner,
+            active_display_idds,
+            world_name,
+            world_size_m,
+            mission_name,
+        ) = if let Some(ref ctx) = g.context {
+            (
+                ctx.is_3den,
+                ctx.is_preview,
+                ctx.is_server,
+                ctx.is_multiplayer,
+                ctx.client_owner,
+                ctx.active_display_idds.clone(),
+                if ctx.world_name.is_empty() {
+                    terrain_world.to_string()
+                } else {
+                    ctx.world_name.clone()
+                },
+                if ctx.world_size_m > 0.0 {
+                    ctx.world_size_m
+                } else {
+                    terrain_world_size
+                },
+                ctx.mission_name.clone(),
+            )
+        } else {
+            (
+                false,
+                false,
+                false,
+                false,
+                0,
+                Vec::new(),
+                terrain_world.to_string(),
+                terrain_world_size,
+                String::new(),
+            )
+        };
 
         BridgeStatusResponse {
             ok: true,
@@ -168,9 +214,16 @@ impl BridgeRpcState {
             protocol_version: PROTOCOL_VERSION,
             server_running: g.bound_port.is_some(),
             port: g.bound_port.unwrap_or(g.configured_port),
+            instance_id: g.instance_id.clone(),
+            pid: std::process::id(),
+            mode,
             eden_live,
             is_3den,
             is_preview,
+            is_server,
+            is_multiplayer,
+            client_owner,
+            active_display_idds,
             world_name,
             world_size_m,
             mission_name,
@@ -222,7 +275,7 @@ impl BridgeRpcState {
                 return Err(ProtocolError::new(
                     ErrorCode::SubsystemUnavailable,
                     format!(
-                        "live 3DEN connection required for '{method}', but Arma 3 Eden Editor is not active"
+                        "live Arma 3 bridge connection required for '{method}', but SQF bridge is not active"
                     ),
                 ));
             }
@@ -344,5 +397,29 @@ impl BridgeRpcState {
     /// Stores live `(CfgMarkerColors, CfgMarkers)` modset arrays.
     pub fn cache_swt_tables(&self, tables: SweetMarkerTables) {
         *self.swt_tables.write() = Some(tables);
+    }
+}
+
+/// Derives the high-level [`SessionMode`] from live heartbeat and [`EditorContextSnapshot`].
+pub fn classify_session_mode(live: bool, ctx: Option<&EditorContextSnapshot>) -> SessionMode {
+    match (live, ctx) {
+        (false, None) => SessionMode::Disconnected,
+        (_, Some(c)) if c.active_display_idds.contains(&46) => SessionMode::LiveMission,
+        (_, Some(c))
+            if c.active_display_idds.contains(&53) || c.active_display_idds.contains(&37) =>
+        {
+            SessionMode::Briefing
+        }
+        (_, Some(c))
+            if c.active_display_idds.contains(&132)
+                || c.active_display_idds.contains(&70)
+                || c.active_display_idds.contains(&52) =>
+        {
+            SessionMode::MpLobby
+        }
+        (_, Some(c)) if c.is_preview => SessionMode::MissionPreview,
+        (_, Some(c)) if c.is_3den => SessionMode::EdenEditor,
+        (true, _) => SessionMode::MainMenu,
+        (false, Some(_)) => SessionMode::Disconnected,
     }
 }

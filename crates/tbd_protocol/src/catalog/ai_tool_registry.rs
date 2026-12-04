@@ -17,11 +17,15 @@ use crate::messages::editor::{
 use crate::messages::mobility::{
     ClashPointsRequest, FindLzsRequest, RaceMatrixRequest, SolveRouteRequest,
 };
-use crate::messages::session_control::{SessionControlRequest, SessionStatusRequest};
+use crate::messages::session_control::{
+    EvalSqfRequest, ListInstancesRequest, ReadRptRequest, SessionControlRequest,
+    SessionStatusRequest,
+};
 use crate::messages::terrain::{
     CheckLosRequest, FindOverwatchRequest, ImportWrpRequest, MapDigestRequest, ViewshedRequest,
 };
-use crate::messages::vision::VisionCaptureInfoRequest;
+use crate::messages::ui::{InspectDisplayRequest, ListDisplaysRequest, UiInteractRequest};
+use crate::messages::vision::{VisionCaptureInfoRequest, VisionScreenshotRequest};
 use schemars::{JsonSchema, schema_for};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -60,6 +64,7 @@ pub fn resolve_tool_or_method(name_or_method: &str) -> String {
         "assets_",
         "vision_",
         "session_",
+        "ui_",
         "db_",
         "core_",
     ] {
@@ -249,15 +254,50 @@ pub fn build_ai_tools_catalog() -> Vec<AiToolDescriptor> {
             "vision.capture_info",
             "Optionally aim the 3DEN camera at a target coordinate and return viewport framing and active Focus Zone metadata.",
         ),
+        tool::<VisionScreenshotRequest>(
+            "vision_screenshot",
+            "vision.screenshot",
+            "Capture a live PNG screenshot of this Arma 3 window (including menus, MP lobby, 3DEN, live mission, and script error popups) to disk and optionally as base64/MCP image.",
+        ),
         tool::<SessionStatusRequest>(
             "session_status",
             "session.status",
-            "Inspect the current Arma 3 / 3DEN / Preview session lifecycle state and overlay safeguard status.",
+            "Inspect the current Arma 3 / 3DEN / MP Lobby / Live Mission session lifecycle state, network role, open displays, and RPT path.",
         ),
         tool::<SessionControlRequest>(
             "session_control",
             "session.control",
-            "Trigger high-level 3DEN session actions (such as saving the mission cleanly or starting scenario preview).",
+            "Trigger high-level Arma 3 session actions (save mission, start SP preview, start hosted MP preview, or end mission).",
+        ),
+        tool::<EvalSqfRequest>(
+            "session_eval_sqf",
+            "session.eval_sqf",
+            "Compile and execute SQF code in the live Arma 3 instance with Debug Console semantics ('local', 'server', or 'global') and return the structured JSON value or exception.",
+        ),
+        tool::<ReadRptRequest>(
+            "session_read_rpt",
+            "session.read_rpt",
+            "Read, incrementally tail (via since_offset), or filter this Arma 3 instance's .rpt log file and detect script errors.",
+        ),
+        tool::<ListInstancesRequest>(
+            "session_list_instances",
+            "session.list_instances",
+            "Discover all running Arma 3 instances hosting the TBD loopback bridge across consecutive ports (19833..19848) with their port, PID, mode, mission, and network role.",
+        ),
+        tool::<ListDisplaysRequest>(
+            "ui_list_displays",
+            "ui.list_displays",
+            "List all currently open Arma 3 UI displays (Main Menu, 3DEN, Host Settings, MP Lobby, Briefing, Live Mission, error popups) with their numeric IDDs and control counts.",
+        ),
+        tool::<InspectDisplayRequest>(
+            "ui_inspect_display",
+            "ui.inspect_display",
+            "Inspect controls inside an open Arma 3 display by IDD (IDC, class name, type, text, tooltip, shown/enabled state, position, and listbox/treeview state).",
+        ),
+        tool::<UiInteractRequest>(
+            "ui_interact",
+            "ui.interact",
+            "Interact with an open Arma 3 UI display or control (activate button, set text, select listbox/treeview row, toggle checkbox, focus control, or close display).",
         ),
     ]
 }

@@ -9,6 +9,8 @@
     Returns: None
 */
 
+call FUNC(initBridge);
+
 if (is3DEN) then {
     call FUNC(init3DEN);
 };

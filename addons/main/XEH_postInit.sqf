@@ -10,9 +10,9 @@
     Returns: None
 */
 
-if (!is3DEN) exitWith {};
-
 call FUNC(init3DEN);
+
+if (!is3DEN) exitWith {};
 
 systemChat "------------------------------------------------";
 systemChat (localize LSTRING(Init_Banner));

@@ -8,9 +8,7 @@ PREP_RECOMPILE_END;
 
 #include "initSettings.inc.sqf"
 
-call FUNC(initState);
-call FUNC(registerRpcMethods);
-call FUNC(configureBridge);
+call FUNC(initBridge);
 
 if (is3DEN) then {
     call FUNC(init3DEN);

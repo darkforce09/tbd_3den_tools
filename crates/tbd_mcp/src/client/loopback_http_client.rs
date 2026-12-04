@@ -5,7 +5,56 @@ use serde_json::Value;
 use std::io::{Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream};
 use std::time::Duration;
+use tbd_protocol::messages::ai_bridge::BridgeStatusResponse;
+use tbd_protocol::messages::session_control::{InstanceSummary, ListInstancesResponse};
 use tbd_protocol::{RequestEnvelope, ResponseEnvelope};
+
+/// Probes `127.0.0.1:start_port..start_port+count` via `GET /status` to discover live Arma 3 bridges.
+pub(crate) fn discover_loopback_instances(start_port: u16, count: u16) -> ListInstancesResponse {
+    let clamped = count.clamp(1, 64);
+    let mut instances = Vec::new();
+    for offset in 0..clamped {
+        let Some(port) = start_port.checked_add(offset) else {
+            break;
+        };
+        if let Some(summary) = probe_instance_status(port) {
+            instances.push(summary);
+        }
+    }
+    ListInstancesResponse { instances }
+}
+
+fn probe_instance_status(port: u16) -> Option<InstanceSummary> {
+    let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
+    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(120)).ok()?;
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(250)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(150)));
+    let req = format!(
+        "GET /status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAccept: application/json\r\nConnection: close\r\n\r\n"
+    );
+    stream.write_all(req.as_bytes()).ok()?;
+    let mut resp_bytes = Vec::new();
+    stream.read_to_end(&mut resp_bytes).ok()?;
+    let text = String::from_utf8(resp_bytes).ok()?;
+    let (_, body_part) = text.split_once("\r\n\r\n")?;
+    let env: ResponseEnvelope = serde_json::from_str(body_part).ok()?;
+    if !env.ok {
+        return None;
+    }
+    let status: BridgeStatusResponse = serde_json::from_value(env.data?).ok()?;
+    Some(InstanceSummary {
+        port: status.port,
+        pid: status.pid,
+        instance_id: status.instance_id,
+        mode: status.mode,
+        world_name: status.world_name,
+        mission_name: status.mission_name,
+        is_server: status.is_server,
+        is_multiplayer: status.is_multiplayer,
+        client_owner: status.client_owner,
+        active_display_idds: status.active_display_idds,
+    })
+}
 
 /// Performs a `GET` request against `127.0.0.1:<port><path>` and decodes JSON.
 pub(crate) fn loopback_get_json(port: u16, path: &str, timeout_ms: u64) -> Result<Value> {

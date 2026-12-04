@@ -98,6 +98,13 @@ fn handle_get_context(resources: &WorldResources, req: GetContextRequest) -> Edi
         world_size_m: wsize,
         mission_name: String::new(),
         tick_time: 0.0,
+        is_server: false,
+        is_dedicated: false,
+        is_multiplayer: false,
+        has_interface: false,
+        client_owner: 0,
+        mission_time: 0.0,
+        active_display_idds: Vec::new(),
         camera: CameraSnapshot {
             pos_xy_asl: [0.0, 0.0, 0.0],
             alt_atl_m: 0.0,

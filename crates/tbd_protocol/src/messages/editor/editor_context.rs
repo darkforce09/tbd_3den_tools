@@ -206,6 +206,27 @@ pub struct EditorContextSnapshot {
     pub mission_name: String,
     /// Engine `diag_tickTime` when this snapshot was captured.
     pub tick_time: f64,
+    /// `true` when Arma 3 reports `isServer`.
+    #[serde(default)]
+    pub is_server: bool,
+    /// `true` when Arma 3 reports `isDedicated`.
+    #[serde(default)]
+    pub is_dedicated: bool,
+    /// `true` when Arma 3 reports `isMultiplayer`.
+    #[serde(default)]
+    pub is_multiplayer: bool,
+    /// `true` when Arma 3 reports `hasInterface`.
+    #[serde(default)]
+    pub has_interface: bool,
+    /// Engine `clientOwner` network ID (`2` on hosted server, `> 2` on MP clients, `0` outside MP).
+    #[serde(default)]
+    pub client_owner: i64,
+    /// Current mission simulation time (`time`).
+    #[serde(default)]
+    pub mission_time: f64,
+    /// Currently open display IDDs (`allDisplays apply { ctrlIDD _x }`).
+    #[serde(default)]
+    pub active_display_idds: Vec<i32>,
     /// 3D camera and 2D map viewport positions.
     pub camera: CameraSnapshot,
     /// Explicit user/AI focus zone, if set.

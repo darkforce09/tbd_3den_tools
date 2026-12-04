@@ -33,14 +33,23 @@ use crate::messages::mobility::{
     RaceMatrixResponse, SolveRouteRequest, SolveRouteResponse,
 };
 use crate::messages::session_control::{
-    SessionControlRequest, SessionControlResponse, SessionStatusRequest, SessionStatusResponse,
+    EvalSqfRequest, EvalSqfResponse, ListInstancesRequest, ListInstancesResponse, ReadRptRequest,
+    ReadRptResponse, SessionControlRequest, SessionControlResponse, SessionStatusRequest,
+    SessionStatusResponse,
 };
 use crate::messages::terrain::{
     CheckLosRequest, CheckLosResponse, FindOverwatchRequest, FindOverwatchResponse,
     ImportWrpRequest, ImportWrpResponse, MapDigestRequest, MapDigestResponse, UploadTilesRequest,
     UploadTilesResponse, ViewshedRequest, ViewshedResponse, WorldInitPayload, WorldInitResponse,
 };
-use crate::messages::vision::{VisionCaptureInfoRequest, VisionCaptureInfoResponse};
+use crate::messages::ui::{
+    InspectDisplayRequest, InspectDisplayResponse, ListDisplaysRequest, ListDisplaysResponse,
+    UiInteractRequest, UiInteractResponse,
+};
+use crate::messages::vision::{
+    VisionCaptureInfoRequest, VisionCaptureInfoResponse, VisionScreenshotRequest,
+    VisionScreenshotResponse,
+};
 use crate::wire::{
     CallbackEnvelope, ChunkFetchRequest, CorePingResponse, RequestEnvelope, ResponseEnvelope,
 };
@@ -225,6 +234,10 @@ pub struct IpcProtocolSchemaCatalog {
     pub vision_capture_info_request: VisionCaptureInfoRequest,
     /// `vision.capture_info` response payload.
     pub vision_capture_info_response: VisionCaptureInfoResponse,
+    /// `vision.screenshot` request parameters.
+    pub vision_screenshot_request: VisionScreenshotRequest,
+    /// `vision.screenshot` response payload.
+    pub vision_screenshot_response: VisionScreenshotResponse,
     /// `session.status` request parameters.
     pub session_status_request: SessionStatusRequest,
     /// `session.status` response payload.
@@ -233,6 +246,30 @@ pub struct IpcProtocolSchemaCatalog {
     pub session_control_request: SessionControlRequest,
     /// `session.control` response payload.
     pub session_control_response: SessionControlResponse,
+    /// `session.eval_sqf` request parameters.
+    pub eval_sqf_request: EvalSqfRequest,
+    /// `session.eval_sqf` response payload.
+    pub eval_sqf_response: EvalSqfResponse,
+    /// `session.read_rpt` request parameters.
+    pub read_rpt_request: ReadRptRequest,
+    /// `session.read_rpt` response payload.
+    pub read_rpt_response: ReadRptResponse,
+    /// `session.list_instances` request parameters.
+    pub list_instances_request: ListInstancesRequest,
+    /// `session.list_instances` response payload.
+    pub list_instances_response: ListInstancesResponse,
+    /// `ui.list_displays` request parameters.
+    pub list_displays_request: ListDisplaysRequest,
+    /// `ui.list_displays` response payload.
+    pub list_displays_response: ListDisplaysResponse,
+    /// `ui.inspect_display` request parameters.
+    pub inspect_display_request: InspectDisplayRequest,
+    /// `ui.inspect_display` response payload.
+    pub inspect_display_response: InspectDisplayResponse,
+    /// `ui.interact` request parameters.
+    pub ui_interact_request: UiInteractRequest,
+    /// `ui.interact` response payload.
+    pub ui_interact_response: UiInteractResponse,
 }
 
 /// Renders the canonical pretty-printed JSON Schema for the IPC protocol.

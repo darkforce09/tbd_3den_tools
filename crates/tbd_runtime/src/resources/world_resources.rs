@@ -5,6 +5,7 @@ use crate::resources::ask_ai_event_ring::AskAiEventRing;
 use crate::resources::bridge_rpc_state::BridgeRpcState;
 use crate::resources::chunk_transfer_store::ChunkTransferStore;
 use crate::resources::engine_callbacks::CallbackBridge;
+use crate::resources::window_input::WindowInputBridge;
 use crate::transport::loopback_http_server::LoopbackHttpServer;
 use parking_lot::RwLock;
 use std::path::PathBuf;
@@ -12,7 +13,7 @@ use tbd_agents::AgentHostHandle;
 use tbd_protocol::wire::subsystem_namespaces::{
     SUBSYSTEM_AGENTS, SUBSYSTEM_AI_BRIDGE, SUBSYSTEM_ASSETS, SUBSYSTEM_CHUNK, SUBSYSTEM_CORE,
     SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION, SUBSYSTEM_TERRAIN,
-    SUBSYSTEM_VISION,
+    SUBSYSTEM_UI, SUBSYSTEM_VISION,
 };
 use tbd_storage::{CompositionStore, DbConfig, WorldTileCache};
 use tbd_terrain::TerrainWorld;
@@ -42,6 +43,8 @@ pub struct WorldResources {
     pub chunks: ChunkTransferStore,
     /// Thread-safe Arma 3 `RVExtensionRegisterCallback` sink holder.
     pub callbacks: CallbackBridge,
+    /// Thread-safe native window input sink for keyboard/mouse events on the hosting Arma 3 window.
+    pub window_input: WindowInputBridge,
     /// Dynamically reconfigurable `127.0.0.1` HTTP/MCP/OpenAPI/JSON-RPC listener.
     pub http_server: LoopbackHttpServer,
 }
@@ -68,6 +71,7 @@ impl WorldResources {
             agent_host,
             chunks: ChunkTransferStore::new(),
             callbacks,
+            window_input: WindowInputBridge::new(),
             http_server: LoopbackHttpServer::new(),
         }
     }
@@ -88,6 +92,7 @@ impl WorldResources {
                 SUBSYSTEM_ASSETS.to_string(),
                 SUBSYSTEM_VISION.to_string(),
                 SUBSYSTEM_SESSION.to_string(),
+                SUBSYSTEM_UI.to_string(),
                 SUBSYSTEM_AGENTS.to_string(),
             ]);
         }

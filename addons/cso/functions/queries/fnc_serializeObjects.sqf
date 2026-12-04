@@ -14,17 +14,6 @@
 
 params [["_objects", [], [[]]]];
 
-private _fnc_cleanPath = {
-    params ["_rawPath"];
-    if (_rawPath == "") exitWith { "" };
-    if (":" in _rawPath) then {
-        private _parts = _rawPath splitString "/\";
-        _parts select -1
-    } else {
-        _rawPath
-    };
-};
-
 private _fnc_posToString = {
     params ["_posVec"];
     format ["[%1,%2,%3]", (_posVec select 0) toFixed 4, (_posVec select 1) toFixed 4, (_posVec select 2) toFixed 4]
@@ -82,7 +71,7 @@ private _textureCache = createHashMap;
                 if (_orig in _textureCache) then {
                     _textureCache get _orig
                 } else {
-                    private _clean = [_orig] call _fnc_cleanPath;
+                    private _clean = [_orig] call FUNC(cleanTexturePath);
                     _textureCache set [_orig, _clean];
                     _clean
                 };

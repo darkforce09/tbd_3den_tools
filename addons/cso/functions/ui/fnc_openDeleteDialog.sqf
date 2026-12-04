@@ -43,7 +43,7 @@ _text ctrlSetText format [localize LSTRING(Delete_Prompt), _count];
 _text ctrlSetFontHeight _txtH;
 _text ctrlCommit 0;
 
-uiNamespace setVariable [QGVAR(pendingDeleteObjects), _objectsToDelete];
+STATE set ["pendingDeleteObjects", _objectsToDelete];
 
 private _btnDel = _display ctrlCreate ["RscShortcutButton", -1];
 _btnDel ctrlSetPosition [_x + 0.02, _y + 0.17, _w * 0.45, 0.06];
@@ -52,8 +52,8 @@ _btnDel ctrlSetFontHeight _txtH;
 _btnDel ctrlAddEventHandler ["ButtonClick", {
     params ["_ctrl"];
     private _dlg = ctrlParent _ctrl;
-    private _list = uiNamespace getVariable [QGVAR(pendingDeleteObjects), []];
-    uiNamespace setVariable [QGVAR(pendingDeleteObjects), nil];
+    private _list = STATE get "pendingDeleteObjects";
+    STATE set ["pendingDeleteObjects", []];
     [_list] call FUNC(deleteMarkedObjects);
     _dlg closeDisplay 1;
 }];
@@ -65,7 +65,7 @@ _btnCancel ctrlSetText (localize LSTRING(Btn_Cancel));
 _btnCancel ctrlSetFontHeight _txtH;
 _btnCancel ctrlAddEventHandler ["ButtonClick", {
     params ["_ctrl"];
-    uiNamespace setVariable [QGVAR(pendingDeleteObjects), nil];
+    STATE set ["pendingDeleteObjects", []];
     (ctrlParent _ctrl) closeDisplay 1;
 }];
 _btnCancel ctrlCommit 0;

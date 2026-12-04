@@ -24,17 +24,6 @@ collect3DENHistory {
     private _textureCache = createHashMap;
     private _restoredCount = 0;
 
-    private _fnc_cleanPath = {
-        params ["_rawPath"];
-        if (_rawPath == "") exitWith { "" };
-        if (":" in _rawPath) then {
-            private _parts = _rawPath splitString "/\";
-            _parts select -1
-        } else {
-            _rawPath
-        };
-    };
-
     {
         _x params [
             "_class",
@@ -170,7 +159,7 @@ collect3DENHistory {
                         if (_x in _textureCache) then {
                             _cleanTex = _textureCache get _x;
                         } else {
-                            _cleanTex = [_x] call _fnc_cleanPath;
+                            _cleanTex = [_x] call FUNC(cleanTexturePath);
                             _textureCache set [_x, _cleanTex];
                         };
                         _ent setObjectTexture [_forEachIndex, _cleanTex];

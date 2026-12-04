@@ -26,6 +26,8 @@ pub const SUBSYSTEM_SESSION: &str = "session";
 pub const SUBSYSTEM_UI: &str = "ui";
 /// Deterministic multiplayer lobby inspection, slotting, and continue namespace (`lobby.*`).
 pub const SUBSYSTEM_LOBBY: &str = "lobby";
+/// External mod AI tools registered through `CfgTBDTools` or the runtime SDK (`ext.*`).
+pub const SUBSYSTEM_EXT: &str = "ext";
 
 /// AI Bridge and tactical planning subsystem namespaces that return
 /// [`crate::wire::ErrorCode::SubsystemUnavailable`] when the runtime is started in DB-only mode.
@@ -40,4 +42,5 @@ pub const RESERVED_AI_SUBSYSTEMS: &[&str] = &[
     SUBSYSTEM_SESSION,
     SUBSYSTEM_UI,
     SUBSYSTEM_LOBBY,
+    SUBSYSTEM_EXT,
 ];

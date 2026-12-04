@@ -67,7 +67,7 @@ fn handle_single_message(resources: &Arc<WorldResources>, msg: Value) -> Option<
                 json!({
                     "protocolVersion": negotiated,
                     "capabilities": {
-                        "tools": { "listChanged": false },
+                        "tools": { "listChanged": true },
                         "resources": { "subscribe": false, "listChanged": false }
                     },
                     "serverInfo": {
@@ -78,7 +78,10 @@ fn handle_single_message(resources: &Arc<WorldResources>, msg: Value) -> Option<
             ))
         }
         "ping" => Some(jsonrpc_ok(id, json!({}))),
-        "tools/list" => Some(jsonrpc_ok(id, json!({ "tools": build_mcp_tools_json() }))),
+        "tools/list" => Some(jsonrpc_ok(
+            id,
+            json!({ "tools": build_mcp_tools_json(&resources.external_tools.full_catalog()) }),
+        )),
         "tools/call" => {
             let Some(tool_name) = params.get("name").and_then(Value::as_str) else {
                 return Some(jsonrpc_error(id, -32602, "tools/call requires params.name"));

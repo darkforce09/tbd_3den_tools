@@ -12,7 +12,7 @@
         overlayPolySeq      (Number):  Running POLYLINE marker name counter
         viewshedRenderRays  (Array):   [[obs, hit, end, clear], ...] spokes of the viewshed probe
         ctxWasShown         (Boolean): 3DEN context menu visibility on the previous frame
-        drainingRpc         (Boolean): Re-entrancy guard of fnc_drainPendingRpc
+        drainingRpcFrame    (Number):  diag_frameNo of the running fnc_drainPendingRpc (-1 idle); a stale frame means a handler died mid-drain
         lastInitWorld       (String):  World last pushed via terrain.init_world
         lastProbeRayTick    (Number):  diag_tickTime of the last live sightline ray
         askDialogPreset     (String):  Preset tag of the open Ask AI dialog
@@ -25,6 +25,7 @@
         askDialogCursor     (HashMap): Optional cursor snapshot handed from the Ask AI dialog to sendAskEvent
         stashedOverlaySpecs (Array):   Optional overlay stashed across preview/save
         rpcMethods          (HashMap): RPC method -> function name (fnc_registerRpcMethods)
+        externalTools       (HashMap): External mod tool name -> [description, schema, handler, timeout, source]
         instanceId          (String):  Process-unique bridge instance ID written to RPT
         rptSentinelLogged   (Boolean): Whether the startup RPT instance sentinel has been logged
         boundUiDisplays     (HashMap): Display IDD -> Display handle with active uiSleep bridge loop
@@ -46,11 +47,12 @@ _state merge [createHashMapFromArray [
     ["overlayPolySeq", 0],
     ["viewshedRenderRays", []],
     ["ctxWasShown", false],
-    ["drainingRpc", false],
+    ["drainingRpcFrame", -1],
     ["lastInitWorld", ""],
     ["lastProbeRayTick", -1],
     ["askDialogPreset", "custom"],
     ["rpcMethods", createHashMap],
+    ["externalTools", createHashMap],
     ["instanceId", ""],
     ["rptSentinelLogged", false],
     ["boundUiDisplays", createHashMap],

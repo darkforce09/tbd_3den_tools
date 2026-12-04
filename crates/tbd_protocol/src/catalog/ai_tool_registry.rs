@@ -8,7 +8,7 @@ use crate::messages::agent_sessions::{
     SendAgentPromptRequest, SetAgentConfigRequest, SetAgentModeRequest, StartAgentSessionRequest,
     StopAgentSessionRequest,
 };
-use crate::messages::ai_bridge::EventsWaitRequest;
+use crate::messages::ai_bridge::{EXTERNAL_TOOL_PREFIX, EventsWaitRequest};
 use crate::messages::assets::{AssetsSearchRequest, VehicleSpecRequest};
 use crate::messages::editor::{
     ApplyOpsRequest, ClearOverlayRequest, DrawOverlayRequest, ExportSwtRequest, GetContextRequest,
@@ -29,7 +29,7 @@ use crate::messages::ui::{InspectDisplayRequest, ListDisplaysRequest, UiInteract
 use crate::messages::vision::{VisionCaptureInfoRequest, VisionScreenshotRequest};
 use schemars::{JsonSchema, schema_for};
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 
 /// Empty JSON object parameter schema used by zero-argument status tools.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -69,6 +69,7 @@ pub fn resolve_tool_or_method(name_or_method: &str) -> String {
         "lobby_",
         "db_",
         "core_",
+        EXTERNAL_TOOL_PREFIX,
     ] {
         if let Some(rest) = trimmed.strip_prefix(prefix) {
             let ns = &prefix[..prefix.len() - 1];
@@ -317,111 +318,6 @@ pub fn build_ai_tools_catalog() -> Vec<AiToolDescriptor> {
             "Deterministically advance from Host Settings, MP Role Assignment (verifying OK is enabled), or Briefing into the next screen / live mission.",
         ),
     ]
-}
-
-/// Renders MCP `tools/list` JSON array (`[{"name", "description", "inputSchema"}, ...]`).
-pub fn build_mcp_tools_json() -> Value {
-    let list: Vec<Value> = build_ai_tools_catalog()
-        .into_iter()
-        .map(|t| {
-            json!({
-                "name": t.name,
-                "description": t.description,
-                "inputSchema": t.input_schema,
-            })
-        })
-        .collect();
-    Value::Array(list)
-}
-
-/// Renders OpenAI / Ollama / LM Studio / `llama.cpp` function-calling tools payload (`GET /tools/openai.json`).
-pub fn build_openai_tools_json() -> Value {
-    let tools: Vec<Value> = build_ai_tools_catalog()
-        .into_iter()
-        .map(|t| {
-            json!({
-                "type": "function",
-                "function": {
-                    "name": t.name,
-                    "description": t.description,
-                    "parameters": t.input_schema,
-                }
-            })
-        })
-        .collect();
-    json!({ "tools": tools })
-}
-
-/// Renders an OpenAPI 3.1.0 specification document (`GET /openapi.json`) exposing every tool
-/// as a typed `POST /rpc/{tool_name}` operation plus `/status`, `/rpc`, and `/events/wait`.
-pub fn build_openapi_spec_json(port: u16) -> Value {
-    let mut paths = Map::new();
-
-    paths.insert(
-        "/status".to_string(),
-        json!({
-            "get": {
-                "operationId": "get_bridge_status",
-                "summary": "Check Arma 3 3DEN AI Bridge live status",
-                "responses": { "200": { "description": "Bridge status JSON" } }
-            }
-        }),
-    );
-
-    paths.insert(
-        "/events/wait".to_string(),
-        json!({
-            "get": {
-                "operationId": "wait_ask_ai_events",
-                "summary": "Long-poll for 3DEN 'Ask AI' context menu and Ctrl+Shift+A prompts",
-                "parameters": [
-                    {
-                        "name": "after",
-                        "in": "query",
-                        "required": false,
-                        "schema": { "type": "integer", "minimum": 0, "default": 0 }
-                    },
-                    {
-                        "name": "timeout_ms",
-                        "in": "query",
-                        "required": false,
-                        "schema": { "type": "integer", "minimum": 0, "maximum": 30000, "default": 15000 }
-                    }
-                ],
-                "responses": { "200": { "description": "Sequenced Ask AI events" } }
-            }
-        }),
-    );
-
-    for t in build_ai_tools_catalog() {
-        let route = format!("/rpc/{}", t.name);
-        paths.insert(
-            route,
-            json!({
-                "post": {
-                    "operationId": t.name,
-                    "summary": t.description,
-                    "x-rpc-method": t.rpc_method,
-                    "requestBody": {
-                        "required": true,
-                        "content": { "application/json": { "schema": t.input_schema } }
-                    },
-                    "responses": { "200": { "description": "Structured ResponseEnvelope JSON" } }
-                }
-            }),
-        );
-    }
-
-    json!({
-        "openapi": "3.1.0",
-        "info": {
-            "title": "TBD 3den Tools — Universal Arma 3 AI Bridge & Tactical Planning API",
-            "version": env!("CARGO_PKG_VERSION"),
-            "description": "Map-agnostic and modset-agnostic Arma 3 Eden Editor (3DEN) tactical planning, 3D LOS/viewshed/overwatch, CfgVehicles Meijster EDT + Lazy Theta* mobility, Sweet Markers briefing, ACP agent sessions, and CSO-aware scene editing API."
-        },
-        "servers": [{ "url": format!("http://127.0.0.1:{port}") }],
-        "paths": Value::Object(paths)
-    })
 }
 
 fn tool<T: JsonSchema>(name: &str, rpc_method: &str, description: &str) -> AiToolDescriptor {

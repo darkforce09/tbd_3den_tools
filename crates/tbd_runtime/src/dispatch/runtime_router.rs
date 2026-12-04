@@ -6,14 +6,15 @@ use crate::dispatch::rv_extension_framing::{
 use crate::resources::{CallbackBridge, WorldResources};
 use crate::systems::{
     agent_sessions, ai_bridge, assets, chunk_transfer, composition_library, core_lifecycle, editor,
-    lobby_control, mobility, session_control, terrain, ui_automation, vision,
+    external_tools, lobby_control, mobility, session_control, terrain, ui_automation, vision,
 };
 use serde_json::Value;
 use std::sync::Arc;
 use tbd_protocol::wire::subsystem_namespaces::{
     RESERVED_AI_SUBSYSTEMS, SUBSYSTEM_AGENTS, SUBSYSTEM_AI_BRIDGE, SUBSYSTEM_ASSETS,
-    SUBSYSTEM_CHUNK, SUBSYSTEM_CORE, SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_LOBBY,
-    SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION, SUBSYSTEM_TERRAIN, SUBSYSTEM_UI, SUBSYSTEM_VISION,
+    SUBSYSTEM_CHUNK, SUBSYSTEM_CORE, SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_EXT,
+    SUBSYSTEM_LOBBY, SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION, SUBSYSTEM_TERRAIN, SUBSYSTEM_UI,
+    SUBSYSTEM_VISION,
 };
 use tbd_protocol::{ErrorCode, ProtocolError, RequestEnvelope};
 use tbd_storage::DbConfig;
@@ -191,6 +192,9 @@ pub fn dispatch_direct(
         }
         SUBSYSTEM_AGENTS if resources.ai_suite_enabled => {
             agent_sessions::dispatch(resources, action, params)
+        }
+        SUBSYSTEM_EXT if resources.ai_suite_enabled => {
+            external_tools::dispatch(resources, action, params)
         }
         other if RESERVED_AI_SUBSYSTEMS.contains(&other) => Err(ProtocolError::new(
             ErrorCode::SubsystemUnavailable,

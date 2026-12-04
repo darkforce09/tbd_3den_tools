@@ -5,6 +5,7 @@ use crate::resources::ask_ai_event_ring::AskAiEventRing;
 use crate::resources::bridge_rpc_state::BridgeRpcState;
 use crate::resources::chunk_transfer_store::ChunkTransferStore;
 use crate::resources::engine_callbacks::CallbackBridge;
+use crate::resources::external_tool_registry::ExternalToolRegistry;
 use crate::resources::window_input::WindowInputBridge;
 use crate::transport::loopback_http_server::LoopbackHttpServer;
 use parking_lot::RwLock;
@@ -12,8 +13,8 @@ use std::path::PathBuf;
 use tbd_agents::AgentHostHandle;
 use tbd_protocol::wire::subsystem_namespaces::{
     SUBSYSTEM_AGENTS, SUBSYSTEM_AI_BRIDGE, SUBSYSTEM_ASSETS, SUBSYSTEM_CHUNK, SUBSYSTEM_CORE,
-    SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_LOBBY, SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION,
-    SUBSYSTEM_TERRAIN, SUBSYSTEM_UI, SUBSYSTEM_VISION,
+    SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_EXT, SUBSYSTEM_LOBBY, SUBSYSTEM_MOBILITY,
+    SUBSYSTEM_SESSION, SUBSYSTEM_TERRAIN, SUBSYSTEM_UI, SUBSYSTEM_VISION,
 };
 use tbd_storage::{CompositionStore, DbConfig, WorldTileCache};
 use tbd_terrain::TerrainWorld;
@@ -37,6 +38,8 @@ pub struct WorldResources {
     pub bridge_rpc: BridgeRpcState,
     /// Monotonic `"Ask AI"` long-poll event ring.
     pub ask_events: AskAiEventRing,
+    /// External mod AI tools (`ext.*`) registered from SQF.
+    pub external_tools: ExternalToolRegistry,
     /// Synchronous façade over `tbd_agents` ACP hubs & computer-wide session discovery.
     pub agent_host: AgentHostHandle,
     /// Bounded UTF-8 chunk staging store for `chunk.fetch`.
@@ -68,6 +71,7 @@ impl WorldResources {
             terrain_cache,
             bridge_rpc,
             ask_events: AskAiEventRing::new(),
+            external_tools: ExternalToolRegistry::new(),
             agent_host,
             chunks: ChunkTransferStore::new(),
             callbacks,
@@ -95,6 +99,7 @@ impl WorldResources {
                 SUBSYSTEM_UI.to_string(),
                 SUBSYSTEM_LOBBY.to_string(),
                 SUBSYSTEM_AGENTS.to_string(),
+                SUBSYSTEM_EXT.to_string(),
             ]);
         }
         out.sort();

@@ -8,6 +8,7 @@ use crate::resources::WorldResources;
 use crate::resources::env_config::bridge_port_override;
 use crate::transport::http_wire_codec::{
     read_http_request, write_http_empty, write_http_json, write_http_sse_message,
+    write_http_sse_stream_headers, write_sse_event, write_sse_keepalive,
 };
 use crate::transport::mcp_jsonrpc_adapter::handle_mcp_jsonrpc;
 use parking_lot::Mutex;
@@ -226,12 +227,12 @@ fn serve_client(resources: &Arc<WorldResources>, stream: &mut TcpStream) -> std:
         }
         ("GET", "/openapi.json") => {
             let port = resources.bridge_rpc.active_port();
-            let doc = build_openapi_spec_json(port);
+            let doc = build_openapi_spec_json(&resources.external_tools.full_catalog(), port);
             let text = serde_json::to_string_pretty(&doc).unwrap_or_default();
             write_http_json(stream, 200, "OK", &text, &[])
         }
         ("GET", "/tools/openai.json") => {
-            let doc = build_openai_tools_json();
+            let doc = build_openai_tools_json(&resources.external_tools.full_catalog());
             let text = serde_json::to_string_pretty(&doc).unwrap_or_default();
             write_http_json(stream, 200, "OK", &text, &[])
         }
@@ -297,7 +298,12 @@ fn serve_client(resources: &Arc<WorldResources>, stream: &mut TcpStream) -> std:
             }
         },
         ("GET", "/mcp") => {
-            write_http_empty(stream, 405, "Method Not Allowed", &[MCP_SESSION_HEADER])
+            let accept = req.headers.get("accept").map(String::as_str).unwrap_or("");
+            if accept.contains("text/event-stream") {
+                stream_mcp_notifications(resources, stream)
+            } else {
+                write_http_empty(stream, 405, "Method Not Allowed", &[MCP_SESSION_HEADER])
+            }
         }
         ("DELETE", "/mcp") => write_http_empty(stream, 200, "OK", &[MCP_SESSION_HEADER]),
         ("POST", "/rpc") => {
@@ -383,4 +389,36 @@ fn send_result_json(
             write_http_json(stream, code, "Error", &text, &[])
         }
     }
+}
+
+/// Idle interval between SSE keepalive comments on `GET /mcp`.
+const MCP_STREAM_KEEPALIVE_MS: u64 = 15_000;
+
+/// Holds a `GET /mcp` SSE stream open and pushes `notifications/tools/list_changed` whenever the
+/// external tool registry revision bumps. Ends when the peer disconnects or the server restarts.
+fn stream_mcp_notifications(
+    resources: &Arc<WorldResources>,
+    stream: &mut TcpStream,
+) -> std::io::Result<()> {
+    let generation = resources.http_server.current_generation();
+    write_http_sse_stream_headers(stream, &[MCP_SESSION_HEADER])?;
+    let notification = json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/tools/list_changed"
+    })
+    .to_string();
+    let mut revision = resources.external_tools.snapshot().revision;
+    while resources.http_server.current_generation() == generation {
+        let next = resources
+            .external_tools
+            .wait_changed(revision, MCP_STREAM_KEEPALIVE_MS)
+            .revision;
+        if next == revision {
+            write_sse_keepalive(stream)?;
+        } else {
+            revision = next;
+            write_sse_event(stream, &notification)?;
+        }
+    }
+    Ok(())
 }

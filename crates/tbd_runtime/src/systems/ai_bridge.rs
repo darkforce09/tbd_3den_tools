@@ -8,7 +8,8 @@ use std::sync::Arc;
 use tbd_protocol::messages::ai_bridge::{
     BridgeCompleteRequest, BridgeCompleteResponse, BridgeConfigureRequest, BridgePollResponse,
     BridgePushContextRequest, BridgePushContextResponse, BridgePushEventRequest,
-    BridgePushEventResponse, EventsWaitRequest,
+    BridgePushEventResponse, EventsWaitRequest, SetExternalToolsRequest, SetExternalToolsResponse,
+    ToolsChangedWaitRequest,
 };
 use tbd_protocol::{ErrorCode, ProtocolError};
 
@@ -65,6 +66,26 @@ pub fn dispatch(
             let req: EventsWaitRequest = parse_params("ai_bridge.wait_events", params)?;
             let res = resources.ask_events.wait(req.after_seq, req.timeout_ms);
             to_json_val(res)
+        }
+        "set_external_tools" => {
+            let req: SetExternalToolsRequest =
+                parse_params("ai_bridge.set_external_tools", params)?;
+            let (revision, changed, rejected) = resources.external_tools.replace(req.tools);
+            to_json_val(SetExternalToolsResponse {
+                revision,
+                changed,
+                rejected,
+            })
+        }
+        "list_external_tools" => to_json_val(resources.external_tools.snapshot()),
+        "wait_tools_changed" => {
+            let req: ToolsChangedWaitRequest =
+                parse_params("ai_bridge.wait_tools_changed", params)?;
+            to_json_val(
+                resources
+                    .external_tools
+                    .wait_changed(req.since_revision, req.timeout_ms),
+            )
         }
         other => Err(ProtocolError::new(
             ErrorCode::UnknownAction,

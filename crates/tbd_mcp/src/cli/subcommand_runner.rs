@@ -1,10 +1,13 @@
 //! Executes parsed `tbd_mcp` CLI subcommands (`stdio`, `status`, `tools`, `call`, `wait-events`, `help`).
 
 use crate::cli::cli_args::{CliConfig, Subcommand};
-use crate::client::{discover_loopback_instances, loopback_get_json, loopback_rpc};
-use crate::stdio::run_stdio_mcp_loop;
+use crate::client::{
+    discover_loopback_instances, fetch_tool_catalog, loopback_get_json, loopback_rpc,
+};
+use crate::stdio::{SharedOutput, run_stdio_mcp_loop};
 use serde_json::json;
 use std::io::{self, BufReader, Write};
+use std::sync::{Arc, Mutex};
 use tbd_protocol::messages::ai_bridge::DEFAULT_INSTANCE_PORT_SPAN;
 use tbd_protocol::{
     build_mcp_tools_json, build_openai_tools_json, build_openapi_spec_json, resolve_tool_or_method,
@@ -15,10 +18,12 @@ pub(crate) fn run_subcommand(cfg: CliConfig) -> Result<(), i32> {
     match cfg.command {
         Subcommand::StdioMcp => {
             let stdin = io::stdin();
-            let stdout = io::stdout();
             let mut reader = BufReader::new(stdin.lock());
-            let mut writer = stdout.lock();
-            if let Err(e) = run_stdio_mcp_loop(&mut reader, &mut writer, cfg.port) {
+            let output = Arc::new(Mutex::new(SharedOutput {
+                writer: io::stdout(),
+                framing: None,
+            }));
+            if let Err(e) = run_stdio_mcp_loop(&mut reader, &output, cfg.port, true) {
                 eprintln!("[tbd_mcp] fatal stdio error: {e}");
                 return Err(1);
             }
@@ -58,12 +63,13 @@ pub(crate) fn run_subcommand(cfg: CliConfig) -> Result<(), i32> {
             Ok(())
         }
         Subcommand::Tools { openai, openapi } => {
+            let catalog = fetch_tool_catalog(cfg.port);
             let doc = if openapi {
-                build_openapi_spec_json(cfg.port)
+                build_openapi_spec_json(&catalog, cfg.port)
             } else if openai {
-                build_openai_tools_json()
+                build_openai_tools_json(&catalog)
             } else {
-                json!({ "tools": build_mcp_tools_json() })
+                json!({ "tools": build_mcp_tools_json(&catalog) })
             };
             let _ = writeln!(
                 io::stdout().lock(),

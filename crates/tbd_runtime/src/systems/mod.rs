@@ -7,6 +7,7 @@ pub mod chunk_transfer;
 pub mod composition_library;
 pub mod core_lifecycle;
 pub mod editor;
+pub mod external_tools;
 pub mod lobby_control;
 pub mod mobility;
 pub mod png_encoder;

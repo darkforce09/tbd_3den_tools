@@ -1,24 +1,49 @@
 //! `stdio` MCP JSON-RPC 2.0 loop serving `initialize`, `ping`, `tools/list`, `resources/*`,
 //! and forwarding `tools/call` to the live loopback bridge.
 
-use crate::client::{discover_loopback_instances, loopback_rpc};
+use crate::client::{discover_loopback_instances, fetch_tool_catalog, loopback_rpc};
 use crate::stdio::stdio_framing::{read_next_stdio_frame, write_stdio_frame};
+use crate::stdio::tools_changed_watcher::{SharedOutput, spawn_tools_changed_watcher};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use tbd_protocol::messages::ai_bridge::DEFAULT_INSTANCE_PORT_SPAN;
 use tbd_protocol::messages::session_control::ListInstancesRequest;
 use tbd_protocol::{build_mcp_tools_json, resolve_tool_or_method};
 
-/// Runs the blocking `stdio` MCP JSON-RPC loop until stdin closes.
-pub(crate) fn run_stdio_mcp_loop<R: BufRead, W: Write>(
+/// Runs the blocking `stdio` MCP JSON-RPC loop until stdin closes. With `watch_tools` set, a
+/// background thread pushes `notifications/tools/list_changed` through the same `output`.
+pub(crate) fn run_stdio_mcp_loop<R: BufRead, W: Write + Send + 'static>(
     reader: &mut R,
-    writer: &mut W,
+    output: &Arc<Mutex<SharedOutput<W>>>,
+    port: u16,
+    watch_tools: bool,
+) -> io::Result<()> {
+    let stop = Arc::new(AtomicBool::new(false));
+    if watch_tools {
+        spawn_tools_changed_watcher(port, Arc::clone(output), Arc::clone(&stop));
+    }
+    let result = serve_frames(reader, output, port);
+    stop.store(true, Ordering::Relaxed);
+    result
+}
+
+fn serve_frames<R: BufRead, W: Write>(
+    reader: &mut R,
+    output: &Mutex<SharedOutput<W>>,
     port: u16,
 ) -> io::Result<()> {
     while let Some((frame_mode, raw_json)) = read_next_stdio_frame(reader)? {
+        output
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .framing
+            .get_or_insert(frame_mode);
         if let Some(resp_val) = process_mcp_message(&raw_json, port) {
             let serialized = serde_json::to_string(&resp_val).unwrap_or_default();
-            write_stdio_frame(writer, frame_mode, &serialized)?;
+            let mut out = output.lock().unwrap_or_else(|e| e.into_inner());
+            write_stdio_frame(&mut out.writer, frame_mode, &serialized)?;
         }
     }
     Ok(())
@@ -70,7 +95,7 @@ fn process_mcp_message(raw_json: &[u8], port: u16) -> Option<Value> {
                 "result": {
                     "protocolVersion": negotiated,
                     "capabilities": {
-                        "tools": { "listChanged": false },
+                        "tools": { "listChanged": true },
                         "resources": { "subscribe": false, "listChanged": false }
                     },
                     "serverInfo": {
@@ -88,7 +113,7 @@ fn process_mcp_message(raw_json: &[u8], port: u16) -> Option<Value> {
         "tools/list" => Some(json!({
             "jsonrpc": "2.0",
             "id": id,
-            "result": { "tools": build_mcp_tools_with_target_port() }
+            "result": { "tools": build_mcp_tools_with_target_port(port) }
         })),
         "resources/list" => Some(json!({
             "jsonrpc": "2.0",
@@ -251,8 +276,8 @@ fn process_mcp_message(raw_json: &[u8], port: u16) -> Option<Value> {
     }
 }
 
-fn build_mcp_tools_with_target_port() -> Value {
-    let mut tools = build_mcp_tools_json();
+fn build_mcp_tools_with_target_port(port: u16) -> Value {
+    let mut tools = build_mcp_tools_json(&fetch_tool_catalog(port));
     if let Some(arr) = tools.as_array_mut() {
         for tool in arr {
             let is_discovery =

@@ -11,3 +11,6 @@ private _defaultCfg = createHashMapFromArray [
     ["port", 19833]
 ];
 ["ai_bridge.configure", _defaultCfg] call EFUNC(main,callExtension);
+
+// Config-declared external mod tools are available from the main menu on.
+call FUNC(resetExternalTools);

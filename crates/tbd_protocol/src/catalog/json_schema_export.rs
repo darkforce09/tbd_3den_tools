@@ -14,6 +14,8 @@ use crate::messages::ai_bridge::{
     BridgeCompleteRequest, BridgeCompleteResponse, BridgeConfigureRequest, BridgePollResponse,
     BridgePushContextRequest, BridgePushContextResponse, BridgePushEventRequest,
     BridgePushEventResponse, BridgeStatusResponse, EventsWaitRequest, EventsWaitResponse,
+    ExternalToolsResponse, InvokeExternalToolRequest, SetExternalToolsRequest,
+    SetExternalToolsResponse, ToolsChangedWaitRequest,
 };
 use crate::messages::assets::{
     AssetsSearchRequest, AssetsSearchResponse, VehicleSpecRequest, VehicleSpecResponse,
@@ -110,6 +112,16 @@ pub struct IpcProtocolSchemaCatalog {
     pub events_wait_request: EventsWaitRequest,
     /// `ai_bridge.wait_events` response payload.
     pub events_wait_response: EventsWaitResponse,
+    /// `ai_bridge.set_external_tools` request parameters.
+    pub set_external_tools_request: SetExternalToolsRequest,
+    /// `ai_bridge.set_external_tools` response payload.
+    pub set_external_tools_response: SetExternalToolsResponse,
+    /// `ai_bridge.list_external_tools` / `ai_bridge.wait_tools_changed` response payload.
+    pub external_tools_response: ExternalToolsResponse,
+    /// `ai_bridge.wait_tools_changed` request parameters.
+    pub tools_changed_wait_request: ToolsChangedWaitRequest,
+    /// SQF RPC `invoke_external_tool` parameters.
+    pub invoke_external_tool_request: InvokeExternalToolRequest,
     /// `agents.list_providers` request parameters.
     pub list_agent_providers_request: ListAgentProvidersRequest,
     /// `agents.list_providers` response payload.

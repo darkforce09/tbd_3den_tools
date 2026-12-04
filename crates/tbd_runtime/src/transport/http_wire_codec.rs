@@ -188,6 +188,39 @@ pub fn write_http_sse_message(
     stream.flush()
 }
 
+/// Starts an open-ended `text/event-stream` response (no `Content-Length`) for MCP server pushes.
+pub fn write_http_sse_stream_headers(
+    stream: &mut TcpStream,
+    extra_headers: &[(&str, &str)],
+) -> std::io::Result<()> {
+    let mut hdr = String::from(
+        "HTTP/1.1 200 OK\r\n\
+         Content-Type: text/event-stream\r\n\
+         Cache-Control: no-cache\r\n\
+         Access-Control-Allow-Origin: *\r\n\
+         Access-Control-Expose-Headers: Mcp-Session-Id\r\n\
+         Connection: close\r\n",
+    );
+    for &(k, v) in extra_headers {
+        hdr.push_str(&format!("{k}: {v}\r\n"));
+    }
+    hdr.push_str("\r\n");
+    stream.write_all(hdr.as_bytes())?;
+    stream.flush()
+}
+
+/// Writes one SSE `message` event carrying `json_data` on an open stream.
+pub fn write_sse_event(stream: &mut TcpStream, json_data: &str) -> std::io::Result<()> {
+    stream.write_all(format!("event: message\ndata: {json_data}\n\n").as_bytes())?;
+    stream.flush()
+}
+
+/// Writes an SSE comment line so idle streams detect closed peers.
+pub fn write_sse_keepalive(stream: &mut TcpStream) -> std::io::Result<()> {
+    stream.write_all(b": keepalive\n\n")?;
+    stream.flush()
+}
+
 /// Delivers a JSON `POST` payload strictly to a local loopback `http://127.0.0.1:<port>/<path>`
 /// or `http://localhost:<port>/<path>` webhook URL. Non-loopback hosts are rejected.
 pub fn post_loopback_webhook(url: &str, json_body: &str) -> Result<u16, String> {

@@ -1,7 +1,9 @@
 use crate::catalog::{
-    build_ai_tools_catalog, build_openai_tools_json, build_openapi_spec_json,
-    resolve_tool_or_method,
+    build_ai_tools_catalog, build_full_catalog, build_mcp_tools_json, build_openai_tools_json,
+    build_openapi_spec_json, resolve_tool_or_method,
 };
+use crate::messages::ai_bridge::{ExternalToolDescriptor, is_valid_external_tool_name};
+use serde_json::json;
 
 #[test]
 fn resolves_underscored_tool_names_and_dotted_methods() {
@@ -45,11 +47,55 @@ fn every_tool_has_valid_function_name_and_inlined_object_schema() {
         );
     }
 
-    let openai = build_openai_tools_json();
+    let openai = build_openai_tools_json(&catalog);
     assert_eq!(openai["tools"].as_array().unwrap().len(), catalog.len());
 
-    let openapi = build_openapi_spec_json(19833);
+    let openapi = build_openapi_spec_json(&catalog, 19833);
     assert_eq!(openapi["openapi"], "3.1.0");
     assert!(openapi["paths"]["/rpc/terrain_check_los"]["post"].is_object());
     assert!(openapi["paths"]["/rpc/agents_list_sessions"]["post"].is_object());
+}
+
+#[test]
+fn external_tools_merge_into_every_catalog_rendering() {
+    let external = vec![ExternalToolDescriptor {
+        name: "ofcra_spawn_ied".to_string(),
+        description: "Spawn an IED".to_string(),
+        input_schema: json!({"type": "object", "properties": {"pos": {"type": "array"}}}),
+        timeout_s: 10,
+        source: "runtime".to_string(),
+    }];
+    let static_len = build_ai_tools_catalog().len();
+    let catalog = build_full_catalog(&external);
+    assert_eq!(catalog.len(), static_len + 1);
+
+    let ext = catalog.last().unwrap();
+    assert_eq!(ext.name, "ext_ofcra_spawn_ied");
+    assert_eq!(ext.rpc_method, "ext.ofcra_spawn_ied");
+    assert_eq!(resolve_tool_or_method(&ext.name), ext.rpc_method);
+
+    let mcp = build_mcp_tools_json(&catalog);
+    assert_eq!(mcp.as_array().unwrap().len(), catalog.len());
+    assert_eq!(
+        mcp.as_array().unwrap().last().unwrap()["name"],
+        "ext_ofcra_spawn_ied"
+    );
+    let openai = build_openai_tools_json(&catalog);
+    assert_eq!(openai["tools"].as_array().unwrap().len(), catalog.len());
+    let openapi = build_openapi_spec_json(&catalog, 19833);
+    assert_eq!(
+        openapi["paths"]["/rpc/ext_ofcra_spawn_ied"]["post"]["x-rpc-method"],
+        "ext.ofcra_spawn_ied"
+    );
+}
+
+#[test]
+fn external_tool_names_are_lowercase_identifiers_within_length() {
+    assert!(is_valid_external_tool_name("ofcra_spawn_ied"));
+    assert!(is_valid_external_tool_name(&"a".repeat(48)));
+    assert!(!is_valid_external_tool_name(&"a".repeat(49)));
+    assert!(!is_valid_external_tool_name(""));
+    assert!(!is_valid_external_tool_name("Spawn"));
+    assert!(!is_valid_external_tool_name("spawn-ied"));
+    assert!(!is_valid_external_tool_name("spawn.ied"));
 }

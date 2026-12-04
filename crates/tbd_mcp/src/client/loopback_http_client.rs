@@ -5,7 +5,8 @@ use serde_json::Value;
 use std::io::{Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream};
 use std::time::Duration;
-use tbd_protocol::messages::ai_bridge::BridgeStatusResponse;
+use tbd_protocol::catalog::{AiToolDescriptor, build_full_catalog};
+use tbd_protocol::messages::ai_bridge::{BridgeStatusResponse, ExternalToolsResponse};
 use tbd_protocol::messages::session_control::{InstanceSummary, ListInstancesResponse};
 use tbd_protocol::{RequestEnvelope, ResponseEnvelope};
 
@@ -120,4 +121,47 @@ fn loopback_http_exchange(
         .split_once("\r\n\r\n")
         .ok_or_else(|| McpCliError::Transport("malformed HTTP response from bridge".to_string()))?;
     Ok(body_part.to_string())
+}
+
+/// Static tool catalog plus the external mod tools registered on the bridge at `port`.
+/// Falls back to the static catalog when the bridge is unreachable.
+pub(crate) fn fetch_tool_catalog(port: u16) -> Vec<AiToolDescriptor> {
+    build_full_catalog(
+        &fetch_external_tools(port)
+            .map(|r| r.tools)
+            .unwrap_or_default(),
+    )
+}
+
+/// Reads the external tool registry of the bridge at `port`.
+pub(crate) fn fetch_external_tools(port: u16) -> Result<ExternalToolsResponse> {
+    let env = loopback_rpc(port, "ai_bridge.list_external_tools", Value::Null, 2000)?;
+    parse_external_tools(env)
+}
+
+/// Long-polls the bridge at `port` until its external tool revision differs from `since_revision`.
+pub(crate) fn wait_external_tools_changed(
+    port: u16,
+    since_revision: u64,
+    timeout_ms: u64,
+) -> Result<ExternalToolsResponse> {
+    let params = serde_json::json!({ "since_revision": since_revision, "timeout_ms": timeout_ms });
+    let env = loopback_rpc(
+        port,
+        "ai_bridge.wait_tools_changed",
+        params,
+        timeout_ms + 5000,
+    )?;
+    parse_external_tools(env)
+}
+
+fn parse_external_tools(env: ResponseEnvelope) -> Result<ExternalToolsResponse> {
+    if !env.ok {
+        return Err(McpCliError::Transport(format!(
+            "bridge rejected external tool query: {:?}",
+            env.error
+        )));
+    }
+    serde_json::from_value(env.data.unwrap_or(Value::Null))
+        .map_err(|e| McpCliError::Transport(format!("invalid external tool list: {e}")))
 }

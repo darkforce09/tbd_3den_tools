@@ -10,8 +10,10 @@
     Returns: None
 */
 
-if (STATE getOrDefault ["drainingRpc", false]) exitWith {};
-STATE set ["drainingRpc", true];
+// Unscheduled drains finish within one frame, so a guard from an earlier frame means a handler
+// died with a script error; ignoring it keeps the bridge alive and lets that job time out.
+if ((STATE get "drainingRpcFrame") == diag_frameNo) exitWith {};
+STATE set ["drainingRpcFrame", diag_frameNo];
 
 for "_slot" from 1 to 4 do {
     (["ai_bridge.poll", createHashMap] call EFUNC(main,callExtension)) params ["_ok", "_pollRes"];
@@ -54,4 +56,4 @@ for "_slot" from 1 to 4 do {
     ["ai_bridge.complete", _completeReq] call EFUNC(main,callExtension);
 };
 
-STATE set ["drainingRpc", false];
+STATE set ["drainingRpcFrame", -1];

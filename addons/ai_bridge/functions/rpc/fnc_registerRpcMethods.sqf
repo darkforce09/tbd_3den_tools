@@ -37,5 +37,6 @@ STATE set ["rpcMethods", createHashMapFromArray [
     ["lobby_get_state",    QFUNC(lobbyGetState)],
     ["lobby_prepare_slot", QFUNC(lobbyPrepareSlot)],
     ["lobby_confirm_slot", QFUNC(lobbyConfirmSlot)],
-    ["lobby_continue",     QFUNC(lobbyContinue)]
+    ["lobby_continue",     QFUNC(lobbyContinue)],
+    ["invoke_external_tool", QFUNC(rpcInvokeExternalTool)]
 ]];

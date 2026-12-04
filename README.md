@@ -60,6 +60,47 @@ Zero-Python, map-agnostic, modset-agnostic tactical planning engine hosted direc
 2.  **Ask AI**: Right-click anywhere in 3DEN and open **Ask AI**, press `Ctrl+Shift+A`, or use **TBD Tools > AI Bridge & Tactical Planner** to queue a contextual prompt with cursor coordinates, slope, surface, hovered entity, and 50m cover telemetry.
 3.  **Connect an MCP Client**: Point your MCP client at `http://127.0.0.1:19833/mcp` (Streamable HTTP) or run `tbd_mcp.exe` (Windows) / `./tbd_mcp` (Linux/Proton) as a `stdio` MCP server (`--port 19833`).
 
+## External Mod Tool SDK
+
+Other mods can add their own AI tools without depending on `@tbd_3den_tools`. When `@tbd_3den_tools` is loaded, every tool shows up as `ext_<name>` in MCP `tools/list` (both `/mcp` and `tbd_mcp`, so ACP agents see it too), `GET /tools/openai.json`, `GET /openapi.json`, and `POST /rpc/ext_<name>`. MCP clients receive `notifications/tools/list_changed` when the set changes. Without `@tbd_3den_tools` the declarations below are inert. Do **not** add `tbd_3den_tools_*` to `requiredAddons`.
+
+**Declare in config** (always present, from the main menu on):
+
+```cpp
+class CfgTBDTools {
+    class mymod_spawn_ied {                                   // tool name: ^[a-z0-9_]{1,48}$ -> ext_mymod_spawn_ied
+        description = "Spawn an IED at a world position";
+        function = "mymod_fnc_spawnIed";                      // global code variable, called as [_args]
+        inputSchemaFile = "\mymod\addons\ied\spawn_ied.json"; // or inputSchema = "{""type"":""object"",...}"
+        timeout = 10;                                         // optional, seconds, 1..25
+    };
+};
+```
+
+**Register at runtime** (lives until the next mission or 3DEN load), from the mod's XEH `postInit` or later. `CBA_fnc_localEvent` does nothing when `@tbd_3den_tools` is absent:
+
+```sqf
+["tbd_3den_tools_registerTool", [
+    "mymod_spawn_ied",                 // name
+    "Spawn an IED at a world position", // description
+    _schema,                           // JSON string or HashMap; "" = no arguments
+    "mymod_fnc_spawnIed",              // function name or {code}
+    10                                 // optional timeout in seconds
+]] call CBA_fnc_localEvent;
+["tbd_3den_tools_unregisterTool", ["mymod_spawn_ied"]] call CBA_fnc_localEvent;
+```
+
+**Handler contract:**
+- It is called as `[_args] call _handler`, where `_args` is a HashMap of the AI client's arguments.
+- It runs unscheduled on the main thread, so `sleep` and `waitUntil` are not allowed.
+- It returns any JSON-serializable value; `nil` becomes `{}`. `throw "reason"` returns a tool error.
+- If a handler crashes with a script error or runs past its `timeout`, the call fails and the bridge keeps working.
+
+**Rules:**
+- The schema must be a JSON object with `"type": "object"`.
+- The name is lowercased. When two mods register the same name, the last one wins and the RPT logs a warning.
+- Invalid tools are skipped and logged to the RPT as `[TBD 3den Tools] External tool '<name>' ... rejected`.
+
 ## Building from Source
 
 Modular CBA/XEH SQF addons live under `addons/` (`main`, `cso`, `library`, `ai_bridge`), CBA compile-time macro headers in `include/x/cba/`, the modular Rust ECS workspace in `crates/` (`tbd_protocol`, `tbd_storage`, `tbd_terrain`, `tbd_mobility`, `tbd_sweet_markers`, `tbd_agents`, `tbd_runtime`, `tbd_extension`, `tbd_mcp`) with verifier `tools/xtask`, committed JSON Schemas in `schemas/` (`ipc_protocol.schema.json`, `ai_tools.schema.json`), and HEMTT packaging in `.hemtt/`. The Rust toolchain is pinned in `rust-toolchain.toml` and installed automatically by `rustup`.
@@ -124,6 +165,17 @@ hemtt publish              # Build a signed release and upload to Steam Workshop
 1.  Subscribe to and enable **`@CBA_A3`** in the Arma 3 Launcher.
 2.  Download and extract the CI workflow's `tbd_3den_tools` artifact, or copy `.hemttout/build/` into a local `@tbd_3den_tools` folder.
 3.  Add `@tbd_3den_tools` to the Arma 3 Launcher as a local mod and enable it alongside `@CBA_A3`. Keep `tbd_3den_tools_x64.dll` and `tbd_mcp.exe` at the mod root alongside `mod.cpp` and `addons/`. If Windows blocks the binaries, right-click them, open **Properties**, and check **Unblock**.
+
+## Roadmap
+
+Deterministic, mod-agnostic 3DEN & Arma 3 agent interaction (reflecting live `configFile` / `Cfg3DEN` / UI state as structured JSON without hardcoding vanilla-only items or requiring screenshots to read UI state):
+
+- [ ] **Dynamic 3DEN Menu Bar & Toolbar Reflection**: Discover and invoke any vanilla or modded entry in `Display3DEN` (`MenuStrip`, submenus such as `Attributes > General / Environment / Multiplayer / Performance / <Modded>`, and top toolbar actions) dynamically from merged config and live controls.
+- [ ] **Mod-Agnostic Asset Browser & Robust Placement/Rotation**: Reflect the live right-sidebar Asset Browser (edit modes, side submodes, and modded units/modules/props/markers trees) and provide deterministic, `Ctrl+Z`-safe placement, icon/tree refresh, terrain-snap, and 3D rotation helpers that avoid vanilla `create3DENEntity` / rotation quirks.
+- [ ] **Structured `Cfg3DEN` Attribute Inspection & Editing**: Enumerate mission-level and entity/group/module/trigger/marker attribute categories (vanilla and modded) with labels, control types, allowed values, and current checked/selected states via `Cfg3DEN` + `get3DENMissionAttribute`/`set3DENMissionAttribute`/`get3DENAttribute`/`set3DENAttribute`, with a live `Display3DENEditAttributes` (`IDD 317`) fallback for custom scripted mod controls.
+- [ ] **Per-Screen Deterministic Subsystems & Standardization**: Add dedicated `WorldResources` subsystems for Arma 3's remaining core screens (Main Menu, Server Browser, Pause/Interrupt, Video/Audio/Game/Controls settings, and CBA Addon Options) alongside `lobby.*` and `editor.*`, then standardize shared state/action schemas across all screen subsystems.
+- [ ] **Character Control & Automated QA (`player.*`)**: Control the live player unit (movement/walk-into-geometry probing, stance `STAND`/`CROUCH`/`PRONE`, aim/optics/weapon direction, interact/actions) and read structured QA telemetry (`eyePos`, `velocity`, `getAllHitPointsDamage` / `HandleDamage` contact deltas, collision/walk-through detection, and stance-accurate `eyePos`/`weaponDirection` LOS & shoot-over-cover checks paired with first-person `vision_screenshot`).
+- [ ] **Agent Skills (`SKILL.md`)**: Ship concise, reusable agent skills covering `tbd_mcp` multi-instance workflows (launching/discovering Arma 3 instances, deterministic MP lobby slotting & continue, 3DEN menu/asset/attribute editing, SQF evaluation, RPT log verification, and screenshot-assisted playtesting).
 
 ## Credits
 

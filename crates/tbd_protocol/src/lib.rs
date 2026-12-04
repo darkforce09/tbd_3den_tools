@@ -14,8 +14,9 @@ mod tests;
 
 pub use catalog::{
     AiToolDescriptor, EmptyToolParams, IpcProtocolSchemaCatalog, build_ai_tools_catalog,
-    build_mcp_tools_json, build_openai_tools_json, build_openapi_spec_json,
-    generate_ai_tools_schema_json, generate_protocol_schema_json, resolve_tool_or_method,
+    build_full_catalog, build_mcp_tools_json, build_openai_tools_json, build_openapi_spec_json,
+    external_tool_descriptors, generate_ai_tools_schema_json, generate_protocol_schema_json,
+    resolve_tool_or_method,
 };
 pub use error::ProtocolError;
 pub use wire::{

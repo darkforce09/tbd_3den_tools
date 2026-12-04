@@ -2560,6 +2560,63 @@
       ],
       "type": "object"
     },
+    "ExternalToolDescriptor": {
+      "description": "One AI tool registered by an external mod.",
+      "properties": {
+        "description": {
+          "description": "Action-oriented description for LLM tool selection.",
+          "type": "string"
+        },
+        "input_schema": {
+          "description": "JSON Schema of the tool arguments; must be an object schema (`\"type\": \"object\"`)."
+        },
+        "name": {
+          "description": "Author tool name (`^[a-z0-9_]{1,48}$`), exposed as `ext_<name>`.",
+          "type": "string"
+        },
+        "source": {
+          "default": "",
+          "description": "Where the tool came from: `CfgTBDTools` class path or `runtime`.",
+          "type": "string"
+        },
+        "timeout_s": {
+          "default": 10,
+          "description": "SQF handler timeout in seconds (clamped to `1..=25`).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "description",
+        "input_schema",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ExternalToolsResponse": {
+      "description": "Response payload for `ai_bridge.list_external_tools` and `ai_bridge.wait_tools_changed`.",
+      "properties": {
+        "revision": {
+          "description": "Registry revision; bumps whenever the tool set changes.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tools": {
+          "description": "Currently registered external tools.",
+          "items": {
+            "$ref": "#/definitions/ExternalToolDescriptor"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "revision",
+        "tools"
+      ],
+      "type": "object"
+    },
     "FindLzsRequest": {
       "description": "Request parameters for `mobility.find_lzs`.",
       "properties": {
@@ -3482,6 +3539,23 @@
         "pid",
         "port",
         "world_name"
+      ],
+      "type": "object"
+    },
+    "InvokeExternalToolRequest": {
+      "description": "Request parameters for the SQF RPC `invoke_external_tool`.",
+      "properties": {
+        "args": {
+          "default": null,
+          "description": "Tool arguments as received from the AI client."
+        },
+        "tool": {
+          "description": "Author tool name (without the `ext_` prefix).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool"
       ],
       "type": "object"
     },
@@ -6206,6 +6280,48 @@
       ],
       "type": "object"
     },
+    "SetExternalToolsRequest": {
+      "description": "Request parameters for `ai_bridge.set_external_tools`: the complete current tool set.",
+      "properties": {
+        "tools": {
+          "default": [],
+          "description": "Every registered external tool; replaces the previous set.",
+          "items": {
+            "$ref": "#/definitions/ExternalToolDescriptor"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SetExternalToolsResponse": {
+      "description": "Response payload for `ai_bridge.set_external_tools`.",
+      "properties": {
+        "changed": {
+          "description": "`true` when the set differed from the previous one.",
+          "type": "boolean"
+        },
+        "rejected": {
+          "default": [],
+          "description": "Tools dropped by validation, as `\"<name>: <reason>\"`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "description": "Registry revision after the update.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "changed",
+        "revision"
+      ],
+      "type": "object"
+    },
     "SetFocusZoneRequest": {
       "description": "Request parameters for `editor.set_focus_zone`.",
       "properties": {
@@ -7047,6 +7163,26 @@
         "tile_x",
         "tile_y"
       ],
+      "type": "object"
+    },
+    "ToolsChangedWaitRequest": {
+      "description": "Request parameters for `ai_bridge.wait_tools_changed` (long-poll).",
+      "properties": {
+        "since_revision": {
+          "default": 0,
+          "description": "Return as soon as the registry revision differs from this value.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "default": 15000,
+          "description": "Maximum wait in milliseconds (capped at 30000).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
       "type": "object"
     },
     "TranscriptEntryDto": {
@@ -8216,6 +8352,14 @@
       ],
       "description": "`editor.export_swt` response payload."
     },
+    "external_tools_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ExternalToolsResponse"
+        }
+      ],
+      "description": "`ai_bridge.list_external_tools` / `ai_bridge.wait_tools_changed` response payload."
+    },
     "find_lzs_request": {
       "allOf": [
         {
@@ -8327,6 +8471,14 @@
         }
       ],
       "description": "`editor.inspect_zone` response payload."
+    },
+    "invoke_external_tool_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/InvokeExternalToolRequest"
+        }
+      ],
+      "description": "SQF RPC `invoke_external_tool` parameters."
     },
     "list_agent_providers_request": {
       "allOf": [
@@ -8592,6 +8744,22 @@
       ],
       "description": "`agents.set_mode` request parameters."
     },
+    "set_external_tools_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SetExternalToolsRequest"
+        }
+      ],
+      "description": "`ai_bridge.set_external_tools` request parameters."
+    },
+    "set_external_tools_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SetExternalToolsResponse"
+        }
+      ],
+      "description": "`ai_bridge.set_external_tools` response payload."
+    },
     "set_focus_zone_request": {
       "allOf": [
         {
@@ -8655,6 +8823,14 @@
         }
       ],
       "description": "`agents.stop_session` response payload."
+    },
+    "tools_changed_wait_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ToolsChangedWaitRequest"
+        }
+      ],
+      "description": "`ai_bridge.wait_tools_changed` request parameters."
     },
     "ui_interact_request": {
       "allOf": [
@@ -8812,6 +8988,7 @@
     "events_wait_response",
     "export_swt_request",
     "export_swt_response",
+    "external_tools_response",
     "find_lzs_request",
     "find_lzs_response",
     "find_overwatch_request",
@@ -8826,6 +9003,7 @@
     "inspect_display_response",
     "inspect_zone_request",
     "inspect_zone_response",
+    "invoke_external_tool_request",
     "list_agent_providers_request",
     "list_agent_providers_response",
     "list_agent_sessions_request",
@@ -8859,6 +9037,8 @@
     "session_status_response",
     "set_agent_config_request",
     "set_agent_mode_request",
+    "set_external_tools_request",
+    "set_external_tools_response",
     "set_focus_zone_request",
     "set_focus_zone_response",
     "solve_route_request",
@@ -8867,6 +9047,7 @@
     "start_agent_session_response",
     "stop_agent_session_request",
     "stop_agent_session_response",
+    "tools_changed_wait_request",
     "ui_interact_request",
     "ui_interact_response",
     "upload_tiles_request",

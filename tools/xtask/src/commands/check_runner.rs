@@ -12,7 +12,7 @@ pub(crate) fn run_cli(args: &[String]) -> Result<(), String> {
             println!(
                 "Usage: cargo xtask check <laws|fmt|clippy|test|all>\n\n\
                  Commands:\n  \
-                   check laws    Verify crate anatomy, dependency firewalls, layout, length caps, env config, docs, tests\n  \
+                   check laws    Verify crate anatomy, dependency firewalls, layout, length caps, env config, docs, tests, SQF addon laws, SQF RPC contract\n  \
                    check fmt     Run cargo fmt --all --check\n  \
                    check clippy  Run cargo clippy --workspace --all-targets --locked -- -D warnings\n  \
                    check test    Run cargo test --workspace --locked\n  \

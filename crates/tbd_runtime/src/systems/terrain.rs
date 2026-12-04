@@ -78,10 +78,61 @@ pub fn dispatch(
                     max_y + 64.0,
                 );
             }
-            let results = {
+            let mut results = {
                 let world = resources.terrain_world.read();
                 evaluate_los_batch(&world, &queries, req.include_trees)
             };
+            if resources.bridge_rpc.is_eden_live() && queries.len() <= 64 {
+                let sqf_rays: Vec<[f64; 6]> = queries
+                    .iter()
+                    .map(|q| {
+                        [
+                            q.from_xy[0],
+                            q.from_xy[1],
+                            q.observer_h_agl,
+                            q.to_xy[0],
+                            q.to_xy[1],
+                            q.target_h_agl,
+                        ]
+                    })
+                    .collect();
+                if let Ok(eng) = resources.bridge_rpc.call_sqf(
+                    "check_los",
+                    json!({
+                        "rays": sqf_rays,
+                        "include_trees": req.include_trees
+                    }),
+                    Duration::from_secs(6),
+                ) && let Some(arr) = eng.get("results").and_then(|v| v.as_array())
+                {
+                    for (r_out, eng_item) in results.iter_mut().zip(arr.iter()) {
+                        if let Some(clear) = eng_item.get("clear").and_then(|v| v.as_bool()) {
+                            r_out.clear = clear;
+                        }
+                        if let Some(vis) = eng_item.get("visibility").and_then(|v| v.as_f64()) {
+                            r_out.visibility = vis;
+                        }
+                        if let Some(bt) = eng_item.get("blocker_type").and_then(|v| v.as_str()) {
+                            r_out.blocker_type = bt.to_string();
+                        }
+                        if let Some(bm) = eng_item.get("blocker_model").and_then(|v| v.as_str())
+                            && !bm.is_empty()
+                        {
+                            r_out.blocker_name = bm.to_string();
+                        }
+                        if let Some(hp) = eng_item.get("hit_pos_asl").and_then(|v| v.as_array())
+                            && hp.len() >= 3
+                        {
+                            r_out.hit_pos_asl = [
+                                hp[0].as_f64().unwrap_or(r_out.hit_pos_asl[0]),
+                                hp[1].as_f64().unwrap_or(r_out.hit_pos_asl[1]),
+                                hp[2].as_f64().unwrap_or(r_out.hit_pos_asl[2]),
+                            ];
+                        }
+                        r_out.source = "engine_and_cache".to_string();
+                    }
+                }
+            }
             to_json_val(CheckLosResponse { results })
         }
         "viewshed" => {
@@ -199,7 +250,7 @@ pub fn ensure_world_initialized(resources: &WorldResources) -> Result<(), Protoc
     let val =
         resources
             .bridge_rpc
-            .call_sqf("scan_world_init", json!({}), Duration::from_secs(12))?;
+            .call_sqf("collect_world_init", json!({}), Duration::from_secs(12))?;
     if let Ok(payload) = serde_json::from_value::<WorldInitPayload>(val) {
         let _ = init_world(resources, payload);
     }

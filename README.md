@@ -103,7 +103,7 @@ If you modify IPC protocol or AI tool types in `crates/tbd_protocol`, regenerate
 UPDATE_SCHEMA=1 cargo test -p tbd_protocol --locked
 ```
 
-The CI workflow (`.github/workflows/ci.yml`) runs Rust formatting, Clippy, unit/migration/schema/mobility/bridge tests, `hemtt check` (`1.23.1`), and `./build.sh` on Linux, and builds and uploads the `@tbd_3den_tools` Windows mod artifact (`tbd_3den_tools`) on Windows.
+The CI workflow (`.github/workflows/ci.yml`) runs Rust formatting, `cargo xtask check laws` (Rust crate boundaries, SQF addon layering, and SQF <-> Rust RPC contract parity), Clippy, unit/migration/schema/mobility/bridge tests, `hemtt check` (`1.23.1`), and `./build.sh` on Linux, and builds and uploads the `@tbd_3den_tools` Windows mod artifact (`tbd_3den_tools`) on Windows.
 
 ## Installation
 

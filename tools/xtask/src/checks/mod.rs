@@ -1,4 +1,5 @@
-//! Architectural law verification suite invoked by `cargo xtask check laws`.
+//! Architectural law verification suite invoked by `cargo xtask check laws`: Rust crate laws
+//! plus SQF addon layout, role firewalls, state ownership, addon DAG, and the SQF RPC contract.
 
 pub(crate) mod cargo_manifest_parser;
 pub(crate) mod central_env_config;
@@ -7,6 +8,10 @@ pub(crate) mod crate_readme_and_docs;
 pub(crate) mod crate_tiers_and_firewalls;
 pub(crate) mod file_length_limits;
 pub(crate) mod module_layout_rules;
+pub(crate) mod sqf_addon_layout;
+pub(crate) mod sqf_layer_firewalls;
+pub(crate) mod sqf_rpc_contract;
+pub(crate) mod sqf_source_scanner;
 pub(crate) mod test_reachability;
 
 use cargo_manifest_parser::load_workspace_manifests;
@@ -24,10 +29,13 @@ pub(crate) fn run_all_laws(root: &Path) -> Result<(), String> {
     file_length_limits::check(root, &manifests, &mut errors);
     central_env_config::check(root, &manifests, &mut errors);
     test_reachability::check(root, &manifests, &mut errors);
+    sqf_addon_layout::check(root, &mut errors);
+    sqf_layer_firewalls::check(root, &mut errors);
+    sqf_rpc_contract::check(root, &mut errors);
 
     if errors.is_empty() {
         println!(
-            "xtask check laws: OK ({} workspace members verified across 7 law suites)",
+            "xtask check laws: OK ({} workspace members verified across 10 law suites, including SQF addons)",
             manifests.len()
         );
         Ok(())

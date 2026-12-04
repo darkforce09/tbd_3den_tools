@@ -55,9 +55,9 @@ if (isClass _namesCfg) then {
                 ["name", _dispName],
                 ["kind", _lType],
                 ["pos_xy_asl", [
-                    (round (_lx * 10)) / 10,
-                    (round (_ly * 10)) / 10,
-                    (round (_lz * 10)) / 10
+                    ROUND_TO(_lx,10),
+                    ROUND_TO(_ly,10),
+                    ROUND_TO(_lz,10)
                 ]],
                 ["radius_a_m", getNumber (_x >> "radiusA")],
                 ["radius_b_m", getNumber (_x >> "radiusB")]
@@ -91,9 +91,9 @@ private _surfClasses = "true" configClasses (configFile >> "CfgSurfaces");
         private _idx = count _surfaces;
         _surfaces pushBack (createHashMapFromArray [
             ["name", _sName],
-            ["rough", (round (_rough * 1000)) / 1000],
-            ["max_speed_coef", (round (_maxCoef * 1000)) / 1000],
-            ["mu_lat", (round (_muLat * 1000)) / 1000],
+            ["rough", ROUND_TO(_rough,1000)],
+            ["max_speed_coef", ROUND_TO(_maxCoef,1000)],
+            ["mu_lat", ROUND_TO(_muLat,1000)],
             ["is_water", false]
         ]);
         _surfLookup set [toLowerANSI ("#" + _sName), _idx];
@@ -123,7 +123,7 @@ if (count _ilsPos >= 2 && {((_ilsPos select 0) > 1) || {(_ilsPos select 1) > 1}}
     _airports pushBack (createHashMapFromArray [
         ["name", format ["%1 Main Airfield", _wName]],
         ["pos_xy_asl", [_ax, _ay, getTerrainHeightASL [_ax, _ay]]],
-        ["heading_deg", (round (_hdg * 10)) / 10]
+        ["heading_deg", ROUND_TO(_hdg,10)]
     ]);
 };
 
@@ -144,7 +144,7 @@ if (isClass _secAirCfg) then {
             _airports pushBack (createHashMapFromArray [
                 ["name", configName _x],
                 ["pos_xy_asl", [_sx, _sy, getTerrainHeightASL [_sx, _sy]]],
-                ["heading_deg", (round (_sHdg * 10)) / 10]
+                ["heading_deg", ROUND_TO(_sHdg,10)]
             ]);
         };
     } forEach ("true" configClasses _secAirCfg);
@@ -179,18 +179,10 @@ if (count _seedCities > 12) then {
             if (!_isPed && {(_mapType in ["MAIN ROAD", "ROAD"]) || {_isBridge}}) then {
                 _arterialRoads pushBack (createHashMapFromArray [
                     ["road_type", _mapType],
-                    ["width_m", (round (_rWidth * 10)) / 10],
+                    ["width_m", ROUND_TO(_rWidth,10)],
                     ["is_bridge", _isBridge],
-                    ["beg_xy_asl", [
-                        (round ((_begPos select 0) * 10)) / 10,
-                        (round ((_begPos select 1) * 10)) / 10,
-                        (round ((_begPos select 2) * 10)) / 10
-                    ]],
-                    ["end_xy_asl", [
-                        (round ((_endPos select 0) * 10)) / 10,
-                        (round ((_endPos select 1) * 10)) / 10,
-                        (round ((_endPos select 2) * 10)) / 10
-                    ]]
+                    ["beg_xy_asl", (_begPos apply { ROUND_TO(_x,10) })],
+                    ["end_xy_asl", (_endPos apply { ROUND_TO(_x,10) })]
                 ]);
             };
         };

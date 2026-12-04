@@ -29,17 +29,7 @@ private _createdIds = [];
 private _createdPolys = [];
 
 collect3DENHistory {
-    // Locate or create the dedicated "[TBD AI Overlay]" 3DEN layer.
-    private _layerId = -1;
-    {
-        if (((_x get3DENAttribute "name") param [0, ""]) == "[TBD AI Overlay]") exitWith {
-            _layerId = _x;
-        };
-    } forEach (all3DENEntities param [6, []]);
-
-    if (_layerId < 0) then {
-        _layerId = -1 add3DENLayer "[TBD AI Overlay]";
-    };
+    private _layerId = ["[TBD AI Overlay]"] call FUNC(getOrCreateLayer);
 
     // 1. Create 3DEN icon & area markers with strict icon-scale clamping.
     {

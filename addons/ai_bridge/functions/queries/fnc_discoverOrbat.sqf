@@ -66,7 +66,7 @@ private _orbat = [];
                 ["unit_count", _uCnt],
                 ["vehicle_assignment", _vehDesc],
                 ["task_summary", format ["Grid [%1, %2]", round ((_p select 0) / 100), round ((_p select 1) / 100)]],
-                ["anchor_xy", [(round ((_p select 0) * 10)) / 10, (round ((_p select 1) * 10)) / 10]]
+                ["anchor_xy", [ROUND_TO(_p select 0,10), ROUND_TO(_p select 1,10)]]
             ]);
         };
     };

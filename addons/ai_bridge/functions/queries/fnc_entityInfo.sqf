@@ -39,9 +39,5 @@ if (_ent isEqualType objNull && {!isNull _ent}) then {
 
 createHashMapFromArray [
     ["class_name", _cls],
-    ["pos_xy_asl", [
-        (round ((_posAsl select 0) * 100)) / 100,
-        (round ((_posAsl select 1) * 100)) / 100,
-        (round ((_posAsl select 2) * 100)) / 100
-    ]]
+    ["pos_xy_asl", (_posAsl apply { ROUND_TO(_x,100) })]
 ]

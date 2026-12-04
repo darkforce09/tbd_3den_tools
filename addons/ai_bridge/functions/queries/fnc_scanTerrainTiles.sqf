@@ -95,18 +95,10 @@ private _outTiles = [];
             if (_mx >= (_ox - 32) && {_mx <= (_ox + _tileSize + 32)} && {_my >= (_oy - 32)} && {_my <= (_oy + _tileSize + 32)}) then {
                 _roads pushBack (createHashMapFromArray [
                     ["road_type", [_mapType, "TRACK"] select (_mapType == "")],
-                    ["width_m", (round (_rWidth * 10)) / 10],
+                    ["width_m", ROUND_TO(_rWidth,10)],
                     ["is_bridge", _isBridge],
-                    ["beg_xy_asl", [
-                        (round ((_begPos select 0) * 10)) / 10,
-                        (round ((_begPos select 1) * 10)) / 10,
-                        (round ((_begPos select 2) * 10)) / 10
-                    ]],
-                    ["end_xy_asl", [
-                        (round ((_endPos select 0) * 10)) / 10,
-                        (round ((_endPos select 1) * 10)) / 10,
-                        (round ((_endPos select 2) * 10)) / 10
-                    ]]
+                    ["beg_xy_asl", (_begPos apply { ROUND_TO(_x,10) })],
+                    ["end_xy_asl", (_endPos apply { ROUND_TO(_x,10) })]
                 ]);
             };
         };
@@ -183,14 +175,14 @@ private _outTiles = [];
                 ["category", _cat],
                 ["name", [_mName, _cls] select (_cls != "")],
                 ["pos_xy_asl", [
-                    (round (_px * 100)) / 100,
-                    (round (_py * 100)) / 100,
-                    (round ((_pAsl select 2) * 100)) / 100
+                    ROUND_TO(_px,100),
+                    ROUND_TO(_py,100),
+                    ROUND_TO(_pAsl select 2,100)
                 ]],
-                ["radius_m", (round (_rad * 100)) / 100],
-                ["phys_radius_m", (round (_physRad * 100)) / 100],
-                ["height_m", (round ((_dz max 0.5) * 100)) / 100],
-                ["yaw_deg", (round ((getDir _x) * 10)) / 10],
+                ["radius_m", ROUND_TO(_rad,100)],
+                ["phys_radius_m", ROUND_TO(_physRad,100)],
+                ["height_m", ROUND_TO(_dz max 0.5,100)],
+                ["yaw_deg", ROUND_TO(getDir _x,10)],
                 ["enterable_positions", _bPosCnt]
             ]);
         };
@@ -213,14 +205,14 @@ private _outTiles = [];
                 ["category", "mission_object"],
                 ["name", typeOf _x],
                 ["pos_xy_asl", [
-                    (round (_mx * 100)) / 100,
-                    (round (_my * 100)) / 100,
-                    (round ((_mp select 2) * 100)) / 100
+                    ROUND_TO(_mx,100),
+                    ROUND_TO(_my,100),
+                    ROUND_TO(_mp select 2,100)
                 ]],
-                ["radius_m", (round (_rad * 100)) / 100],
-                ["phys_radius_m", (round (_rad * 100)) / 100],
-                ["height_m", (round ((_dz max 1.0) * 100)) / 100],
-                ["yaw_deg", (round ((getDir _x) * 10)) / 10],
+                ["radius_m", ROUND_TO(_rad,100)],
+                ["phys_radius_m", ROUND_TO(_rad,100)],
+                ["height_m", ROUND_TO(_dz max 1.0,100)],
+                ["yaw_deg", ROUND_TO(getDir _x,10)],
                 ["enterable_positions", count (_x buildingPos -1)]
             ]);
         };

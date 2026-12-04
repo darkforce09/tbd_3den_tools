@@ -46,11 +46,7 @@ private _results = [];
 
         if (_incTrees || {!_isFoliage}) exitWith {
             _clear = false;
-            _hitPos = [
-                (round ((_iPos select 0) * 100)) / 100,
-                (round ((_iPos select 1) * 100)) / 100,
-                (round ((_iPos select 2) * 100)) / 100
-            ];
+            _hitPos = (_iPos apply { ROUND_TO(_x,100) });
             if (isNull _objRef) then {
                 _bType = "terrain";
             } else {
@@ -76,7 +72,7 @@ private _results = [];
 
     _results pushBack (createHashMapFromArray [
         ["clear", _clear],
-        ["visibility", (round (_vis * 1000)) / 1000],
+        ["visibility", ROUND_TO(_vis,1000)],
         ["blocker_type", _bType],
         ["blocker_model", _bModel],
         ["hit_pos_asl", _hitPos]

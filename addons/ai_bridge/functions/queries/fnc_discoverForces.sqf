@@ -47,7 +47,7 @@ private _sideB = [];
             ["label", _disp],
             ["side", _sStr],
             ["class_name", _cls],
-            ["start_xy", [(round ((_p select 0) * 10)) / 10, (round ((_p select 1) * 10)) / 10]],
+            ["start_xy", [ROUND_TO(_p select 0,10), ROUND_TO(_p select 1,10)]],
             ["count", 1]
         ];
 
@@ -72,7 +72,7 @@ private _sideB = [];
             ["label", format ["%1 (Foot)", _gId]],
             ["side", _sStr],
             ["class_name", typeOf _ldr],
-            ["start_xy", [(round ((_p select 0) * 10)) / 10, (round ((_p select 1) * 10)) / 10]],
+            ["start_xy", [ROUND_TO(_p select 0,10), ROUND_TO(_p select 1,10)]],
             ["count", (count (units _x)) max 1]
         ];
         if (_sStr == "WEST" && {count _sideA < 12}) then {

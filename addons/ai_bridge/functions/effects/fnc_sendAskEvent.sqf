@@ -41,39 +41,7 @@ private _cursorBundle = STATE get "askDialogCursor";
 STATE deleteAt "askDialogCursor";
 
 if (isNil "_cursorBundle" || {!(_cursorBundle isEqualType createHashMap)}) then {
-    private _rcSnap = STATE get "lastRightClick";
-    private _cAsl = [0, 0, 0];
-    private _mOpen = false;
-    if (!isNil "_rcSnap" && {_rcSnap isEqualType []} && {count _rcSnap >= 4} && {(diag_tickTime - (_rcSnap select 3)) <= 4.0}) then {
-        _cAsl = _rcSnap select 1;
-        _mOpen = _rcSnap select 2;
-    } else {
-        disableSerialization;
-        private _disp = findDisplay 313;
-        private _mapCtrl = if (!isNull _disp) then { _disp displayCtrl 51 } else { controlNull };
-        _mOpen = !isNull _mapCtrl && {ctrlShown _mapCtrl};
-        if (_mOpen) then {
-            private _w2 = _mapCtrl ctrlMapScreenToWorld getMousePosition;
-            private _wx = _w2 param [0, 0];
-            private _wy = _w2 param [1, 0];
-            _cAsl = [_wx, _wy, getTerrainHeightASL [_wx, _wy]];
-        } else {
-            _cAsl = AGLToASL (screenToWorld getMousePosition);
-        };
-    };
-    private _cx0 = _cAsl select 0;
-    private _cy0 = _cAsl select 1;
-    private _nrm0 = surfaceNormal [_cx0, _cy0];
-    _cursorBundle = createHashMapFromArray [
-        ["pos_xy_asl", [
-            (round (_cx0 * 100)) / 100,
-            (round (_cy0 * 100)) / 100,
-            (round ((_cAsl select 2) * 100)) / 100
-        ]],
-        ["slope_deg", (round ((acos ((_nrm0 param [2, 1]) max -1 min 1)) * 10)) / 10],
-        ["surface_type", surfaceType [_cx0, _cy0]],
-        ["map_open", _mOpen]
-    ];
+    _cursorBundle = [false] call FUNC(collectCursorSnapshot);
 };
 
 private _posAsl = _cursorBundle getOrDefault ["pos_xy_asl", [0, 0, 0]];
@@ -109,7 +77,7 @@ private _liveCtx = call FUNC(pushContext);
 
 private _ev = createHashMapFromArray [
     ["seq", 0],
-    ["tick_time", (round (diag_tickTime * 100)) / 100],
+    ["tick_time", ROUND_TO(diag_tickTime,100)],
     ["world_name", worldName],
     ["mission_name", missionName],
     ["prompt", _trimmed],

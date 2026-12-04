@@ -33,5 +33,9 @@ STATE set ["rpcMethods", createHashMapFromArray [
     ["eval_sqf",           QFUNC(evalSqf)],
     ["list_displays",      QFUNC(listDisplays)],
     ["inspect_display",    QFUNC(inspectDisplay)],
-    ["ui_interact",        QFUNC(uiInteract)]
+    ["ui_interact",        QFUNC(uiInteract)],
+    ["lobby_get_state",    QFUNC(lobbyGetState)],
+    ["lobby_prepare_slot", QFUNC(lobbyPrepareSlot)],
+    ["lobby_confirm_slot", QFUNC(lobbyConfirmSlot)],
+    ["lobby_continue",     QFUNC(lobbyContinue)]
 ]];

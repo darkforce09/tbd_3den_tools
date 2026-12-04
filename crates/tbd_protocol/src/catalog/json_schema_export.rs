@@ -28,6 +28,10 @@ use crate::messages::editor::{
     ExportSwtResponse, GetContextRequest, InspectZoneRequest, InspectZoneResponse,
     SetFocusZoneRequest, SetFocusZoneResponse,
 };
+use crate::messages::lobby::{
+    LobbyContinueRequest, LobbyContinueResponse, LobbyGetStateRequest, LobbySelectSlotRequest,
+    LobbySelectSlotResponse, LobbyStateResponse,
+};
 use crate::messages::mobility::{
     ClashPointsRequest, ClashPointsResponse, FindLzsRequest, FindLzsResponse, RaceMatrixRequest,
     RaceMatrixResponse, SolveRouteRequest, SolveRouteResponse,
@@ -270,6 +274,18 @@ pub struct IpcProtocolSchemaCatalog {
     pub ui_interact_request: UiInteractRequest,
     /// `ui.interact` response payload.
     pub ui_interact_response: UiInteractResponse,
+    /// `lobby.get_state` request parameters.
+    pub lobby_get_state_request: LobbyGetStateRequest,
+    /// `lobby.get_state` response payload.
+    pub lobby_state_response: LobbyStateResponse,
+    /// `lobby.select_slot` request parameters.
+    pub lobby_select_slot_request: LobbySelectSlotRequest,
+    /// `lobby.select_slot` response payload.
+    pub lobby_select_slot_response: LobbySelectSlotResponse,
+    /// `lobby.continue` request parameters.
+    pub lobby_continue_request: LobbyContinueRequest,
+    /// `lobby.continue` response payload.
+    pub lobby_continue_response: LobbyContinueResponse,
 }
 
 /// Renders the canonical pretty-printed JSON Schema for the IPC protocol.

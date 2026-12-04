@@ -12,8 +12,8 @@ use std::path::PathBuf;
 use tbd_agents::AgentHostHandle;
 use tbd_protocol::wire::subsystem_namespaces::{
     SUBSYSTEM_AGENTS, SUBSYSTEM_AI_BRIDGE, SUBSYSTEM_ASSETS, SUBSYSTEM_CHUNK, SUBSYSTEM_CORE,
-    SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION, SUBSYSTEM_TERRAIN,
-    SUBSYSTEM_UI, SUBSYSTEM_VISION,
+    SUBSYSTEM_DB, SUBSYSTEM_EDITOR, SUBSYSTEM_LOBBY, SUBSYSTEM_MOBILITY, SUBSYSTEM_SESSION,
+    SUBSYSTEM_TERRAIN, SUBSYSTEM_UI, SUBSYSTEM_VISION,
 };
 use tbd_storage::{CompositionStore, DbConfig, WorldTileCache};
 use tbd_terrain::TerrainWorld;
@@ -93,6 +93,7 @@ impl WorldResources {
                 SUBSYSTEM_VISION.to_string(),
                 SUBSYSTEM_SESSION.to_string(),
                 SUBSYSTEM_UI.to_string(),
+                SUBSYSTEM_LOBBY.to_string(),
                 SUBSYSTEM_AGENTS.to_string(),
             ]);
         }

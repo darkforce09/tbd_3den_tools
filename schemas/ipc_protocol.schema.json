@@ -3767,6 +3767,453 @@
       ],
       "type": "object"
     },
+    "LobbyContinueRequest": {
+      "description": "Request parameters for `lobby.continue`.",
+      "properties": {
+        "wait_ms": {
+          "default": 1500,
+          "description": "Milliseconds to wait for the next screen transition after activating Continue/OK (`0..=15000`, default `1500`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "LobbyContinueResponse": {
+      "description": "Response payload for `lobby.continue`.",
+      "properties": {
+        "active_display_idds": {
+          "default": [],
+          "description": "Active display IDDs after the transition wait.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "current_stage": {
+          "description": "Stage active after waiting (`wait_ms`).",
+          "type": "string"
+        },
+        "display_idd": {
+          "description": "Display IDD on which Continue/OK was activated.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "from_stage": {
+          "description": "Stage active before clicking Continue (`\"host_settings\"`, `\"role_assignment\"`, `\"briefing\"`, `\"live_mission\"`, `\"other\"`).",
+          "type": "string"
+        },
+        "message": {
+          "description": "Diagnostic status or failure reason (for example `\"not_slotted\"` when `OK` is disabled).",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when Continue/OK was enabled and activated cleanly (or already in live mission).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "current_stage",
+        "display_idd",
+        "from_stage",
+        "message",
+        "ok"
+      ],
+      "type": "object"
+    },
+    "LobbyGetStateRequest": {
+      "description": "Request parameters for `lobby.get_state`.",
+      "type": "object"
+    },
+    "LobbyPlayerEntry": {
+      "description": "One player row in the MP lobby player list (`CA_ValuePool`, `IDC 114`).",
+      "properties": {
+        "index": {
+          "description": "Zero-based order of this player in the lobby player list.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "is_host": {
+          "description": "`true` when this player is the session host.",
+          "type": "boolean"
+        },
+        "is_me": {
+          "description": "`true` when this entry corresponds to the local Arma 3 instance.",
+          "type": "boolean"
+        },
+        "known_slot": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LobbySlotRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Known slot assignment for this player, when tracked."
+        },
+        "name": {
+          "description": "Player display name (for example `\"[MOR]Sam (Host)\"`).",
+          "type": "string"
+        },
+        "owner_id": {
+          "description": "Network owner ID (`lnbValue [_i, 0]`, `2` for hosted server).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "ping": {
+          "default": "",
+          "description": "Displayed ping string.",
+          "type": "string"
+        },
+        "side": {
+          "description": "Assigned side (`\"blufor\"`, `\"opfor\"`, `\"indfor\"`, `\"civ\"`, `\"virtual\"`, or `\"unassigned\"`).",
+          "type": "string"
+        },
+        "slotted": {
+          "description": "`true` when the player is currently slotted into a role.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "index",
+        "is_host",
+        "is_me",
+        "name",
+        "owner_id",
+        "side",
+        "slotted"
+      ],
+      "type": "object"
+    },
+    "LobbyRoleSlot": {
+      "description": "One playable role slot inside a squad in the MP lobby.",
+      "properties": {
+        "assigned_to_me": {
+          "default": false,
+          "description": "`true` when this instance is known to be slotted into this role.",
+          "type": "boolean"
+        },
+        "label": {
+          "description": "Display label of the role (for example `\"1: Rifleman, group leader\"`).",
+          "type": "string"
+        },
+        "role_index": {
+          "description": "Zero-based order of this role within its squad.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "row_index": {
+          "description": "Exact row index inside `CA_ValueRoles` (`IDC 109`), scroll-independent.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "slot_id": {
+          "description": "Engine slot identifier (`lbValue >= 0`).",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "label",
+        "role_index",
+        "row_index",
+        "slot_id"
+      ],
+      "type": "object"
+    },
+    "LobbySelectSlotRequest": {
+      "description": "Request parameters for `lobby.select_slot`.",
+      "properties": {
+        "role": {
+          "description": "Optional role label (exact or case-insensitive substring match, for example `\"Rifleman, group leader\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role_index": {
+          "description": "Optional zero-based role index within the matched squad.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "row_index": {
+          "description": "Optional direct `CA_ValueRoles` (`IDC 109`) row index override.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "side": {
+          "description": "Target side (`\"blufor\"`, `\"opfor\"`, `\"indfor\"`, `\"civ\"`, `\"virtual\"`, or aliases `\"west\"`, `\"east\"`, `\"guer\"`, `\"independent\"`, `\"civilian\"`, `\"spectator\"`).",
+          "type": "string"
+        },
+        "squad": {
+          "description": "Optional squad name (exact or case-insensitive substring match, for example `\"Alpha 1-1\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "squad_index": {
+          "description": "Optional zero-based squad index within `side`.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "side"
+      ],
+      "type": "object"
+    },
+    "LobbySelectSlotResponse": {
+      "description": "Response payload for `lobby.select_slot`.",
+      "properties": {
+        "lobby": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LobbyStateResponse"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Updated full lobby snapshot after the slot attempt (including refreshed player list and `can_continue`)."
+        },
+        "message": {
+          "description": "Diagnostic explanation.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "`true` when the local player is verified slotted into the requested role.",
+          "type": "boolean"
+        },
+        "selected_slot": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LobbySlotRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Resolved target slot reference, when found."
+        },
+        "status": {
+          "description": "Machine-readable status (`\"slotted\"`, `\"already_slotted\"`, `\"slot_occupied_or_unavailable\"`, `\"not_in_lobby\"`, `\"not_found\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message",
+        "ok",
+        "status"
+      ],
+      "type": "object"
+    },
+    "LobbySideState": {
+      "description": "One side tab in the MP Role Assignment lobby (`BLUFOR`, `OPFOR`, `INDFOR`, `CIV`, `VIRTUAL`).",
+      "properties": {
+        "enabled": {
+          "description": "`true` when this side has playable slots enabled.",
+          "type": "boolean"
+        },
+        "idc": {
+          "description": "Side button IDC (`104`, `105`, `106`, `107`, `132`, or `131`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "label": {
+          "description": "Visible side button label.",
+          "type": "string"
+        },
+        "role_count": {
+          "description": "Total number of playable role slots under this side.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "shown": {
+          "description": "`true` when the side button is currently shown.",
+          "type": "boolean"
+        },
+        "side": {
+          "description": "Canonical side key (`\"blufor\"`, `\"opfor\"`, `\"indfor\"`, `\"civ\"`, `\"virtual\"`).",
+          "type": "string"
+        },
+        "squad_count": {
+          "description": "Total number of squads under this side.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "squads": {
+          "description": "Ordered squads and their roles (complete list regardless of scrollbar).",
+          "items": {
+            "$ref": "#/definitions/LobbySquadState"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "idc",
+        "label",
+        "role_count",
+        "shown",
+        "side",
+        "squad_count",
+        "squads"
+      ],
+      "type": "object"
+    },
+    "LobbySlotRef": {
+      "description": "Reference to a specific role slot in the MP lobby.",
+      "properties": {
+        "role": {
+          "description": "Role label (for example `\"1: Rifleman, group leader\"`).",
+          "type": "string"
+        },
+        "row_index": {
+          "description": "Zero-based row index inside `CA_ValueRoles` (`IDC 109`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "side": {
+          "description": "Side identifier (`\"blufor\"`, `\"opfor\"`, `\"indfor\"`, `\"civ\"`, `\"virtual\"`).",
+          "type": "string"
+        },
+        "slot_id": {
+          "description": "Engine slot identifier (`lbValue` on `IDC 109`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "squad": {
+          "description": "Squad name (for example `\"Alpha 1-1\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "row_index",
+        "side",
+        "slot_id",
+        "squad"
+      ],
+      "type": "object"
+    },
+    "LobbySquadState": {
+      "description": "One squad group and its ordered role slots inside a side tab.",
+      "properties": {
+        "name": {
+          "description": "Squad header name (for example `\"Alpha 1-1\"`).",
+          "type": "string"
+        },
+        "roles": {
+          "description": "Ordered playable role slots belonging to this squad.",
+          "items": {
+            "$ref": "#/definitions/LobbyRoleSlot"
+          },
+          "type": "array"
+        },
+        "row_index": {
+          "description": "Exact row index of the squad header inside `CA_ValueRoles` (`IDC 109`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "squad_index": {
+          "description": "Zero-based order of this squad within its side.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "roles",
+        "row_index",
+        "squad_index"
+      ],
+      "type": "object"
+    },
+    "LobbyStateResponse": {
+      "description": "Complete deterministic snapshot of the MP Role Assignment lobby (`lobby.get_state`).",
+      "properties": {
+        "active_stage": {
+          "description": "Current lobby/pre-mission stage (`\"host_settings\"`, `\"role_assignment\"`, `\"briefing\"`, `\"live_mission\"`, `\"eden_editor\"`, `\"other\"`).",
+          "type": "string"
+        },
+        "can_continue": {
+          "description": "`true` when the `OK` / `Continue` button (`IDC 1`) is currently enabled.",
+          "type": "boolean"
+        },
+        "current_role_row": {
+          "default": 0,
+          "description": "Currently highlighted row index in `CA_ValueRoles` (`IDC 109`).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "current_side": {
+          "default": "",
+          "description": "Currently selected side tab (`\"blufor\"`, `\"opfor\"`, `\"indfor\"`, `\"civ\"`, `\"virtual\"`, or `\"\"`).",
+          "type": "string"
+        },
+        "in_lobby": {
+          "description": "`true` when `RscDisplayMultiplayerSetup` (`IDD 70`) is currently open.",
+          "type": "boolean"
+        },
+        "mission_name": {
+          "default": "",
+          "description": "Mission name shown in the lobby.",
+          "type": "string"
+        },
+        "my_name": {
+          "default": "",
+          "description": "Local player name (`IDC 701`).",
+          "type": "string"
+        },
+        "players": {
+          "default": [],
+          "description": "Ordered lobby players with their sides and slotting status.",
+          "items": {
+            "$ref": "#/definitions/LobbyPlayerEntry"
+          },
+          "type": "array"
+        },
+        "sides": {
+          "default": [],
+          "description": "Ordered sides with all squads and role slots (independent of scrollbar).",
+          "items": {
+            "$ref": "#/definitions/LobbySideState"
+          },
+          "type": "array"
+        },
+        "world_name": {
+          "default": "",
+          "description": "Map / island name shown in the lobby.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "active_stage",
+        "can_continue",
+        "in_lobby"
+      ],
+      "type": "object"
+    },
     "LocalCoverSummary": {
       "description": "Immediate 50m radius cover summary sampled around the `\"Ask AI\"` cursor point.",
       "properties": {
@@ -7945,6 +8392,54 @@
       ],
       "description": "`session.list_instances` response payload."
     },
+    "lobby_continue_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/LobbyContinueRequest"
+        }
+      ],
+      "description": "`lobby.continue` request parameters."
+    },
+    "lobby_continue_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/LobbyContinueResponse"
+        }
+      ],
+      "description": "`lobby.continue` response payload."
+    },
+    "lobby_get_state_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/LobbyGetStateRequest"
+        }
+      ],
+      "description": "`lobby.get_state` request parameters."
+    },
+    "lobby_select_slot_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/LobbySelectSlotRequest"
+        }
+      ],
+      "description": "`lobby.select_slot` request parameters."
+    },
+    "lobby_select_slot_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/LobbySelectSlotResponse"
+        }
+      ],
+      "description": "`lobby.select_slot` response payload."
+    },
+    "lobby_state_response": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/LobbyStateResponse"
+        }
+      ],
+      "description": "`lobby.get_state` response payload."
+    },
     "map_digest_request": {
       "allOf": [
         {
@@ -8339,6 +8834,12 @@
     "list_displays_response",
     "list_instances_request",
     "list_instances_response",
+    "lobby_continue_request",
+    "lobby_continue_response",
+    "lobby_get_state_request",
+    "lobby_select_slot_request",
+    "lobby_select_slot_response",
+    "lobby_state_response",
     "map_digest_request",
     "map_digest_response",
     "race_matrix_request",

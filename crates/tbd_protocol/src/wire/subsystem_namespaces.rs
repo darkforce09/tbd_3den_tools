@@ -24,6 +24,8 @@ pub const SUBSYSTEM_VISION: &str = "vision";
 pub const SUBSYSTEM_SESSION: &str = "session";
 /// Live Arma 3 UI display/control inspection and interaction namespace (`ui.*`).
 pub const SUBSYSTEM_UI: &str = "ui";
+/// Deterministic multiplayer lobby inspection, slotting, and continue namespace (`lobby.*`).
+pub const SUBSYSTEM_LOBBY: &str = "lobby";
 
 /// AI Bridge and tactical planning subsystem namespaces that return
 /// [`crate::wire::ErrorCode::SubsystemUnavailable`] when the runtime is started in DB-only mode.
@@ -37,4 +39,5 @@ pub const RESERVED_AI_SUBSYSTEMS: &[&str] = &[
     SUBSYSTEM_VISION,
     SUBSYSTEM_SESSION,
     SUBSYSTEM_UI,
+    SUBSYSTEM_LOBBY,
 ];

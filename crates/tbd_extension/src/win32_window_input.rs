@@ -26,7 +26,6 @@ mod imp {
     const INPUT_MOUSE: Dword = 0;
     const INPUT_KEYBOARD: Dword = 1;
     const KEYEVENTF_KEYUP: Dword = 0x0002;
-    const KEYEVENTF_SCANCODE: Dword = 0x0008;
     const MOUSEEVENTF_MOVE: Dword = 0x0001;
     const MOUSEEVENTF_LEFTDOWN: Dword = 0x0002;
     const MOUSEEVENTF_LEFTUP: Dword = 0x0004;
@@ -222,8 +221,8 @@ mod imp {
             std::thread::sleep(Duration::from_millis(50));
 
             let scan = (unsafe { MapVirtualKeyW(vk as Uint, MAPVK_VK_TO_VSC) } & 0xFF) as Word;
-            let flags_down = if scan != 0 { KEYEVENTF_SCANCODE } else { 0 };
-            let flags_up = flags_down | KEYEVENTF_KEYUP;
+            let flags_down: Dword = 0;
+            let flags_up: Dword = KEYEVENTF_KEYUP;
 
             send_single_input(Input {
                 r#type: INPUT_KEYBOARD,

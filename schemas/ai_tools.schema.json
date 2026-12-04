@@ -3134,5 +3134,91 @@
     },
     "name": "ui_interact",
     "rpc_method": "ui.interact"
+  },
+  {
+    "description": "Deterministically read the complete MP Role Assignment lobby: all sides (BLUFOR/OPFOR/INDFOR/CIV/Virtual), all squads and ordered role slots regardless of scroll position, ordered player list with sides and slotting status, and Continue/OK readiness.",
+    "input_schema": {
+      "description": "Request parameters for `lobby.get_state`.",
+      "properties": {},
+      "type": "object"
+    },
+    "name": "lobby_get_state",
+    "rpc_method": "lobby.get_state"
+  },
+  {
+    "description": "Deterministically slot the local player into a role by side, squad, and role (scroll-independent, no fragile pixel clicks), detect if the slot is already occupied, and return the refreshed lobby state.",
+    "input_schema": {
+      "description": "Request parameters for `lobby.select_slot`.",
+      "properties": {
+        "role": {
+          "description": "Optional role label (exact or case-insensitive substring match, for example `\"Rifleman, group leader\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role_index": {
+          "description": "Optional zero-based role index within the matched squad.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "row_index": {
+          "description": "Optional direct `CA_ValueRoles` (`IDC 109`) row index override.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "side": {
+          "description": "Target side (`\"blufor\"`, `\"opfor\"`, `\"indfor\"`, `\"civ\"`, `\"virtual\"`, or aliases `\"west\"`, `\"east\"`, `\"guer\"`, `\"independent\"`, `\"civilian\"`, `\"spectator\"`).",
+          "type": "string"
+        },
+        "squad": {
+          "description": "Optional squad name (exact or case-insensitive substring match, for example `\"Alpha 1-1\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "squad_index": {
+          "description": "Optional zero-based squad index within `side`.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "side"
+      ],
+      "type": "object"
+    },
+    "name": "lobby_select_slot",
+    "rpc_method": "lobby.select_slot"
+  },
+  {
+    "description": "Deterministically advance from Host Settings, MP Role Assignment (verifying OK is enabled), or Briefing into the next screen / live mission.",
+    "input_schema": {
+      "description": "Request parameters for `lobby.continue`.",
+      "properties": {
+        "wait_ms": {
+          "default": 1500,
+          "description": "Milliseconds to wait for the next screen transition after activating Continue/OK (`0..=15000`, default `1500`).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "name": "lobby_continue",
+    "rpc_method": "lobby.continue"
   }
 ]

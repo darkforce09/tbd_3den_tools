@@ -28,6 +28,7 @@
         instanceId          (String):  Process-unique bridge instance ID written to RPT
         rptSentinelLogged   (Boolean): Whether the startup RPT instance sentinel has been logged
         boundUiDisplays     (HashMap): Display IDD -> Display handle with active uiSleep bridge loop
+        myLobbySlot         (HashMap): Optional confirmed local MP lobby slot ref
     Cache keys:
         vehicleSpec   (HashMap): Class name -> VehiclePhysicsSpec
         modelBbox     (HashMap): Model path -> bounding data for terrain tile scans

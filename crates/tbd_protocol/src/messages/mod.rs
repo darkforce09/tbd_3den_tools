@@ -5,6 +5,7 @@ pub mod ai_bridge;
 pub mod assets;
 pub mod composition_library;
 pub mod editor;
+pub mod lobby;
 pub mod mobility;
 pub mod session_control;
 pub mod terrain;

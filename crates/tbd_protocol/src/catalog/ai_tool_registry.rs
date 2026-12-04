@@ -14,6 +14,7 @@ use crate::messages::editor::{
     ApplyOpsRequest, ClearOverlayRequest, DrawOverlayRequest, ExportSwtRequest, GetContextRequest,
     InspectZoneRequest, SetFocusZoneRequest,
 };
+use crate::messages::lobby::{LobbyContinueRequest, LobbyGetStateRequest, LobbySelectSlotRequest};
 use crate::messages::mobility::{
     ClashPointsRequest, FindLzsRequest, RaceMatrixRequest, SolveRouteRequest,
 };
@@ -65,6 +66,7 @@ pub fn resolve_tool_or_method(name_or_method: &str) -> String {
         "vision_",
         "session_",
         "ui_",
+        "lobby_",
         "db_",
         "core_",
     ] {
@@ -298,6 +300,21 @@ pub fn build_ai_tools_catalog() -> Vec<AiToolDescriptor> {
             "ui_interact",
             "ui.interact",
             "Interact with an open Arma 3 UI display or control (activate button, set text, select listbox/treeview row, toggle checkbox, focus control, or close display).",
+        ),
+        tool::<LobbyGetStateRequest>(
+            "lobby_get_state",
+            "lobby.get_state",
+            "Deterministically read the complete MP Role Assignment lobby: all sides (BLUFOR/OPFOR/INDFOR/CIV/Virtual), all squads and ordered role slots regardless of scroll position, ordered player list with sides and slotting status, and Continue/OK readiness.",
+        ),
+        tool::<LobbySelectSlotRequest>(
+            "lobby_select_slot",
+            "lobby.select_slot",
+            "Deterministically slot the local player into a role by side, squad, and role (scroll-independent, no fragile pixel clicks), detect if the slot is already occupied, and return the refreshed lobby state.",
+        ),
+        tool::<LobbyContinueRequest>(
+            "lobby_continue",
+            "lobby.continue",
+            "Deterministically advance from Host Settings, MP Role Assignment (verifying OK is enabled), or Briefing into the next screen / live mission.",
         ),
     ]
 }

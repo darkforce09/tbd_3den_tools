@@ -1,0 +1,34 @@
+# Paths are relative to the project root.
+# These settings apply to `hemtt publish` and `hemtt publish --dry-run`.
+description = "DESCRIPTION.md"
+changelog = "CHANGELOG.md"
+
+title = "TBD 3den Tools"
+language = "english"
+visibility = "public"
+
+# Exact Steam Workshop tag names.
+# Omit to preserve existing tags; [] clears them.
+tags = [
+    "Mod",
+    "Editor Extension",
+]
+
+# Steam Workshop dependencies (not DLC classification tags).
+required_items = [
+    "450814997", # CBA_A3
+]
+
+# Main Workshop preview image (PNG, JPEG, or GIF < 1,000,000 bytes).
+# Omitted for now to preserve the existing Workshop preview image.
+# preview = "preview.png"
+
+# Ordered gallery, separate from the main preview image.
+# WARNING: Configuring this list replaces ALL existing gallery images and videos on Steam.
+# Omit to preserve the current Workshop gallery; uncomment and populate with the complete
+# desired list when ready to manage media from this repository.
+# additional_previews = [
+#     { type = "image", path = "gallery/example.png" },
+#     { type = "youtube", video_id = "rqVFMkeXc1I" },
+#     { type = "youtube", video_id = "OZLkie6BATg" },
+# ]

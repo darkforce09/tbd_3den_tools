@@ -20,15 +20,15 @@ jobs:
           sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
       - name: Install the pinned Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install
-      - name: Install HEMTT 1.23.1
+      - name: Install HEMTT 1.24.0
         run: |
-          install_dir="$RUNNER_TEMP/hemtt-1.23.1"
+          install_dir="$RUNNER_TEMP/hemtt-1.24.0"
           mkdir -p "$install_dir"
-          curl -fsSL "https://github.com/BrettMayson/HEMTT/releases/download/v1.23.1/linux-x64" -o "$install_dir/hemtt"
+          curl -fsSL "https://github.com/BrettMayson/HEMTT/releases/download/v1.24.0/linux-x64" -o "$install_dir/hemtt"
           chmod +x "$install_dir/hemtt"
           echo "$install_dir" >> "$GITHUB_PATH"
           version="$("$install_dir/hemtt" --version 2>&1 || true)"
-          if [[ "$version" != *"1.23.1"* ]]; then
+          if [[ "$version" != *"1.24.0"* ]]; then
             echo "Unexpected HEMTT version: $version" >&2
             exit 1
           fi
@@ -66,18 +66,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install the pinned Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install
-      - name: Install HEMTT 1.23.1
+      - name: Install HEMTT 1.24.0
         shell: pwsh
         run: |
-          $installDirectory = Join-Path $env:RUNNER_TEMP "hemtt-1.23.1"
+          $installDirectory = Join-Path $env:RUNNER_TEMP "hemtt-1.24.0"
           $archivePath = Join-Path $env:RUNNER_TEMP "hemtt-windows-x64.zip"
-          Invoke-WebRequest -Uri "https://github.com/BrettMayson/HEMTT/releases/download/v1.23.1/windows-x64.zip" -OutFile $archivePath
+          Invoke-WebRequest -Uri "https://github.com/BrettMayson/HEMTT/releases/download/v1.24.0/windows-x64.zip" -OutFile $archivePath
           Expand-Archive -Path $archivePath -DestinationPath $installDirectory
           $executables = @(Get-ChildItem -Path $installDirectory -Filter hemtt.exe -Recurse -File)
           if ($executables.Count -ne 1) { throw "Expected one HEMTT executable in the release archive." }
           $executables[0].DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           $version = (& $executables[0].FullName --version 2>&1 | Out-String)
-          if ("$version" -notmatch '1\.23\.1') { throw "Unexpected HEMTT version: $version" }
+          if ("$version" -notmatch '1\.24\.0') { throw "Unexpected HEMTT version: $version" }
           exit 0
       - name: Compile extension and build mod
         shell: cmd

@@ -4,7 +4,7 @@
     Author: Darkforce
     Description:
         Runs via Extended_PostInit_EventHandlers. When inside the Eden Editor
-        (is3DEN), attaches the ExtensionCallback listener and verifies the
+        (is3DEN), runs the idempotent 3DEN lifecycle entry and verifies the
         native extension responds.
     Parameter(s): None
     Returns: None
@@ -12,7 +12,7 @@
 
 if (!is3DEN) exitWith {};
 
-call FUNC(registerCallbackHandler);
+call FUNC(init3DEN);
 
 systemChat "------------------------------------------------";
 systemChat (localize LSTRING(Init_Banner));

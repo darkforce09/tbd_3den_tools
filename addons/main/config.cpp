@@ -60,9 +60,11 @@ class Display3DEN {
 class Cfg3DEN {
     class EventHandlers {
         class ADDON {
-            onTerrainNew = QUOTE(call FUNC(registerCallbackHandler));
-            onMissionNew = QUOTE(call FUNC(registerCallbackHandler));
-            onMissionLoad = QUOTE(call FUNC(registerCallbackHandler));
+            init = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
+            onTerrainNew = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
+            onMissionNew = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
+            onMissionLoad = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
+            onMissionPreviewEnd = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
         };
     };
 };

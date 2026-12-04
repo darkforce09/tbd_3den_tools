@@ -4,8 +4,8 @@
     Author: Darkforce
     Description:
         Parses inbound JSON CallbackEnvelope messages emitted by the native
-        extension via ExtensionCallback and dispatches them to any registered
-        SQF topic listener stored in uiNamespace.
+        extension via ExtensionCallback and publishes each one as a local
+        event named after its envelope "event" field.
     Parameter(s):
         _function (String): Callback function tag from the extension
         _rawData  (String): Serialized CallbackEnvelope JSON
@@ -27,10 +27,6 @@ if (isNil "_envelope" || {!(_envelope isEqualType createHashMap)}) exitWith {
 private _event = _envelope getOrDefault ["event", ""];
 if (_event == "") exitWith {};
 
-private _registry = uiNamespace getVariable [QGVAR(callbackHandlers), createHashMap];
-private _handler = _registry get _event;
-if (!isNil "_handler" && {_handler isEqualType {}}) then {
-    private _data = _envelope get "data";
-    private _requestId = _envelope getOrDefault ["request_id", ""];
-    [_data, _requestId, _event] call _handler;
-};
+private _data = _envelope get "data";
+private _requestId = _envelope getOrDefault ["request_id", ""];
+[_event, [_data, _requestId, _event]] call FUNC(publish);

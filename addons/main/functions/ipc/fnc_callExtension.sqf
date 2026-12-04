@@ -22,8 +22,8 @@ private _jsonArgs = toJSON _params;
 
 // Engine error code 0 = NO_ERROR, 301 = EXECUTION_WARNING_TAKES_TOO_LONG (valid output still returned).
 if (!(_extCode in [0, 301]) || {_rawOutput == ""}) exitWith {
-    if (isNil QGVAR(extensionWarned)) then {
-        GVAR(extensionWarned) = true;
+    if !(STATE get "extensionWarned") then {
+        STATE set ["extensionWarned", true];
         [
             localize LSTRING(Err_ExtensionMissing_Body),
             localize LSTRING(Err_ExtensionMissing_Title),

@@ -1,4 +1,13 @@
-PREP(callExtension);
-PREP(handleCallback);
-PREP(registerCallbackHandler);
-PREP(replaceString);
+PREP_SUB(events,publish);
+PREP_SUB(events,subscribe);
+PREP_SUB(handlers,init3DEN);
+PREP_SUB(ipc,callExtension);
+PREP_SUB(ipc,handleCallback);
+PREP_SUB(ipc,registerCallbackHandler);
+PREP_SUB(scheduler,attachFrameHooks);
+PREP_SUB(scheduler,registerRenderer);
+PREP_SUB(scheduler,registerSystem);
+PREP_SUB(scheduler,runRenderers);
+PREP_SUB(scheduler,runSystems);
+PREP_SUB(state,initState);
+PREP_SUB(transforms,replaceString);

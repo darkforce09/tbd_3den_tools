@@ -3,9 +3,8 @@
     File: fnc_init3DEN.sqf
     Author: Darkforce
     Description:
-        Initializes the AI Bridge inside Eden Editor: mirrors precompiled CBA
-        functions into missionNamespace after empty-scenario resets, registers
-        ExtensionCallback wakeup handling, attaches 3D/2D frame and probe
+        Initializes the AI Bridge inside Eden Editor: runs the main 3DEN lifecycle
+        entry, subscribes to ExtensionCallback wakeups, attaches 3D/2D frame and probe
         rendering hooks, binds Alt+Click / Alt+Drag / Alt+Shift+Drag mouse
         probes on MouseArea (IDC 52) & 2D Map (IDC 51), binds Ctrl+Shift+A,
         and syncs the active world metadata to the Rust spatial cache.
@@ -13,25 +12,9 @@
     Returns: None
 */
 
-// Ensure precompiled functions from uiNamespace exist in missionNamespace even on 0-unit empty scenarios.
-if (isNil { missionNamespace getVariable QFUNC(onFrame) }) then {
-    {
-        if ((_x select [0, 15]) == "tbd_3den_tools_") then {
-            private _val = uiNamespace getVariable _x;
-            if (!isNil "_val" && {_val isEqualType {}}) then {
-                missionNamespace setVariable [_x, _val];
-            };
-        };
-    } forEach (allVariables uiNamespace);
-};
+call (uiNamespace getVariable QEFUNC(main,init3DEN));
 
-call EFUNC(main,registerCallbackHandler);
-
-private _cbRegistry = uiNamespace getVariable [QEGVAR(main,callbackHandlers), createHashMap];
-_cbRegistry set ["ai_bridge.wakeup", {
-    call FUNC(drainPendingRpc);
-}];
-uiNamespace setVariable [QEGVAR(main,callbackHandlers), _cbRegistry];
+["ai_bridge.wakeup", QUOTE(ADDON), QFUNC(drainPendingRpc)] call EFUNC(main,subscribe);
 
 call FUNC(configureBridge);
 

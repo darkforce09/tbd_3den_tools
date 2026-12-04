@@ -1,17 +1,15 @@
 [
   {
-    "name": "ai_bridge_status",
-    "rpc_method": "ai_bridge.status",
     "description": "Check Arma 3 Eden Editor live bridge connectivity, active map/mission name, loopback port, and cached terrain tile count.",
     "input_schema": {
       "description": "Empty JSON object parameter schema used by zero-argument status tools.",
       "properties": {},
       "type": "object"
-    }
+    },
+    "name": "ai_bridge_status",
+    "rpc_method": "ai_bridge.status"
   },
   {
-    "name": "ai_bridge_wait_events",
-    "rpc_method": "ai_bridge.wait_events",
     "description": "Long-poll for interactive 'Ask AI' prompts and cursor/probe context submitted by the user inside 3DEN (Right-Click -> Ask AI or Ctrl+Shift+A).",
     "input_schema": {
       "description": "Long-poll query parameters for `GET /events/wait` and `ai_bridge.wait_events`.",
@@ -32,11 +30,449 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "ai_bridge_wait_events",
+    "rpc_method": "ai_bridge.wait_events"
   },
   {
-    "name": "terrain_map_digest",
-    "rpc_method": "terrain.map_digest",
+    "description": "Discover installed Agent Client Protocol (ACP) AI providers on this computer (Claude Code, Antigravity, Gemini CLI, Codex, OpenCode, Goose, Qwen) and their connection capabilities.",
+    "input_schema": {
+      "description": "Request parameters for `agents.list_providers`.",
+      "properties": {
+        "refresh": {
+          "default": false,
+          "description": "Force a fresh `PATH` scan when `true`.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "name": "agents_list_providers",
+    "rpc_method": "agents.list_providers"
+  },
+  {
+    "description": "List existing AI agent sessions discovered across this computer (ACP remote sessions and local agent logs), sorted newest first with optional provider, directory, and text filters.",
+    "input_schema": {
+      "description": "Request parameters for `agents.list_sessions`.\n\nDefaults to computer-wide discovery (`scope = \"all\"`), sorted newest first, with optional filtering by provider, directory prefix, or search text.",
+      "properties": {
+        "cwd_filter": {
+          "description": "Optional working-directory substring/prefix filter.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "include_acp_remote": {
+          "default": true,
+          "description": "Include sessions reported by connected ACP hubs (`true` by default).",
+          "type": "boolean"
+        },
+        "include_local_logs": {
+          "default": true,
+          "description": "Include local on-disk agent logs (`true` by default).",
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 50,
+          "description": "Maximum sessions to return (`1..=500`, default `50`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "Zero-based pagination offset into the sorted result set (default `0`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "provider": {
+          "description": "Optional provider key filter (for example `\"claude\"`, `\"codex\"`, `\"gemini_cli\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "description": "Optional case-insensitive text query matched against title, session ID, and `cwd`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "refresh": {
+          "default": false,
+          "description": "Force a fresh scan instead of serving cached session summaries.",
+          "type": "boolean"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "description": "Scope filter for `agents.list_sessions`.",
+              "oneOf": [
+                {
+                  "description": "Return sessions from anywhere on the computer (default).",
+                  "enum": [
+                    "all"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "description": "Restrict results to sessions matching the active mission/workspace directory.",
+                  "enum": [
+                    "workspace"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "default": "all",
+          "description": "Discovery scope (`\"all\"` across the computer by default, or `\"workspace\"`)."
+        }
+      },
+      "type": "object"
+    },
+    "name": "agents_list_sessions",
+    "rpc_method": "agents.list_sessions"
+  },
+  {
+    "description": "Read the structured conversation and tool-call transcript of a discovered local or live AI agent session.",
+    "input_schema": {
+      "description": "Request parameters for `agents.get_session_transcript`.",
+      "properties": {
+        "max_entries": {
+          "default": 100,
+          "description": "Maximum transcript entries to return (`1..=500`, default `100`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "provider": {
+          "description": "Provider key (`\"claude\"`, `\"codex\"`, `\"gemini_cli\"`, etc.).",
+          "type": "string"
+        },
+        "session_id": {
+          "description": "Provider-native session identifier from [`DiscoveredSessionDto::session_id`].",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "name": "agents_get_session_transcript",
+    "rpc_method": "agents.get_session_transcript"
+  },
+  {
+    "description": "Start a new live ACP agent session on a warm multiplexed provider hub with TBD 3den Tools MCP auto-wired.",
+    "input_schema": {
+      "description": "Request parameters for `agents.start_session`.",
+      "properties": {
+        "auto_wire_mcp": {
+          "default": true,
+          "description": "Automatically inject `tbd_3den_tools` MCP server into the ACP session (`true` by default).",
+          "type": "boolean"
+        },
+        "cwd": {
+          "description": "Optional working directory (`cwd`); defaults to the workspace/mission root.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "description": "Provider key (`\"claude\"`, `\"antigravity\"`, `\"gemini_cli\"`, `\"codex\"`, `\"opencode\"`, `\"goose\"`, `\"qwen\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "type": "object"
+    },
+    "name": "agents_start_session",
+    "rpc_method": "agents.start_session"
+  },
+  {
+    "description": "Resume or load an existing session on this computer into a live interactive ACP session with TBD 3den Tools MCP auto-wired.",
+    "input_schema": {
+      "description": "Request parameters for `agents.resume_session`.",
+      "properties": {
+        "acp_session_id": {
+          "description": "Provider-native ACP session ID to load/resume.",
+          "type": "string"
+        },
+        "auto_wire_mcp": {
+          "default": true,
+          "description": "Automatically inject `tbd_3den_tools` MCP server into the resumed session (`true` by default).",
+          "type": "boolean"
+        },
+        "cwd": {
+          "description": "Optional working directory (`cwd`); defaults to the session's recorded `cwd` or workspace root.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "description": "Provider key owning the session.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "acp_session_id",
+        "provider"
+      ],
+      "type": "object"
+    },
+    "name": "agents_resume_session",
+    "rpc_method": "agents.resume_session"
+  },
+  {
+    "description": "Fork an active live ACP agent session into an independent branch.",
+    "input_schema": {
+      "description": "Request parameters for `agents.fork_session`.",
+      "properties": {
+        "cursor_id": {
+          "description": "Optional ACP turn cursor ID to fork at.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "live_session_id": {
+          "description": "Source live session ID to fork from.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "live_session_id"
+      ],
+      "type": "object"
+    },
+    "name": "agents_fork_session",
+    "rpc_method": "agents.fork_session"
+  },
+  {
+    "description": "Send a prompt (or mid-turn follow-up) directly to a live ACP agent session, optionally enriched with current 3DEN editor context.",
+    "input_schema": {
+      "description": "Request parameters for `agents.send_prompt`.",
+      "properties": {
+        "include_editor_context": {
+          "default": false,
+          "description": "Automatically prepend the live 3DEN `EditorContextSnapshot` summary when connected (`false` by default).",
+          "type": "boolean"
+        },
+        "live_session_id": {
+          "description": "Target live session ID.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "prompt": {
+          "description": "Prompt text to send to the agent.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "live_session_id",
+        "prompt"
+      ],
+      "type": "object"
+    },
+    "name": "agents_send_prompt",
+    "rpc_method": "agents.send_prompt"
+  },
+  {
+    "description": "Cancel the currently running turn on a live ACP agent session.",
+    "input_schema": {
+      "description": "Request parameters for `agents.cancel_turn`.",
+      "properties": {
+        "live_session_id": {
+          "description": "Target live session ID.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "live_session_id"
+      ],
+      "type": "object"
+    },
+    "name": "agents_cancel_turn",
+    "rpc_method": "agents.cancel_turn"
+  },
+  {
+    "description": "Switch the active ACP mode (for example Plan or Code) on a live agent session.",
+    "input_schema": {
+      "description": "Request parameters for `agents.set_mode`.",
+      "properties": {
+        "live_session_id": {
+          "description": "Target live session ID.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mode_id": {
+          "description": "Target ACP mode identifier (for example `\"plan\"` or `\"code\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "live_session_id",
+        "mode_id"
+      ],
+      "type": "object"
+    },
+    "name": "agents_set_mode",
+    "rpc_method": "agents.set_mode"
+  },
+  {
+    "description": "Update an ACP session configuration option (such as model or reasoning level).",
+    "input_schema": {
+      "description": "Request parameters for `agents.set_config`.",
+      "properties": {
+        "config_id": {
+          "description": "ACP config option identifier (for example `\"model\"` or `\"reasoning_effort\"`).",
+          "type": "string"
+        },
+        "live_session_id": {
+          "description": "Target live session ID.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "value": {
+          "description": "Target JSON value (string or boolean)."
+        }
+      },
+      "required": [
+        "config_id",
+        "live_session_id",
+        "value"
+      ],
+      "type": "object"
+    },
+    "name": "agents_set_config",
+    "rpc_method": "agents.set_config"
+  },
+  {
+    "description": "Answer a pending interactive permission prompt on a live ACP agent session.",
+    "input_schema": {
+      "description": "Request parameters for `agents.respond_permission`.",
+      "properties": {
+        "live_session_id": {
+          "description": "Target live session ID.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "option_id": {
+          "description": "Chosen `option_id` from [`crate::messages::agent_sessions::PermissionPromptDto::options`], or `None` to cancel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "live_session_id"
+      ],
+      "type": "object"
+    },
+    "name": "agents_respond_permission",
+    "rpc_method": "agents.respond_permission"
+  },
+  {
+    "description": "Answer a pending interactive elicitation prompt on a live ACP agent session.",
+    "input_schema": {
+      "description": "Request parameters for `agents.respond_elicitation`.",
+      "properties": {
+        "action": {
+          "description": "Action (`\"accept\"`, `\"decline\"`, `\"cancel\"`).",
+          "type": "string"
+        },
+        "content": {
+          "default": null,
+          "description": "Optional structured form answers when `action == \"accept\"`."
+        },
+        "live_session_id": {
+          "description": "Target live session ID.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action",
+        "live_session_id"
+      ],
+      "type": "object"
+    },
+    "name": "agents_respond_elicitation",
+    "rpc_method": "agents.respond_elicitation"
+  },
+  {
+    "description": "Close and detach a live ACP agent session.",
+    "input_schema": {
+      "description": "Request parameters for `agents.stop_session`.",
+      "properties": {
+        "live_session_id": {
+          "description": "Live session ID to close and detach.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "live_session_id"
+      ],
+      "type": "object"
+    },
+    "name": "agents_stop_session",
+    "rpc_method": "agents.stop_session"
+  },
+  {
+    "description": "Poll or long-poll structured real-time ACP events (assistant text deltas, tool calls, permissions, session status) from live agent sessions.",
+    "input_schema": {
+      "description": "Request parameters for `agents.poll_events` / `agents.wait_events`.",
+      "properties": {
+        "after_seq": {
+          "default": 0,
+          "description": "Return events with `seq > after_seq`.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "live_session_id": {
+          "description": "Optional live session filter (`None` returns events for all live sessions).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "timeout_ms": {
+          "default": 0,
+          "description": "Maximum milliseconds to wait for new events (`0..=30000`, default `0` for immediate poll).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "name": "agents_poll_events",
+    "rpc_method": "agents.poll_events"
+  },
+  {
     "description": "Return a compact whole-map topological summary of the loaded Arma 3 terrain: world size, elevation range, water coverage, towns/bases, airfields, prominent peaks, road corridors, and bridges.",
     "input_schema": {
       "description": "Request parameters for `terrain.map_digest`.",
@@ -50,11 +486,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "terrain_map_digest",
+    "rpc_method": "terrain.map_digest"
   },
   {
-    "name": "terrain_check_los",
-    "rpc_method": "terrain.check_los",
     "description": "Check 3D line-of-sight (single ray or batch) across split-quad terrain, foliage, buildings, and placed mission objects, fused with live Arma 3 lineIntersectsSurfaces/checkVisibility when 3DEN is open.",
     "input_schema": {
       "description": "Request parameters for `terrain.check_los` (supports single `from_xy`/`to_xy` or batch `rays`).",
@@ -151,11 +587,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "terrain_check_los",
+    "rpc_method": "terrain.check_los"
   },
   {
-    "name": "terrain_viewshed",
-    "rpc_method": "terrain.viewshed",
     "description": "Compute a 360-degree 3D viewshed grid and 8-compass-sector visibility breakdown from an observer position and height AGL.",
     "input_schema": {
       "description": "Request parameters for `terrain.viewshed`.",
@@ -204,11 +640,11 @@
         "observer_xy"
       ],
       "type": "object"
-    }
+    },
+    "name": "terrain_viewshed",
+    "rpc_method": "terrain.viewshed"
   },
   {
-    "name": "terrain_find_overwatch",
-    "rpc_method": "terrain.find_overwatch",
     "description": "Find and score the best hull-down reverse-slope and cover-concealed overwatch firing positions covering a target coordinate, optionally marking them in 3DEN.",
     "input_schema": {
       "description": "Request parameters for `terrain.find_overwatch`.",
@@ -264,11 +700,11 @@
         "target_xy"
       ],
       "type": "object"
-    }
+    },
+    "name": "terrain_find_overwatch",
+    "rpc_method": "terrain.find_overwatch"
   },
   {
-    "name": "terrain_import_wrp",
-    "rpc_method": "terrain.import_wrp",
     "description": "Optionally bulk-import an unencrypted Arma 3 .wrp or .pbo terrain file (OPRW heightmap, static 3D objects, and roads.shp) into the spatial terrain cache.",
     "input_schema": {
       "description": "Optional fast `.wrp` / `.pbo` binary ingestion request (`terrain.import_wrp`).",
@@ -287,11 +723,11 @@
         "world_name"
       ],
       "type": "object"
-    }
+    },
+    "name": "terrain_import_wrp",
+    "rpc_method": "terrain.import_wrp"
   },
   {
-    "name": "mobility_solve_route",
-    "rpc_method": "mobility.solve_route",
     "description": "Compute a physics-grounded vehicle, helicopter, or infantry route and minute-by-minute arrival profile using live CfgVehicles parameters, Meijster 2D EDT obstacle clearances, and Any-Angle Lazy Theta* ('terrain', 'offroad', 'tactical', or 'road' mode).",
     "input_schema": {
       "description": "Request parameters for `mobility.solve_route`.",
@@ -529,11 +965,11 @@
         "goal_xy"
       ],
       "type": "object"
-    }
+    },
+    "name": "mobility_solve_route",
+    "rpc_method": "mobility.solve_route"
   },
   {
-    "name": "mobility_find_lzs",
-    "rpc_method": "mobility.find_lzs",
     "description": "Locate the closest physically rotor-clear helicopter landing zone (fast_lz), 3D-LOS terrain-masked NOE landing zone (masked_lz), and concealed ground dismount rally point around an objective.",
     "input_schema": {
       "description": "Request parameters for `mobility.find_lzs`.",
@@ -596,11 +1032,11 @@
         "target_xy"
       ],
       "type": "object"
-    }
+    },
+    "name": "mobility_find_lzs",
+    "rpc_method": "mobility.find_lzs"
   },
   {
-    "name": "mobility_race_matrix",
-    "rpc_method": "mobility.race_matrix",
     "description": "Compute an Objective Arrival Race Matrix comparing opposing force packets across multiple mission objectives, identifying first-to-arrive winners and time margins.",
     "input_schema": {
       "description": "Request parameters for `mobility.race_matrix`.",
@@ -954,11 +1390,11 @@
         "objectives"
       ],
       "type": "object"
-    }
+    },
+    "name": "mobility_race_matrix",
+    "rpc_method": "mobility.race_matrix"
   },
   {
-    "name": "mobility_clash_points",
-    "rpc_method": "mobility.clash_points",
     "description": "Predict equal-time meeting-engagement clash points along corridors where two opposing maneuver forces arrive simultaneously.",
     "input_schema": {
       "description": "Request parameters for `mobility.clash_points` (equal-time meeting-engagement solver).",
@@ -1286,11 +1722,11 @@
         "force_b"
       ],
       "type": "object"
-    }
+    },
+    "name": "mobility_clash_points",
+    "rpc_method": "mobility.clash_points"
   },
   {
-    "name": "editor_get_context",
-    "rpc_method": "editor.get_context",
     "description": "Read live 3DEN editor context: 3D camera, 2D map center, selected units/groups/vehicles/markers/triggers, active AI Focus Zone, and any user Alt+Click viewshed or Alt+Drag sightline probe.",
     "input_schema": {
       "description": "Request parameters for `editor.get_context`.",
@@ -1302,11 +1738,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "editor_get_context",
+    "rpc_method": "editor.get_context"
   },
   {
-    "name": "editor_set_focus_zone",
-    "rpc_method": "editor.set_focus_zone",
     "description": "Set or clear the highlighted AI Focus Zone (oriented rectangle or polygon) in 3DEN's 2D Map and 3D Viewport.",
     "input_schema": {
       "description": "Request parameters for `editor.set_focus_zone`.",
@@ -1377,11 +1813,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "editor_set_focus_zone",
+    "rpc_method": "editor.set_focus_zone"
   },
   {
-    "name": "editor_inspect_zone",
-    "rpc_method": "editor.inspect_zone",
     "description": "Inspect terrain slope/elevation, surface friction breakdown, enterable buildings (with buildingPos counts), tree/wall/rock cover, road exits, and placed 3DEN entities inside a focus zone.",
     "input_schema": {
       "description": "Request parameters for `editor.inspect_zone`.",
@@ -1444,11 +1880,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "editor_inspect_zone",
+    "rpc_method": "editor.inspect_zone"
   },
   {
-    "name": "editor_draw_overlay",
-    "rpc_method": "editor.draw_overlay",
     "description": "Draw non-destructive tactical icons, area rectangles/ellipses, 3D comments, and vector polyline routes inside 3DEN's [TBD AI Overlay] layer (single-step Ctrl+Z undoable, auto-cleaned on Play/Export).",
     "input_schema": {
       "description": "Request parameters for `editor.draw_overlay`.",
@@ -1613,11 +2049,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "editor_draw_overlay",
+    "rpc_method": "editor.draw_overlay"
   },
   {
-    "name": "editor_clear_overlay",
-    "rpc_method": "editor.clear_overlay",
     "description": "Clear the [TBD AI Overlay] 3DEN layer, dynamic route polylines, and optionally active focus/LOS probes.",
     "input_schema": {
       "description": "Request parameters for `editor.clear_overlay`.",
@@ -1629,11 +2065,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "editor_clear_overlay",
+    "rpc_method": "editor.clear_overlay"
   },
   {
-    "name": "editor_export_swt",
-    "rpc_method": "editor.export_swt",
     "description": "Compile routes, tactical cards, and Squad/Vehicle ORBAT sidebars into a Sweet Markers (swt_markers_a3) clipboard string (<=500 items, ;-sanitized, 2D text-collision audited) using live modset CfgMarkers/CfgMarkerColors.",
     "input_schema": {
       "description": "Request parameters for `editor.export_swt`.",
@@ -1902,11 +2338,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "editor_export_swt",
+    "rpc_method": "editor.export_swt"
   },
   {
-    "name": "editor_apply_ops",
-    "rpc_method": "editor.apply_ops",
     "description": "Execute atomic Ctrl+Z-safe 3DEN scene mutations: place CSO-aware objects/units/vehicles, spawn saved compositions from the Global Library, move/delete entities, add waypoints, or focus the camera.",
     "input_schema": {
       "description": "Request parameters for `editor.apply_ops`.",
@@ -2209,11 +2645,11 @@
         "operations"
       ],
       "type": "object"
-    }
+    },
+    "name": "editor_apply_ops",
+    "rpc_method": "editor.apply_ops"
   },
   {
-    "name": "assets_search",
-    "rpc_method": "assets.search",
     "description": "Search all loaded modset CfgVehicles classes by keyword, side, simulation type, or passenger seat capacity.",
     "input_schema": {
       "description": "Request parameters for `assets.search`.",
@@ -2249,11 +2685,11 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "assets_search",
+    "rpc_method": "assets.search"
   },
   {
-    "name": "assets_vehicle_spec",
-    "rpc_method": "assets.vehicle_spec",
     "description": "Query exact CfgVehicles physics, dimensions, rotor radius, mass, terrainCoef, and crew/cargo seat counts for any class in the loaded modset.",
     "input_schema": {
       "description": "Request parameters for `assets.vehicle_spec`.",
@@ -2267,11 +2703,11 @@
         "class_name"
       ],
       "type": "object"
-    }
+    },
+    "name": "assets_vehicle_spec",
+    "rpc_method": "assets.vehicle_spec"
   },
   {
-    "name": "vision_capture_info",
-    "rpc_method": "vision.capture_info",
     "description": "Optionally aim the 3DEN camera at a target coordinate and return viewport framing and active Focus Zone metadata.",
     "input_schema": {
       "description": "Request parameters for `vision.capture_info`.",
@@ -2297,21 +2733,21 @@
         }
       },
       "type": "object"
-    }
+    },
+    "name": "vision_capture_info",
+    "rpc_method": "vision.capture_info"
   },
   {
-    "name": "session_status",
-    "rpc_method": "session.status",
     "description": "Inspect the current Arma 3 / 3DEN / Preview session lifecycle state and overlay safeguard status.",
     "input_schema": {
       "description": "Request parameters for `session.status`.",
       "properties": {},
       "type": "object"
-    }
+    },
+    "name": "session_status",
+    "rpc_method": "session.status"
   },
   {
-    "name": "session_control",
-    "rpc_method": "session.control",
     "description": "Trigger high-level 3DEN session actions (such as saving the mission cleanly or starting scenario preview).",
     "input_schema": {
       "description": "Request parameters for `session.control`.",
@@ -2345,6 +2781,8 @@
         "action"
       ],
       "type": "object"
-    }
+    },
+    "name": "session_control",
+    "rpc_method": "session.control"
   }
 ]

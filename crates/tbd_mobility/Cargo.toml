@@ -1,0 +1,20 @@
+[package]
+name = "tbd_mobility"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Pure zero-I/O Meijster 2D EDT, vehicle kinematics, Lazy Theta* ground routing, rotary LZ/NOE, and tactical race/clash planners"
+
+[package.metadata.workspace_contract]
+role = "domain"
+
+[dependencies]
+tbd_protocol.workspace = true
+tbd_terrain.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

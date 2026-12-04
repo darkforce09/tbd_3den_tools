@@ -1,0 +1,19 @@
+[package]
+name = "tbd_terrain"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Pure zero-I/O Arma 3 spatial terrain world, SoA obstacle/road tables, WRP/PBO/SHP decoders, and 3D LOS/viewshed/overwatch/focus-zone analysis"
+
+[package.metadata.workspace_contract]
+role = "domain"
+
+[dependencies]
+tbd_protocol.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

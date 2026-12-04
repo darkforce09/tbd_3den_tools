@@ -1,0 +1,15 @@
+[package]
+name = "tbd_sweet_markers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[package.metadata.workspace_contract]
+role = "domain"
+
+[dependencies]
+tbd_protocol = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

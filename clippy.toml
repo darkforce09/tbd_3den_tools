@@ -1,0 +1,8 @@
+# Clippy configuration for every crate in the workspace.
+# Tests may call `unwrap()`: `clippy::unwrap_used` in `[workspace.lints]` binds production code only.
+allow-unwrap-in-tests = true
+
+# Keep all scratch and test temporary files repository-contained under `target/test-runs/` or `.workstation/`.
+disallowed-methods = [
+    { path = "std::env::temp_dir", reason = "Law 9: use repository-contained paths under `target/test-runs/` or `.workstation/` instead of OS `/tmp`" },
+]

@@ -1,0 +1,37 @@
+//! Canonical `<subsystem>.<action>` namespace constants for TBD 3den Tools.
+
+/// Core lifecycle & health subsystem namespace (`core.*`).
+pub const SUBSYSTEM_CORE: &str = "core";
+/// Chunked payload retrieval subsystem namespace (`chunk.*`).
+pub const SUBSYSTEM_CHUNK: &str = "chunk";
+/// Persistent SQLite composition library subsystem namespace (`db.*`).
+pub const SUBSYSTEM_DB: &str = "db";
+/// Bidirectional SQF <-> Rust AI Bridge coordination subsystem namespace (`ai_bridge.*`).
+pub const SUBSYSTEM_AI_BRIDGE: &str = "ai_bridge";
+/// Direct ACP agent host and computer-wide session discovery namespace (`agents.*`).
+pub const SUBSYSTEM_AGENTS: &str = "agents";
+/// Live 3DEN entity/layer/attribute manipulation subsystem namespace (`editor.*`).
+pub const SUBSYSTEM_EDITOR: &str = "editor";
+/// Map-agnostic elevation, surface normal, road, and LOS query namespace (`terrain.*`).
+pub const SUBSYSTEM_TERRAIN: &str = "terrain";
+/// Generic vehicle/infantry route and traversal timing namespace (`mobility.*`).
+pub const SUBSYSTEM_MOBILITY: &str = "mobility";
+/// Modset-agnostic `CfgVehicles` and 3DEN asset catalog namespace (`assets.*`).
+pub const SUBSYSTEM_ASSETS: &str = "assets";
+/// Viewport and AI Focus Area visual capture namespace (`vision.*`).
+pub const SUBSYSTEM_VISION: &str = "vision";
+/// Scenario preview and multiplayer playtest controller namespace (`session.*`).
+pub const SUBSYSTEM_SESSION: &str = "session";
+
+/// AI Bridge and tactical planning subsystem namespaces that return
+/// [`crate::wire::ErrorCode::SubsystemUnavailable`] when the runtime is started in DB-only mode.
+pub const RESERVED_AI_SUBSYSTEMS: &[&str] = &[
+    SUBSYSTEM_AGENTS,
+    SUBSYSTEM_AI_BRIDGE,
+    SUBSYSTEM_EDITOR,
+    SUBSYSTEM_TERRAIN,
+    SUBSYSTEM_MOBILITY,
+    SUBSYSTEM_ASSETS,
+    SUBSYSTEM_VISION,
+    SUBSYSTEM_SESSION,
+];

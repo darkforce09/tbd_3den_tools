@@ -1,24 +1,54 @@
 [workspace]
-resolver = "2"
+resolver = "3"
 members = [
-    "crates/protocol",
-    "crates/core",
-    "crates/extension",
-    "crates/mcp_bridge",
+    "crates/tbd_protocol",
+    "crates/tbd_storage",
+    "crates/tbd_terrain",
+    "crates/tbd_mobility",
+    "crates/tbd_sweet_markers",
+    "crates/tbd_agents",
+    "crates/tbd_runtime",
+    "crates/tbd_extension",
+    "crates/tbd_mcp",
+    "tools/xtask",
 ]
 
 [workspace.package]
 version = "3.1.0"
-edition = "2021"
+edition = "2024"
+rust-version = "1.100"
 authors = ["Darkforce"]
 license = "LicenseRef-APL-SA"
+publish = false
 
 [workspace.dependencies]
+agent-client-protocol = { version = "5.6.1", features = ["process", "unstable"] }
+async-channel = "2.5.0"
 parking_lot = "0.12.1"
-rusqlite = { version = "0.32.1", features = ["bundled", "backup"] }
+rusqlite = { version = "0.43.0", features = ["bundled", "backup"] }
 schemars = "0.8"
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "sync", "time", "macros", "process", "io-util", "fs"] }
+
+tbd_agents = { path = "crates/tbd_agents" }
+tbd_mobility = { path = "crates/tbd_mobility" }
+tbd_protocol = { path = "crates/tbd_protocol" }
+tbd_runtime = { path = "crates/tbd_runtime" }
+tbd_storage = { path = "crates/tbd_storage" }
+tbd_sweet_markers = { path = "crates/tbd_sweet_markers" }
+tbd_terrain = { path = "crates/tbd_terrain" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
 
 [profile.release]
 strip = true

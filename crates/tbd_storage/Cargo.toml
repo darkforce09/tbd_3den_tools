@@ -1,0 +1,22 @@
+[package]
+name = "tbd_storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "SQLite persistence firewall for composition library, terrain tile cache, and agent log scan cache"
+
+[package.metadata.workspace_contract]
+role = "storage"
+
+[dependencies]
+parking_lot.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+tbd_protocol.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

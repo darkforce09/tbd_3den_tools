@@ -3,7 +3,7 @@ setlocal
 pushd "%~dp0"
 if not "%errorlevel%"=="0" exit /b %errorlevel%
 
-cargo build --release --locked -p tbd_extension -p tbd_mcp_bridge
+cargo build --release --locked -p tbd_extension -p tbd_mcp
 if not "%errorlevel%"=="0" goto :failed
 
 copy /y "target\release\tbd_3den_tools_x64.dll" "tbd_3den_tools_x64.dll" >nul

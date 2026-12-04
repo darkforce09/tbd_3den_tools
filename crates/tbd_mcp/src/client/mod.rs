@@ -1,0 +1,5 @@
+//! Loopback HTTP/1.1 client forwarding requests to `127.0.0.1:<port>`.
+
+pub(crate) mod loopback_http_client;
+
+pub(crate) use loopback_http_client::{loopback_get_json, loopback_rpc};

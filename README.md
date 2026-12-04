@@ -21,8 +21,9 @@ Persistent library for saving and organizing compositions across missions.
 
 ### AI Bridge & Tactical Planning Suite
 Zero-Python, map-agnostic, modset-agnostic tactical planning engine hosted directly inside `tbd_3den_tools_x64.dll` (`127.0.0.1:19833` by default, configurable in **Addon Options > TBD 3den Tools > AI Bridge**) plus the standalone `tbd_mcp` / `tbd_mcp.exe` MCP CLI.
-*   **Universal Agent Connectivity**:
+*   **Universal Agent Connectivity & Direct ACP Hosting**:
     *   **MCP (`stdio` & Streamable HTTP)**: Connect via `tbd_mcp` / `tbd_mcp.exe` (`stdio`) or directly to `http://127.0.0.1:19833/mcp` from Claude Code, Claude Desktop, Gemini/Antigravity, Cursor, Windsurf, Cline, or OpenCode.
+    *   **Direct ACP Client & Computer-Wide Session Discovery (`agents.*`)**: Discover installed ACP providers (`claude`, `antigravity`, `gemini_cli`, `codex`, `opencode`, `goose`, `qwen`), browse existing sessions across the computer sorted newest first (`agents.list_sessions`, `agents.get_session_transcript`), start/resume/fork interactive ACP sessions with `tbd_mcp` auto-wired (`agents.start_session`, `agents.resume_session`, `agents.send_prompt`), and stream live events over `agents.poll_events` or `GET /agents/events/wait`.
     *   **Local LLMs & Generic Tool-Calling**: Auto-generated OpenAPI 3.1 (`GET /openapi.json`), OpenAI function-calling schemas (`GET /tools/openai.json`), JSON-RPC (`POST /rpc`, `POST /rpc/<tool>`), and `"Ask AI"` long-polling (`GET /events/wait`) for Ollama, LM Studio, OpenWebUI, and `llama.cpp`.
 *   **Hybrid Terrain, 3D LOS & Physics Mobility**:
     *   Streams and caches `512m x 512m` terrain, surface friction (`CfgSurfaces`), road/bridge (`getRoadInfo`), and 3D obstacle/building (`buildingPos`) tiles per world (`tbd_terrain_cache/<world>.db`) on any map (including encrypted `.ebo` maps), with optional `.wrp` / `.pbo` `OPRW` import (`terrain.import_wrp`).
@@ -58,7 +59,7 @@ Zero-Python, map-agnostic, modset-agnostic tactical planning engine hosted direc
 
 ## Building from Source
 
-Modular CBA/XEH SQF addons live under `addons/` (`main`, `cso`, `library`, `ai_bridge`), CBA compile-time macro headers in `include/x/cba/`, the Rust workspace in `crates/` (`protocol`, `core`, `extension`, `mcp_bridge`), committed JSON Schemas in `schemas/` (`ipc_protocol.schema.json`, `ai_tools.schema.json`), and HEMTT packaging in `.hemtt/`. The Rust toolchain is pinned in `rust-toolchain.toml` and installed automatically by `rustup`.
+Modular CBA/XEH SQF addons live under `addons/` (`main`, `cso`, `library`, `ai_bridge`), CBA compile-time macro headers in `include/x/cba/`, the modular Rust ECS workspace in `crates/` (`tbd_protocol`, `tbd_storage`, `tbd_terrain`, `tbd_mobility`, `tbd_sweet_markers`, `tbd_agents`, `tbd_runtime`, `tbd_extension`, `tbd_mcp`) with verifier `tools/xtask`, committed JSON Schemas in `schemas/` (`ipc_protocol.schema.json`, `ai_tools.schema.json`), and HEMTT packaging in `.hemtt/`. The Rust toolchain is pinned in `rust-toolchain.toml` and installed automatically by `rustup`.
 
 ### Complete Windows Build
 
@@ -90,12 +91,13 @@ Run all verification gates from the repository root:
 
 ```sh
 cargo fmt --all --check
+cargo xtask check laws
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 hemtt check
 ```
 
-If you modify IPC protocol or AI tool types in `crates/protocol`, regenerate the committed JSON Schemas with:
+If you modify IPC protocol or AI tool types in `crates/tbd_protocol`, regenerate the committed JSON Schemas with:
 
 ```sh
 UPDATE_SCHEMA=1 cargo test -p tbd_protocol --locked

@@ -1,0 +1,23 @@
+[package]
+name = "tbd_runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[package.metadata.workspace_contract]
+role = "runtime"
+
+[dependencies]
+parking_lot = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tbd_agents = { workspace = true }
+tbd_mobility = { workspace = true }
+tbd_protocol = { workspace = true }
+tbd_storage = { workspace = true }
+tbd_sweet_markers = { workspace = true }
+tbd_terrain = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

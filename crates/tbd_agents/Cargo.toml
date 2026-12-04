@@ -1,0 +1,22 @@
+[package]
+name = "tbd_agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[package.metadata.workspace_contract]
+role = "agents"
+
+[dependencies]
+agent-client-protocol = { workspace = true }
+async-channel = { workspace = true }
+parking_lot = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tbd_protocol = { workspace = true }
+tbd_storage = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+
+[lints]
+workspace = true

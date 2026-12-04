@@ -6,7 +6,7 @@ class CfgPatches {
         units[] = {};
         weapons[] = {};
         requiredVersion = REQUIRED_VERSION;
-        requiredAddons[] = {"tbd_3den_tools_main", "tbd_3den_tools_cso", "tbd_3den_tools_library"};
+        requiredAddons[] = {"3den", "cba_xeh", "tbd_3den_tools_main", "tbd_3den_tools_cso", "tbd_3den_tools_library"};
         author = "Darkforce";
         authors[] = {"Darkforce"};
         VERSION_CONFIG;
@@ -18,19 +18,20 @@ class CfgPatches {
 class Cfg3DEN {
     class EventHandlers {
         class ADDON {
-            init = QUOTE(call FUNC(init3DEN));
-            onTerrainNew = QUOTE(call FUNC(init3DEN));
-            onMissionNew = QUOTE(call FUNC(init3DEN));
-            onMissionLoad = QUOTE(call FUNC(init3DEN));
-            onSelectionChange = QUOTE(call FUNC(pushContext));
-            onWidgetArea = QUOTE(call FUNC(pushContext));
-            onMissionSave = QUOTE(call FUNC(stashOverlayForPlay));
-            onMissionPreview = QUOTE(call FUNC(stashOverlayForPlay));
-            onMissionPreviewEnd = QUOTE(call FUNC(init3DEN); call FUNC(restoreStashedOverlay));
+            init = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
+            onTerrainNew = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
+            onMissionNew = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
+            onMissionLoad = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'));
+            onSelectionChange = QUOTE([false] call (uiNamespace getVariable 'FUNC(pushContext)'));
+            onWidgetArea = QUOTE([false] call (uiNamespace getVariable 'FUNC(pushContext)'));
+            onMissionSave = QUOTE(call (uiNamespace getVariable 'FUNC(stashOverlayForPlay)'));
+            onMissionPreview = QUOTE(call (uiNamespace getVariable 'FUNC(stashOverlayForPlay)'));
+            onMissionPreviewEnd = QUOTE(call (uiNamespace getVariable 'FUNC(init3DEN)'); call (uiNamespace getVariable 'FUNC(restoreStashedOverlay)'));
         };
     };
 };
 
+class ctrlMenu;
 class ctrlMenuStrip;
 class Display3DEN {
     class Controls {
@@ -73,7 +74,7 @@ class Display3DEN {
         };
     };
 
-    class ContextMenu {
+    class ContextMenu: ctrlMenu {
         class Items {
             items[] += {"TBD_AI_Context_Separator", "TBD_AI_Context_Root"};
 

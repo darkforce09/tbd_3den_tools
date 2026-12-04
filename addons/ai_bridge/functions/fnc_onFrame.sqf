@@ -42,6 +42,20 @@ if (!isNull _disp) then {
         uiNamespace setVariable [QGVAR(lastRightClick), [_menuData, _clickAsl, _mapOpen, diag_tickTime]];
     };
     uiNamespace setVariable [QGVAR(ctxWasShown), _nowShown];
+
+    // Drive active Alt+Drag sightline / Alt+Shift+Drag focus zone every frame via getMousePosition.
+    private _dragSt = uiNamespace getVariable QGVAR(probeDragState);
+    if (!isNil "_dragSt") then {
+        private _mPos = getMousePosition;
+        private _mx = _mPos param [0, 0.5];
+        private _my = _mPos param [1, 0.5];
+        private _mapCtrlDrag = _disp displayCtrl 51;
+        if (!isNull _mapCtrlDrag && {ctrlShown _mapCtrlDrag}) then {
+            ["move2d", _mapCtrlDrag, 0, _mx, _my, false, false, false] call FUNC(probeMouseHandler);
+        } else {
+            ["move3d", _disp, 0, _mx, _my, false, false, false] call FUNC(probeMouseHandler);
+        };
+    };
 };
 
 private _now = diag_tickTime;

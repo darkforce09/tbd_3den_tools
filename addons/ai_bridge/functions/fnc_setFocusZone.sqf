@@ -97,7 +97,7 @@ uiNamespace setVariable [QGVAR(focusZone), _zone];
 [false] call FUNC(pushContext);
 
 if (_notify && {is3DEN}) then {
-    ["3DENNotification", [format [localize LSTRING(Msg_FocusSet), round _cx, round _cy, round _fullW, round _fullH], 0]] call BIS_fnc_3DENNotification;
+    [format [localize LSTRING(Msg_FocusSet), round _cx, round _cy, round _fullW, round _fullH], 0] call BIS_fnc_3DENNotification;
 };
 
 _zone

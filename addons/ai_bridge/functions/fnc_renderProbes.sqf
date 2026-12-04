@@ -30,14 +30,14 @@ if (!isNil "_preview" && {_preview isEqualType []} && {count _preview == 2}) the
     if (!_is3D && {!isNull _mapCtrl}) then {
         _mapCtrl drawRectangle [[_cx, _cy, 0], _hw, _hh, 0, [0.15, 0.82, 1.0, 0.95], ""];
     } else {
-        private _c1 = [_cx - _hw, _cy - _hh, 2.0];
-        private _c2 = [_cx + _hw, _cy - _hh, 2.0];
-        private _c3 = [_cx + _hw, _cy + _hh, 2.0];
-        private _c4 = [_cx - _hw, _cy + _hh, 2.0];
-        drawLine3D [_c1, _c2, [0.15, 0.82, 1.0, 0.95]];
-        drawLine3D [_c2, _c3, [0.15, 0.82, 1.0, 0.95]];
-        drawLine3D [_c3, _c4, [0.15, 0.82, 1.0, 0.95]];
-        drawLine3D [_c4, _c1, [0.15, 0.82, 1.0, 0.95]];
+        private _c1 = [_cx - _hw, _cy - _hh, 2.5];
+        private _c2 = [_cx + _hw, _cy - _hh, 2.5];
+        private _c3 = [_cx + _hw, _cy + _hh, 2.5];
+        private _c4 = [_cx - _hw, _cy + _hh, 2.5];
+        drawLine3D [_c1, _c2, [0.15, 0.82, 1.0, 0.95], 4];
+        drawLine3D [_c2, _c3, [0.15, 0.82, 1.0, 0.95], 4];
+        drawLine3D [_c3, _c4, [0.15, 0.82, 1.0, 0.95], 4];
+        drawLine3D [_c4, _c1, [0.15, 0.82, 1.0, 0.95], 4];
     };
 };
 
@@ -85,10 +85,20 @@ if (!isNil "_fZone" && {_fZone isEqualType createHashMap}) then {
         private _sa = sin (-_ang);
         private _corners = [[-_hw, -_hh], [_hw, -_hh], [_hw, _hh], [-_hw, _hh]] apply {
             _x params ["_lx", "_ly"];
-            [_cx + (_lx * _ca) - (_ly * _sa), _cy + (_lx * _sa) + (_ly * _ca), 3.0]
+            [_cx + (_lx * _ca) - (_ly * _sa), _cy + (_lx * _sa) + (_ly * _ca)]
         };
         for "_i" from 0 to 3 do {
-            drawLine3D [_corners select _i, _corners select ((_i + 1) mod 4), [0.15, 0.82, 1.0, 0.85]];
+            private _pA = _corners select _i;
+            private _pB = _corners select ((_i + 1) mod 4);
+            for "_seg" from 0 to 7 do {
+                private _t0 = _seg / 8;
+                private _t1 = (_seg + 1) / 8;
+                private _x0 = (_pA select 0) + _t0 * ((_pB select 0) - (_pA select 0));
+                private _y0 = (_pA select 1) + _t0 * ((_pB select 1) - (_pA select 1));
+                private _x1 = (_pA select 0) + _t1 * ((_pB select 0) - (_pA select 0));
+                private _y1 = (_pA select 1) + _t1 * ((_pB select 1) - (_pA select 1));
+                drawLine3D [[_x0, _y0, 2.5], [_x1, _y1, 2.5], [0.15, 0.82, 1.0, 0.9], 4];
+            };
         };
         drawIcon3D [
             "\a3\ui_f\data\map\markers\military\box_CA.paa",
@@ -140,9 +150,9 @@ if (!isNil "_vsProbe" && {_vsProbe isEqualType createHashMap}) then {
         private _obsAgl = ASLToAGL _obsAsl;
         {
             _x params ["_pObs", "_pHit", "_pEnd", "_fullClr"];
-            drawLine3D [ASLToAGL _pObs, ASLToAGL _pHit, [0.18, 0.95, 0.38, 0.7]];
+            drawLine3D [ASLToAGL _pObs, ASLToAGL _pHit, [0.18, 0.95, 0.38, 0.8], 4];
             if (!_fullClr) then {
-                drawLine3D [ASLToAGL _pHit, ASLToAGL _pEnd, [0.95, 0.22, 0.22, 0.5]];
+                drawLine3D [ASLToAGL _pHit, ASLToAGL _pEnd, [0.95, 0.22, 0.22, 0.55], 3];
             };
         } forEach _vsRays;
 
@@ -216,9 +226,21 @@ if (!isNil "_losProbe" && {_losProbe isEqualType createHashMap}) then {
         private _aglHit = ASLToAGL _pHit;
         private _aglTo = ASLToAGL _pTo;
 
-        drawLine3D [_aglFrom, _aglHit, [0.15, 1.0, 0.35, 0.98]];
+        drawLine3D [_aglFrom, _aglHit, [0.15, 1.0, 0.35, 0.98], 6];
+        drawIcon3D [
+            "\a3\ui_f\data\map\markers\military\dot_CA.paa",
+            [0.2, 0.95, 1.0, 0.95],
+            _aglFrom,
+            0.7,
+            0.7,
+            0,
+            "OBS (+1.8m)",
+            1,
+            0.03,
+            "RobotoCondensedBold"
+        ];
         if (!_clr) then {
-            drawLine3D [_aglHit, _aglTo, [1.0, 0.22, 0.18, 0.95]];
+            drawLine3D [_aglHit, _aglTo, [1.0, 0.22, 0.18, 0.95], 6];
             drawIcon3D [
                 "\a3\ui_f\data\map\markers\military\warning_CA.paa",
                 [1.0, 0.25, 0.2, 1.0],

@@ -32,7 +32,7 @@ if (_trimmed == "") then {
 };
 if (_trimmed == "") exitWith {
     if (is3DEN) then {
-        ["3DENNotification", [localize LSTRING(Msg_EmptyPrompt), 1]] call BIS_fnc_3DENNotification;
+        [localize LSTRING(Msg_EmptyPrompt), 1] call BIS_fnc_3DENNotification;
     };
 };
 
@@ -146,6 +146,6 @@ if (_ok && {_res isEqualType createHashMap}) then {
     private _msg = format [localize LSTRING(Msg_Sent), _seq, round _cx, round _cy];
     systemChat _msg;
     if (is3DEN) then {
-        ["3DENNotification", [_msg, 0]] call BIS_fnc_3DENNotification;
+        [_msg, 0] call BIS_fnc_3DENNotification;
     };
 };

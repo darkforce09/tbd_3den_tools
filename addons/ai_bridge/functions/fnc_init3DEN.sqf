@@ -3,15 +3,27 @@
     File: fnc_init3DEN.sqf
     Author: Darkforce
     Description:
-        Initializes the AI Bridge inside Eden Editor: registers ExtensionCallback
-        wakeup handling, attaches 3D/2D frame and probe rendering hooks, binds
-        Alt+Click / Alt+Drag / Alt+Shift+Drag mouse probes and Ctrl+Shift+A, and
-        syncs the active world metadata to the Rust spatial cache.
+        Initializes the AI Bridge inside Eden Editor: mirrors precompiled CBA
+        functions into missionNamespace after empty-scenario resets, registers
+        ExtensionCallback wakeup handling, attaches 3D/2D frame and probe
+        rendering hooks, binds Alt+Click / Alt+Drag / Alt+Shift+Drag mouse
+        probes on MouseArea (IDC 52) & 2D Map (IDC 51), binds Ctrl+Shift+A,
+        and syncs the active world metadata to the Rust spatial cache.
     Parameter(s): None
     Returns: None
 */
 
-if (!hasInterface) exitWith {};
+// Ensure precompiled functions from uiNamespace exist in missionNamespace even on 0-unit empty scenarios.
+if (isNil { missionNamespace getVariable QFUNC(onFrame) }) then {
+    {
+        if ((_x select [0, 15]) == "tbd_3den_tools_") then {
+            private _val = uiNamespace getVariable _x;
+            if (!isNil "_val" && {_val isEqualType {}}) then {
+                missionNamespace setVariable [_x, _val];
+            };
+        };
+    } forEach (allVariables uiNamespace);
+};
 
 call EFUNC(main,registerCallbackHandler);
 
@@ -25,28 +37,31 @@ call FUNC(configureBridge);
 
 if (!is3DEN) exitWith {};
 
-// Replace any previous mission-level EachFrame / Draw3D handlers cleanly.
-private _prevFrameEh = uiNamespace getVariable [QGVAR(eachFrameEh), -1];
-if (_prevFrameEh >= 0) then {
-    removeMissionEventHandler ["EachFrame", _prevFrameEh];
-};
-private _frameEh = addMissionEventHandler ["EachFrame", {
-    if (is3DEN) then {
-        call FUNC(onFrame);
+private _fnc_attachMissionEhs = {
+    private _prevFrameEh = uiNamespace getVariable [QGVAR(eachFrameEh), -1];
+    if (_prevFrameEh >= 0) then {
+        removeMissionEventHandler ["EachFrame", _prevFrameEh];
     };
-}];
-uiNamespace setVariable [QGVAR(eachFrameEh), _frameEh];
+    private _frameEh = addMissionEventHandler ["EachFrame", {
+        if (is3DEN) then {
+            call FUNC(onFrame);
+        };
+    }];
+    uiNamespace setVariable [QGVAR(eachFrameEh), _frameEh];
 
-private _prevDraw3DEh = uiNamespace getVariable [QGVAR(draw3DEh), -1];
-if (_prevDraw3DEh >= 0) then {
-    removeMissionEventHandler ["Draw3D", _prevDraw3DEh];
-};
-private _draw3DEh = addMissionEventHandler ["Draw3D", {
-    if (is3DEN) then {
-        [controlNull, true] call FUNC(renderProbes);
+    private _prevDraw3DEh = uiNamespace getVariable [QGVAR(draw3DEh), -1];
+    if (_prevDraw3DEh >= 0) then {
+        removeMissionEventHandler ["Draw3D", _prevDraw3DEh];
     };
-}];
-uiNamespace setVariable [QGVAR(draw3DEh), _draw3DEh];
+    private _draw3DEh = addMissionEventHandler ["Draw3D", {
+        if (is3DEN) then {
+            [controlNull, true] call FUNC(renderProbes);
+        };
+    }];
+    uiNamespace setVariable [QGVAR(draw3DEh), _draw3DEh];
+};
+
+call _fnc_attachMissionEhs;
 
 // Initialize world terrain metadata in Rust whenever worldName changes.
 if (worldName != "" && {(uiNamespace getVariable [QGVAR(lastInitWorld), ""]) != worldName}) then {
@@ -59,11 +74,15 @@ if (worldName != "" && {(uiNamespace getVariable [QGVAR(lastInitWorld), ""]) != 
 
 [false] call FUNC(pushContext);
 
-// Attach Display3DEN (313) keyboard, 3D viewport mouse, and 2D Map (IDC 51) handlers once per display instance.
-[] spawn {
+// Attach Display3DEN (313) keyboard, 3D MouseArea (IDC 52), and 2D Map (IDC 51) handlers once per display instance.
+[_fnc_attachMissionEhs] spawn {
+    params ["_reattachEhs"];
     disableSerialization;
     waitUntil { !isNull (findDisplay 313) || {!is3DEN} };
     if (!is3DEN) exitWith {};
+
+    // Re-ensure EachFrame & Draw3D remain attached after Display3DEN finishes opening.
+    call _reattachEhs;
 
     private _disp = findDisplay 313;
     private _boundDisp = uiNamespace getVariable [QGVAR(boundDisplay313), displayNull];
@@ -73,6 +92,8 @@ if (worldName != "" && {(uiNamespace getVariable [QGVAR(lastInitWorld), ""]) != 
     // Ctrl + Shift + A (DIK_A = 30) opens the Ask AI tactical dialog from anywhere in 3DEN.
     _disp displayAddEventHandler ["KeyDown", {
         params ["_display", "_key", "_shift", "_ctrl", "_alt"];
+        private _unusedDisp = _display;
+        _unusedDisp = nil;
         if (_key == 30 && {_ctrl} && {_shift} && {!_alt}) exitWith {
             ["", false] call FUNC(openAskDialog);
             true
@@ -80,28 +101,38 @@ if (worldName != "" && {(uiNamespace getVariable [QGVAR(lastInitWorld), ""]) != 
         false
     }];
 
-    // 3D viewport Alt+Click (viewshed) / Alt+Drag (3D LOS) / Alt+Shift+Drag (focus box) when 2D map is hidden.
-    _disp displayAddEventHandler ["MouseButtonDown", {
-        params ["_display", "_button", "_xPos", "_yPos", "_shift", "_ctrl", "_alt"];
-        private _mapCtrl = _display displayCtrl 51;
-        if (!isNull _mapCtrl && {ctrlShown _mapCtrl}) exitWith { false };
-        ["down3d", _display, _button, _xPos, _yPos, _shift, _ctrl, _alt] call FUNC(probeMouseHandler)
-    }];
-
-    _disp displayAddEventHandler ["MouseMoving", {
-        params ["_display", "_dX", "_dY"];
-        private _mapCtrl = _display displayCtrl 51;
-        if (!isNull _mapCtrl && {ctrlShown _mapCtrl}) exitWith { false };
-        private _mPos = getMousePosition;
-        ["move3d", _display, 0, _mPos param [0, 0.5], _mPos param [1, 0.5], false, false, false] call FUNC(probeMouseHandler)
-    }];
-
+    // Safety MouseButtonUp on Display3DEN in case user releases LMB outside IDC 52 after starting a 3D drag.
     _disp displayAddEventHandler ["MouseButtonUp", {
         params ["_display", "_button", "_xPos", "_yPos", "_shift", "_ctrl", "_alt"];
         private _mapCtrl = _display displayCtrl 51;
         if (!isNull _mapCtrl && {ctrlShown _mapCtrl}) exitWith { false };
         ["up3d", _display, _button, _xPos, _yPos, _shift, _ctrl, _alt] call FUNC(probeMouseHandler)
     }];
+
+    // 3D Viewport MouseArea (IDC 52): Alt+Click (viewshed) / Alt+Drag (3D LOS) / Alt+Shift+Drag (focus zone).
+    private _mouseArea = _disp displayCtrl 52;
+    if (!isNull _mouseArea) then {
+        _mouseArea ctrlAddEventHandler ["MouseButtonDown", {
+            params ["_ctrl", "_button", "_xPos", "_yPos", "_shift", "_ctrlKey", "_alt"];
+            private _mapCtrl = (ctrlParent _ctrl) displayCtrl 51;
+            if (!isNull _mapCtrl && {ctrlShown _mapCtrl}) exitWith { false };
+            ["down3d", _ctrl, _button, _xPos, _yPos, _shift, _ctrlKey, _alt] call FUNC(probeMouseHandler)
+        }];
+
+        _mouseArea ctrlAddEventHandler ["MouseMoving", {
+            params ["_ctrl", "_xPos", "_yPos"];
+            private _mapCtrl = (ctrlParent _ctrl) displayCtrl 51;
+            if (!isNull _mapCtrl && {ctrlShown _mapCtrl}) exitWith { false };
+            ["move3d", _ctrl, 0, _xPos, _yPos, false, false, false] call FUNC(probeMouseHandler)
+        }];
+
+        _mouseArea ctrlAddEventHandler ["MouseButtonUp", {
+            params ["_ctrl", "_button", "_xPos", "_yPos", "_shift", "_ctrlKey", "_alt"];
+            private _mapCtrl = (ctrlParent _ctrl) displayCtrl 51;
+            if (!isNull _mapCtrl && {ctrlShown _mapCtrl}) exitWith { false };
+            ["up3d", _ctrl, _button, _xPos, _yPos, _shift, _ctrlKey, _alt] call FUNC(probeMouseHandler)
+        }];
+    };
 
     private _map = _disp displayCtrl 51;
     if (!isNull _map) then {

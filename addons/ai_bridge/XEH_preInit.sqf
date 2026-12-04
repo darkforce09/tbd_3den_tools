@@ -10,4 +10,8 @@ PREP_RECOMPILE_END;
 
 call FUNC(configureBridge);
 
+if (is3DEN) then {
+    call FUNC(init3DEN);
+};
+
 ADDON = true;

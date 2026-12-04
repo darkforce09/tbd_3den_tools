@@ -106,6 +106,8 @@ private _fnc_evalLosSnapshot = {
 
 if (_eventKind in ["down2d", "down3d"]) exitWith {
     if (_button != 0 || {!_alt} || {_ctrl}) exitWith { false };
+    // Preserve vanilla Alt+Drag entity altitude adjustment and Alt+Click asset placement in 3D View.
+    if (!_is2D && {(get3DENMouseOver isNotEqualTo []) || {current3DENOperation != ""}}) exitWith { false };
     private _wxy = call _fnc_toWorldXY;
     uiNamespace setVariable [QGVAR(probeDragState), [_shift, _wxy, _wxy, [_xPos, _yPos], false]];
     true
@@ -120,7 +122,7 @@ if (_eventKind in ["move2d", "move3d"]) exitWith {
 
     if (!_isDragging) then {
         private _scrDist2 = [_xPos, _yPos, 0] distanceSqr [_startScr select 0, _startScr select 1, 0];
-        if (_scrDist2 >= 0.00014) then {
+        if (_scrDist2 >= 0.000036) then {
             _isDragging = true;
         };
     };

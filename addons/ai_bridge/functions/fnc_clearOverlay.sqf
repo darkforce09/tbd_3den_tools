@@ -61,7 +61,7 @@ if (_clearProbesAndZone) then {
     [false] call FUNC(pushContext);
 
     if (is3DEN) then {
-        ["3DENNotification", [localize LSTRING(Msg_Cleared), 0]] call BIS_fnc_3DENNotification;
+        [localize LSTRING(Msg_Cleared), 0] call BIS_fnc_3DENNotification;
     };
 };
 

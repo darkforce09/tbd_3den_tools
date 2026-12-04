@@ -158,7 +158,7 @@ _specLog pushBack _storedCopy;
 uiNamespace setVariable [QGVAR(activeOverlaySpecs), _specLog];
 
 if (_notif != "" && {is3DEN}) then {
-    ["3DENNotification", [_notif, 0]] call BIS_fnc_3DENNotification;
+    [_notif, 0] call BIS_fnc_3DENNotification;
 };
 
 createHashMapFromArray [

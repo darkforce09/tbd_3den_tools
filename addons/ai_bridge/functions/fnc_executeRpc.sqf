@@ -115,7 +115,7 @@ switch (_method) do {
                     private _c = _zone getOrDefault ["center_xy_asl", [0, 0, 0]];
                     private _w = round (_zone getOrDefault ["width_m", 400]);
                     private _h = round (_zone getOrDefault ["height_m", 400]);
-                    ["3DENNotification", [format [localize LSTRING(Msg_FocusSet), round (_c select 0), round (_c select 1), _w, _h], 0]] call BIS_fnc_3DENNotification;
+                    [format [localize LSTRING(Msg_FocusSet), round (_c select 0), round (_c select 1), _w, _h], 0] call BIS_fnc_3DENNotification;
                 };
             };
         };
